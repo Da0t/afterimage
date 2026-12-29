@@ -280,3 +280,99 @@ footer p {
 header .sign-in + button {
   margin-left: 0;
 }
+.memories {
+  position: absolute;
+  left: 32px;
+  top: 110px;
+  width: 290px;
+  max-height: calc(100svh - 270px);
+  overflow: auto;
+  background: #171c1be8;
+  border: 1px solid #ffffff15;
+  border-radius: 16px;
+  padding: 18px;
+  font-size: 12px;
+}
+.memories h2 {
+  font-size: 15px;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+.memories p {
+  color: #b8beb4;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.memories label {
+  display: block;
+  margin: 12px 0;
+  color: #cfd6cb;
+}
+.memories textarea,
+.memories input {
+  display: block;
+  margin-top: 8px;
+  width: 100%;
+  background: #0d1110;
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+  padding: 10px;
+  color: #eee9dd;
+  font: inherit;
+}
+.memories textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+.memories ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.memory-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  white-space: pre-wrap;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.memory-item small {
+  display: block;
+  color: #a5afa3;
+  font-size: 10px;
+  margin-top: 8px;
+}
+.account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #adb9a6;
+}
+.account button {
+  font-size: 10px;
+  padding: 6px 10px;
+}
+.memories button:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+.memories a {
+  color: #ddc89d;
+}
+@media (max-width: 650px) {
+  .memories {
+    top: 88px;
+    left: 16px;
+    width: min(280px, calc(100vw - 32px));
+    max-height: 42svh;
+  }
+  .tools {
+    bottom: 145px;
+    max-width: 250px;
+  }
+  .memories:focus-within {
+    z-index: 2;
+  }
+}

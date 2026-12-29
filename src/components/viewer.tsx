@@ -1,11 +1,19 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import Memories, { type Viewpoint } from "./memories";
+import { BackendEnabled } from "./providers";
+import { useContext, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { clampPosition, validateScene } from "@/lib/viewer";
 
-type Actions = { reset: () => void; load: (file: File) => Promise<void> };
+type Actions = {
+  capture: () => Viewpoint | null;
+  focus: (view: Viewpoint) => void;
+  reset: () => void;
+  load: (file: File) => Promise<void>;
+};
 export default function Viewer() {
+  const backendEnabled = useContext(BackendEnabled);
   const host = useRef<HTMLDivElement>(null),
     actions = useRef<Actions | null>(null);
   const [status, setStatus] = useState(
@@ -90,6 +98,19 @@ export default function Viewer() {
     let serial = 0;
     actions.current = {
       reset,
+      capture: () =>
+        study.visible
+          ? {
+              position: controls.target.toArray(),
+              camera: camera.position.toArray(),
+              target: controls.target.toArray(),
+            }
+          : null,
+      focus: (view) => {
+        camera.position.fromArray(view.camera);
+        controls.target.fromArray(view.target);
+        controls.update();
+      },
       load: async (file) => {
         const ticket = ++serial;
         setError("");
@@ -244,6 +265,13 @@ export default function Viewer() {
           </p>
         )}
       </section>
+      {backendEnabled && (
+        <Memories
+          local={mode !== "study"}
+          capture={() => actions.current?.capture() ?? null}
+          focus={(view) => actions.current?.focus(view)}
+        />
+      )}
       <footer>
         <div className="timeline">
           <span className="dot" />

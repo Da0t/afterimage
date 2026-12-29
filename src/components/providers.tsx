@@ -1,11 +1,12 @@
 "use client";
-import { useCallback, useState, type ReactNode } from "react";
+import { createContext, useCallback, useState, type ReactNode } from "react";
 import { ConvexReactClient, ConvexProviderWithAuth } from "convex/react";
 import {
   AuthKitProvider,
   useAuth,
   useAccessToken,
 } from "@workos-inc/authkit-nextjs/components";
+export const BackendEnabled = createContext(false);
 function useWorkOS() {
   const { user, loading } = useAuth();
   const { getAccessToken, refresh } = useAccessToken();
@@ -41,7 +42,9 @@ function Connected({ children }: { children: ReactNode }) {
   return (
     <AuthKitProvider>
       <ConvexProviderWithAuth client={client} useAuth={useWorkOS}>
-        {children}
+        <BackendEnabled.Provider value={true}>
+          {children}
+        </BackendEnabled.Provider>
       </ConvexProviderWithAuth>
     </AuthKitProvider>
   );

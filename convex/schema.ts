@@ -1,8 +1,23 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
-// No public functions yet: private records remain inaccessible until membership authorization is implemented.
+
 export default defineSchema({
-  workspaces: defineTable({ name: v.string(), ownerSubject: v.string() }),
+  memories: defineTable({
+    workspaceId: v.id("workspaces"),
+    versionId: v.id("worldVersions"),
+    author: v.string(),
+    text: v.string(),
+    memoryDate: v.string(),
+    evidenceType: v.literal("recollection"),
+    position: v.array(v.number()),
+    camera: v.array(v.number()),
+    target: v.array(v.number()),
+  }).index("by_workspace_version", ["workspaceId", "versionId"]),
+
+  workspaces: defineTable({ name: v.string(), ownerSubject: v.string() }).index(
+    "by_owner",
+    ["ownerSubject"],
+  ),
   memberships: defineTable({
     workspaceId: v.id("workspaces"),
     subject: v.string(),

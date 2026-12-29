@@ -20,3 +20,6 @@ AssemblyAI, Supermemory, Photon and Sentry are not configured. Atlas and R2 are 
 https://docs.convex.dev/auth/authkit/add-to-app
 https://github.com/workos/authkit-nextjs
 https://mastra.ai/docs/workflows/overview
+
+## Verification update
+Hosted WorkOS sign-in is browser-verified; completing email sign-in still needs the owner. Fixed the SDK's `NEXT_PUBLIC_WORKOS_REDIRECT_URI` setting. Convex memory operations are deployed to development with membership and role enforcement; five automated tests pass. No paid integrations or private media were used.

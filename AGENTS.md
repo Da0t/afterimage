@@ -39,3 +39,6 @@ work.
 
 ## Owner spending constraint
 Zero spending. Never add a payment method, purchase credits, activate a paid plan, or run paid APIs. External media generation stays disabled. Stop if a provider requires billing. This instruction applies to all future work.
+
+## Hackathon requirements
+Follow docs/HACKATHON.md and maintain hackathon.md from source/test evidence. Use Convex plus an actual listed partner integration; distinguish wired, tested and deployed capabilities. Recheck official rules and the active deadline before submission. Public repository and live app are submission goals, not permission to publish private material. Owner approval is required for public release and submission. Preserve the zero-spending constraint.

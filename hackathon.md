@@ -1,4 +1,32 @@
-# Implementation evidence
+# Hackathon log
+
+- **Project:** Afterimage
+- **Event:** Build Break
+- **What it does:** Spatial room prototype with a synthetic study, local scene loader and private text memories with saved viewpoints.
+- **Live app:** not deployed
+- **Repo:** private
+- **Frontend:** not deployed
+- **Convex deployment:** https://harmless-peacock-116.convex.cloud
+- **Components:** none
+- **Partner stack:** convex, workos, mastra
+- **Convex features:** schema, indexes, queries, mutations, identity and membership checks
+- **Auth:** WorkOS
+- **AI models:** none
+- **Started:** 2026-12-29T23:05:33Z
+- **Last updated:** 2026-12-29T23:17:12Z
+
+## Partner evidence
+
+- **Convex:** `convex/schema.ts`, `convex/workspaces.ts`; cloud dev backend deployed, unauthorized call rejected.
+- **WorkOS:** `src/proxy.ts`, `src/app/auth/callback/route.ts`, `src/components/providers.tsx`, `convex/auth.config.ts`; development provisioned, interactive sign-in unverified.
+- **Mastra:** `src/mastra/workflows/capture-review.ts` and its test; local advisory workflow, no AI model or generation calls.
+
+## Log — 2026-12-29
+
+Commits `9de1dc2` through `6c80137` created the project, viewer and sponsor foundation. Four tests, lint, typecheck and build pass. Browser sign-in and real SPZ rendering remain unverified. No spending or private media uploads occurred.
+
+## Earlier implementation notes
+
 
 ## Implemented
 - Next.js App Router, strict TypeScript, Tailwind and pnpm lockfile.
@@ -29,3 +57,11 @@ Next step: browser verification, then authorized local SPZ feasibility before ge
 - Interactive sign-in and multi-browser collaboration remain unverified.
 - Zero spending required by owner. No purchases, payment methods, credits or paid API calls authorized.
 - Credentials are stored only in ignored `.env.local`.
+
+## 2026-12-29 — Memory persistence and sign-in check
+
+Added private text memories scoped to a room version, with attributed recollections, approximate dates and saved camera viewpoints. The list subscribes to Convex changes and selecting a note restores its view. A room is created idempotently; local SPZ saving stays disabled until assets have stable identities.
+
+Fixed AuthKit's redirect environment name. Browser verification reaches hosted WorkOS sign-in, renders the room canvas and unsigned memory panel, and exercises reset without JavaScript errors. A resize check initially reported overflow; a fresh mobile viewport check found no elements outside the viewport. Full email sign-in, authenticated UI saving and a second live browser remain unverified.
+
+Five tests pass, including persisted viewpoint retrieval, outsider/anonymous denial, cross-room version denial, viewer write denial and revoked access. Lint, typecheck and production build pass. Development backend schema/functions synchronized. Zero payments, paid API calls or media uploads.

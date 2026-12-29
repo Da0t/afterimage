@@ -29,8 +29,16 @@ See [sponsor setup](docs/SPONSORS.md) for verification limits. The owner require
 
 ## Current limits
 
-The initial scene is synthetic point geometry, not a reconstruction. Real SPZ decoding, WebGL fallback and touch behavior still require browser verification with an authorized asset. Local scene picking has no collision proxy and is disabled. Arrow movement is bounded to a local coordinate box, not room collision geometry. Workspace backend functions and authentication wiring exist; annotation, timeline switching and generation are not implemented. No paid calls or private media uploads have occurred.
+The initial scene is synthetic point geometry, not a reconstruction. Real SPZ decoding, WebGL fallback and touch behavior still require browser verification with an authorized asset. Local scene picking has no collision proxy and is disabled. Arrow movement is bounded to a local coordinate box, not room collision geometry. Private text memories with dates and saved viewpoints are implemented for the synthetic study. Local SPZ memories, sharing controls, timeline switching and generation are not implemented. No paid calls or private media uploads have occurred.
 
 ## Planning
 
 [Brief](docs/BRIEF.md) · [Ideation](docs/IDEATION.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Implementation evidence](hackathon.md)
+
+## Save a memory
+
+Start `pnpm dev`, open `/sign-in`, and complete WorkOS email sign-in. Choose **Start my private room** once. Move the camera or double click the synthetic floor, write a memory, optionally enter its approximate date, and choose **Save here**. Reload to retrieve the note; select it in the list to return to its saved viewpoint.
+
+Text notes and viewpoints are stored in the development Convex database. They are labeled personal recollections, not source-verified facts. No photos or audio are uploaded. Notes are limited to the synthetic scene until local scene files have durable version identities. The list shows the most recent 100 memories. Family invitation controls are not implemented yet.
+
+Verification: hosted WorkOS login page loads after fixing the SDK redirect variable (`NEXT_PUBLIC_WORKOS_REDIRECT_URI`). Completing an email sign-in, saving through the authenticated UI and seeing a live update in a second browser still require end-to-end verification. Backend tests cover persistence, cross-room isolation, viewer write restrictions and revoked access.
