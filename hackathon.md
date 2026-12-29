@@ -65,3 +65,9 @@ Added private text memories scoped to a room version, with attributed recollecti
 Fixed AuthKit's redirect environment name. Browser verification reaches hosted WorkOS sign-in, renders the room canvas and unsigned memory panel, and exercises reset without JavaScript errors. A resize check initially reported overflow; a fresh mobile viewport check found no elements outside the viewport. Full email sign-in, authenticated UI saving and a second live browser remain unverified.
 
 Five tests pass, including persisted viewpoint retrieval, outsider/anonymous denial, cross-room version denial, viewer write denial and revoked access. Lint, typecheck and production build pass. Development backend schema/functions synchronized. Zero payments, paid API calls or media uploads.
+
+## 2026-12-29 — Interface typography cleanup
+
+Unified interface typography, button sizes, form fields and spacing. Replaced decorative separators and promotional copy with short labels. Collapsed scene import and navigation help to leave more of the room visible. The room renderer was preserved.
+
+Browser checks confirm the file chooser opens and the mobile layout has no horizontal overflow. Desktop screenshot reviewed. Lint, typecheck and production build pass. No paid services used.

@@ -16,9 +16,7 @@ export default function Viewer() {
   const backendEnabled = useContext(BackendEnabled);
   const host = useRef<HTMLDivElement>(null),
     actions = useRef<Actions | null>(null);
-  const [status, setStatus] = useState(
-    "Synthetic study · no reconstruction loaded",
-  );
+  const [status, setStatus] = useState("No scene file selected");
   const [error, setError] = useState("");
   const [mode, setMode] = useState("study");
   useEffect(() => {
@@ -140,7 +138,7 @@ export default function Viewer() {
           scene.add(next);
           study.visible = false;
           setMode("local");
-          setStatus("Local scene · stays on this device");
+          setStatus("Scene opened on this device");
           reset();
         } catch {
           if (!disposed && ticket === serial) {
@@ -230,41 +228,40 @@ export default function Viewer() {
         <div className="brand">Afterimage</div>
         <div className="place">
           Room study
-          <span>
-            {mode === "study"
-              ? "Undated · synthetic study"
-              : "Undated · local scene"}
-          </span>
+          <span>{mode === "study" ? "Synthetic room" : "Local scene"}</span>
         </div>
         <a className="sign-in" href="/sign-in">
           Sign in
         </a>
-        <button onClick={() => actions.current?.reset()}>Reset view ↗</button>
+        <button onClick={() => actions.current?.reset()}>Reset view</button>
       </header>
-      <section className="tools" aria-label="Scene controls">
-        <label className="upload">
-          Open local SPZ
-          <input
-            type="file"
-            accept=".spz"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (!file) return;
-              const problem = validateScene(file);
-              if (problem) setError(problem);
-              else void actions.current?.load(file);
-              e.target.value = "";
-            }}
-          />
-        </label>
-        <p>No uploads. Your file stays in this browser.</p>
-        <p role="status">{status}</p>
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
-        )}
-      </section>
+      <details className="tools">
+        <summary>Open a scene</summary>
+        <div className="tool-content">
+          <label className="upload">
+            Choose an SPZ file
+            <input
+              type="file"
+              accept=".spz"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                const problem = validateScene(file);
+                if (problem) setError(problem);
+                else void actions.current?.load(file);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <p>No uploads. Your file stays in this browser.</p>
+          <p role="status">{status}</p>
+          {error && (
+            <p role="alert" className="error">
+              {error}
+            </p>
+          )}
+        </div>
+      </details>
       {backendEnabled && (
         <Memories
           local={mode !== "study"}
@@ -273,23 +270,26 @@ export default function Viewer() {
         />
       )}
       <footer>
-        <div className="timeline">
-          <span className="dot" />
-          <span>
-            {mode === "study" ? "Synthetic test scene" : "Local scene"}
-          </span>
-          <span className="line" />
-          <span className="muted">A second era comes next</span>
+        <div className="scene-caption">
+          <span>{mode === "study" ? "Room study" : "Local scene"}</span>
+          <p>
+            {mode === "study"
+              ? "Synthetic geometry, not a reconstruction."
+              : "Opened locally. No media uploaded."}
+          </p>
         </div>
-        <p>
-          Drag to orbit · scroll to zoom · focus viewer for arrow keys · Home to
-          reset
-        </p>
-        <p>
-          {mode === "study"
-            ? "Generated point geometry for testing. Not a reconstruction."
-            : "No collision proxy: spatial picking and saved anchors are not available yet."}
-        </p>
+        <details className="navigation-help">
+          <summary>Navigation</summary>
+          <div>
+            <p>Drag to look around. Scroll to zoom.</p>
+            <p>Focus the room to use arrow keys. Press Home to reset.</p>
+            <p>
+              {mode === "study"
+                ? "Double click the floor to choose a spot."
+                : "Picking and saved memories are unavailable for local files."}
+            </p>
+          </div>
+        </details>
       </footer>
     </main>
   );

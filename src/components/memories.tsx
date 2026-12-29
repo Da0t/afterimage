@@ -55,7 +55,10 @@ export default function Memories({
   }
   return (
     <section className="memories" aria-label="Room memories">
-      <h2>Memories</h2>
+      <div className="panel-heading">
+        <h2>Memories</h2>
+        <span>Private room</span>
+      </div>
       {isLoading ? (
         <p>Connecting…</p>
       ) : !isAuthenticated ? (
@@ -71,8 +74,8 @@ export default function Memories({
           </div>
           {local ? (
             <p>
-              Memories are available in the synthetic study only. Local scenes
-              need a saved scene ID first.
+              Open the room study to save memories. Saving to local files is not
+              available yet.
             </p>
           ) : room === undefined ? (
             <p>Opening your room…</p>
@@ -90,7 +93,7 @@ export default function Memories({
                 }
               }}
             >
-              Start my private room
+              Create private room
             </button>
           ) : (
             <>
@@ -106,18 +109,15 @@ export default function Memories({
                   />
                 </label>
                 <label>
-                  When was it?{" "}
+                  Date or year{" "}
                   <input
                     maxLength={100}
                     value={date}
                     onChange={(e) => setDate(e.target.value)}
-                    placeholder="Around 1998, or unknown"
+                    placeholder="For example, summer 1998"
                   />
                 </label>
-                <p>
-                  Move to a spot, or double click the floor. Saving keeps this
-                  viewpoint. Notes are personal recollections.
-                </p>
+                <p>Move to a spot, then save your memory here.</p>
                 <button disabled={busy || !text.trim()}>
                   {busy ? "Saving…" : "Save here"}
                 </button>
@@ -128,9 +128,11 @@ export default function Memories({
                     <button className="memory-item" onClick={() => focus(note)}>
                       <span>{note.text}</span>
                       <small>
-                        {note.memoryDate} ·{" "}
-                        {note.author === user?.id ? "You" : "Contributor"} ·
-                        recollection
+                        <span>{note.memoryDate}</span>
+                        <span>
+                          {note.author === user?.id ? "You" : "Contributor"}
+                        </span>
+                        <span>Personal memory</span>
                       </small>
                     </button>
                   </li>
