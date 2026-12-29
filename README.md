@@ -1,15 +1,19 @@
 # Afterimage
 
-A project for the Break Build hackathon. Currently in discovery and scaffolding.
+Revisit places that time took away. Explore a remembered place across years, with family stories anchored to original photos and recordings.
 
-## Start here
+Built for Build Break. Currently in discovery; no application or provider integration has been implemented.
 
+## Project documents
+
+- [Original build brief](docs/BRIEF.md)
 - [Product exploration](docs/IDEATION.md)
-- [Build plan](docs/ROADMAP.md)
+- [Build roadmap](docs/ROADMAP.md)
 - [Architecture decisions](docs/DECISIONS.md)
+- [Implementation evidence](hackathon.md)
 
-The original Desktop brief has not yet been located. Product claims, stack, integrations, and deployment are pending that brief and discussion.
+## Proposed foundation
 
-## Structure
+Next.js App Router, strict TypeScript, Tailwind and pnpm; Three.js + Spark for the viewer; Convex for reactive data and authorization; WorkOS for identity; private R2 for media. Atlas reconstruction feasibility must be verified before committing to the generation experience.
 
-`docs/` holds planning and decisions. `src/` is reserved for the application once the first demo flow is agreed.
+There are no runnable app commands yet. No secrets, private media, or paid calls belong in this repository.

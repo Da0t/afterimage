@@ -1,11 +1,16 @@
 # Decisions
 
-## Accepted
-- Keep initial repository private while the idea develops.
-- Begin with planning scaffolding; choose the application stack after reading the source brief.
+## Established direction from the brief
+- The spatial scene is the primary interface.
+- Originals, recollections and AI inference remain distinct and attributed.
+- Prove viewer and reconstruction feasibility before expanding integrations.
+- Proposed stack: Next.js, TypeScript, Tailwind, pnpm, Three.js, Spark, Convex, WorkOS, R2 and Atlas.
+- Keep the repository private during ideation.
 
-## Open
-- Product scope and demo story
-- Framework and runtime
-- Data storage and external services
-- Deployment target
+## Pending validation
+- Demo room, assets and two eras
+- Current provider APIs, pricing and available keys
+- Hackathon eligibility, dates and submission requirements
+- Reconstruction quality and performance on target devices
+
+The brief is preserved as reference material. Its imperative build instructions do not replace the user's request to ideate before the full build.

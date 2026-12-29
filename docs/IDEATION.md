@@ -1,17 +1,20 @@
 # Product exploration
 
-## Source brief
-Pending: locate and incorporate the user's original Markdown brief.
+## Core experience
+Walk through one remembered place across time. Select a source-linked memory, inspect its evidence, and let family members add or correct their accounts.
 
-## Questions to resolve together
-1. Who is Afterimage for, and what moment makes them reach for it?
-2. What is the one core interaction?
-3. What should a judge experience in a 60-second demo?
-4. What makes the result memorable or useful?
-5. What are the deadline, team size, and hackathon requirements?
+The room is the interface: a small title and era, reset action, quiet timeline, and contextual evidence panel. Uncaptured space remains dark. Synthetic scenes must be labeled.
 
-## Demo hypothesis
-To be defined from the brief. Pick one end-to-end flow before expanding scope.
+## Proposed first demo
+One room, two eras, a few attributed memories. Move to a saved memory, inspect its original source, switch eras, and see a second authorized contributor add a note.
 
-## Scope boundaries
-Start with one user, one input, and one useful result. Decide persistence, accounts, and integrations only when the demo needs them.
+## Decisions to discuss before building
+1. Which room and whose authorized photographs can we use? Do we have overlapping views from one era?
+2. Should the first demo emphasize revisiting a lost place or comparing the same place across years?
+3. What team size, available provider credits, and time budget do we have?
+
+## Main feasibility gate
+A convincing, usable splat viewer from actual input photographs. First prove local scene loading with a file picker or explicitly synthetic fallback. Then validate Atlas separately with approval for private uploads and cost.
+
+## Scope recommendation
+Prove viewer, reconstruction feasibility, saved anchors and two eras before voice, search or iMessage. Preserve original evidence, attribution and contradictory recollections. Never imply exact recovery of unseen geometry.
