@@ -12,19 +12,24 @@
     "convex:dev": "convex dev"
   },
   "dependencies": {
+    "@mastra/core": "^1.91.0",
     "@sparkjsdev/spark": "^2.5.0",
+    "@workos-inc/authkit-nextjs": "^4.7.0",
     "convex": "^1.52.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "^0.188.0"
+    "server-only": "^0.0.1",
+    "three": "^0.188.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.188.0",
+    "convex-test": "^0.0.76",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",

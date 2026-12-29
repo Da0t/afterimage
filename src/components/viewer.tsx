@@ -206,26 +206,20 @@ export default function Viewer() {
     <main>
       <div className="viewport" ref={host} />
       <header>
-        <div className="brand">AFTERIMAGE</div>
+        <div className="brand">Afterimage</div>
         <div className="place">
-          A place to return to
+          Room study
           <span>
             {mode === "study"
               ? "Undated · synthetic study"
               : "Undated · local scene"}
           </span>
         </div>
+        <a className="sign-in" href="/sign-in">
+          Sign in
+        </a>
         <button onClick={() => actions.current?.reset()}>Reset view ↗</button>
       </header>
-      <aside className="intro">
-        <p className="eyebrow">THE VIEWER / FIRST STUDY</p>
-        <h1>
-          Some places
-          <br />
-          stay with us.
-        </h1>
-        <p>Begin with a room. Leave space for everything you remember.</p>
-      </aside>
       <section className="tools" aria-label="Scene controls">
         <label className="upload">
           Open local SPZ

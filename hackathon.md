@@ -17,3 +17,15 @@
 Convex deployment, memberships, WorkOS identity, protected R2 storage, Atlas adapter and feasibility, anchors, collaboration, two eras and optional partners. No provider calls have run. No media or secrets have been committed. Hackathon rules remain unverified.
 
 Next step: browser verification, then authorized local SPZ feasibility before generation integration.
+
+## Sponsor foundation update
+- Provisioned Convex cloud dev project and Convex-managed WorkOS dev environment.
+- Added AuthKit proxy, callback, sign-in route and Convex client token bridge.
+- Added authenticated workspace creation and membership-protected reads.
+- Mastra capture-review workflow executes locally without any provider calls.
+- 4 tests pass, including workspace identity, outsider and revoked-member checks.
+- Live unauthenticated `workspaces:create` call rejected as expected.
+- Production build passes; lint and typecheck pass.
+- Interactive sign-in and multi-browser collaboration remain unverified.
+- Zero spending required by owner. No purchases, payment methods, credits or paid API calls authorized.
+- Credentials are stored only in ignored `.env.local`.
