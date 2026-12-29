@@ -1,0 +1,274 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { clampPosition, validateScene } from "@/lib/viewer";
+
+type Actions = { reset: () => void; load: (file: File) => Promise<void> };
+export default function Viewer() {
+  const host = useRef<HTMLDivElement>(null),
+    actions = useRef<Actions | null>(null);
+  const [status, setStatus] = useState(
+    "Synthetic study · no reconstruction loaded",
+  );
+  const [error, setError] = useState("");
+  const [mode, setMode] = useState("study");
+  useEffect(() => {
+    const root = host.current!;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch {
+      queueMicrotask(() =>
+        setError(
+          "WebGL is unavailable. Try a browser with hardware acceleration enabled.",
+        ),
+      );
+      return;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    root.appendChild(renderer.domElement);
+    renderer.domElement.tabIndex = 0;
+    renderer.domElement.setAttribute(
+      "aria-label",
+      "Room viewer. Drag to orbit, scroll to zoom, arrow keys to move. Double click a surface to focus.",
+    );
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#131617");
+    scene.fog = new THREE.FogExp2("#131617", 0.055);
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 100);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = !matchMedia("(prefers-reduced-motion: reduce)")
+      .matches;
+    controls.maxDistance = 15;
+    controls.minDistance = 0.3;
+    const reset = () => {
+      camera.position.set(5, 3.2, 6);
+      controls.target.set(0, 1, 0);
+      controls.update();
+    };
+    reset();
+    const study = new THREE.Group();
+    scene.add(study);
+    const geometry = new THREE.BufferGeometry(),
+      positions: number[] = [],
+      colors: number[] = [];
+    // Deterministic architectural point study, never presented as recovered geometry.
+    for (let i = 0; i < 14000; i++) {
+      const a = ((i * 16807) % 2147483647) / 2147483647;
+      const x = ((i * 73) % 997) / 997;
+      const y = ((i * 131) % 991) / 991;
+      let px = (x - 0.5) * 7,
+        py = 0,
+        pz = (y - 0.5) * 6;
+      if (i % 3 === 0) {
+        py = y * 3;
+        pz = -3;
+      } else if (i % 3 === 1) {
+        px = -3.5;
+        py = y * 3;
+        pz = (x - 0.5) * 6;
+      }
+      positions.push(px, py, pz);
+      colors.push(0.35 + a * 0.25, 0.31 + a * 0.2, 0.25 + a * 0.17);
+    }
+    geometry.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(positions, 3),
+    );
+    geometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+    const material = new THREE.PointsMaterial({
+      size: 0.025,
+      vertexColors: true,
+      transparent: true,
+      opacity: 0.7,
+    });
+    study.add(new THREE.Points(geometry, material));
+    let splat: import("@sparkjsdev/spark").SplatMesh | undefined;
+    let spark: import("@sparkjsdev/spark").SparkRenderer | undefined;
+    let disposed = false;
+    let serial = 0;
+    actions.current = {
+      reset,
+      load: async (file) => {
+        const ticket = ++serial;
+        setError("");
+        setStatus("Loading local scene…");
+        try {
+          const { SplatMesh, SparkRenderer } =
+            await import("@sparkjsdev/spark");
+          if (disposed) return;
+          if (!spark) {
+            spark = new SparkRenderer({ renderer });
+            scene.add(spark);
+          }
+          const next = new SplatMesh({
+            fileBytes: new Uint8Array(await file.arrayBuffer()),
+            fileName: file.name,
+          });
+          await next.initialized;
+          if (disposed || ticket !== serial) {
+            next.dispose();
+            return;
+          }
+          if (splat) {
+            scene.remove(splat);
+            splat.dispose();
+          }
+          splat = next;
+          scene.add(next);
+          study.visible = false;
+          setMode("local");
+          setStatus("Local scene · stays on this device");
+          reset();
+        } catch {
+          if (!disposed && ticket === serial) {
+            setError("Could not decode this SPZ. Try another scene file.");
+            setStatus("Scene load failed; previous view preserved.");
+          }
+        }
+      },
+    };
+    const resize = () => {
+      const w = root.clientWidth,
+        h = root.clientHeight;
+      renderer.setSize(w, h);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(root);
+    resize();
+    const key = (e: KeyboardEvent) => {
+      const delta: Record<string, [number, number]> = {
+        ArrowUp: [0, -0.18],
+        ArrowDown: [0, 0.18],
+        ArrowLeft: [-0.18, 0],
+        ArrowRight: [0.18, 0],
+      };
+      if (e.key === "Home") {
+        reset();
+        return;
+      }
+      if (!delta[e.key]) return;
+      e.preventDefault();
+      const [x, z] = delta[e.key];
+      camera.position.x = clampPosition(camera.position.x + x);
+      camera.position.z = clampPosition(camera.position.z + z);
+      controls.target.x = clampPosition(controls.target.x + x);
+      controls.target.z = clampPosition(controls.target.z + z);
+    };
+    const focus = (e: MouseEvent) => {
+      if (!study.visible) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(
+        new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          (-(e.clientY - rect.top) / rect.height) * 2 + 1,
+        ),
+        camera,
+      );
+      const hit = new THREE.Vector3();
+      if (
+        ray.ray.intersectPlane(
+          new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
+          hit,
+        ) &&
+        hit.length() < 12
+      )
+        controls.target.copy(hit);
+    };
+    renderer.domElement.addEventListener("keydown", key);
+    renderer.domElement.addEventListener("dblclick", focus);
+    renderer.setAnimationLoop(() => {
+      controls.update();
+      renderer.render(scene, camera);
+    });
+    return () => {
+      disposed = true;
+      serial++;
+      actions.current = null;
+      observer.disconnect();
+      renderer.setAnimationLoop(null);
+      renderer.domElement.removeEventListener("keydown", key);
+      renderer.domElement.removeEventListener("dblclick", focus);
+      controls.dispose();
+      splat?.dispose();
+      spark?.dispose();
+      geometry.dispose();
+      material.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, []);
+  return (
+    <main>
+      <div className="viewport" ref={host} />
+      <header>
+        <div className="brand">AFTERIMAGE</div>
+        <div className="place">
+          A place to return to
+          <span>
+            {mode === "study"
+              ? "Undated · synthetic study"
+              : "Undated · local scene"}
+          </span>
+        </div>
+        <button onClick={() => actions.current?.reset()}>Reset view ↗</button>
+      </header>
+      <aside className="intro">
+        <p className="eyebrow">THE VIEWER / FIRST STUDY</p>
+        <h1>
+          Some places
+          <br />
+          stay with us.
+        </h1>
+        <p>Begin with a room. Leave space for everything you remember.</p>
+      </aside>
+      <section className="tools" aria-label="Scene controls">
+        <label className="upload">
+          Open local SPZ
+          <input
+            type="file"
+            accept=".spz"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              const problem = validateScene(file);
+              if (problem) setError(problem);
+              else void actions.current?.load(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
+        <p>No uploads. Your file stays in this browser.</p>
+        <p role="status">{status}</p>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
+      </section>
+      <footer>
+        <div className="timeline">
+          <span className="dot" />
+          <span>
+            {mode === "study" ? "Synthetic test scene" : "Local scene"}
+          </span>
+          <span className="line" />
+          <span className="muted">A second era comes next</span>
+        </div>
+        <p>
+          Drag to orbit · scroll to zoom · focus viewer for arrow keys · Home to
+          reset
+        </p>
+        <p>
+          {mode === "study"
+            ? "Generated point geometry for testing. Not a reconstruction."
+            : "No collision proxy: spatial picking and saved anchors are not available yet."}
+        </p>
+      </footer>
+    </main>
+  );
+}
