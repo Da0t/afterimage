@@ -12,14 +12,19 @@
     "convex:dev": "convex dev"
   },
   "dependencies": {
+    "@composio/core": "^0.36.0",
+    "@daytona/sdk": "^2.22.0",
     "@mastra/core": "^1.91.0",
+    "@sentry/nextjs": "^11.30.0",
     "@sparkjsdev/spark": "^2.5.0",
     "@workos-inc/authkit-nextjs": "^4.7.0",
+    "assemblyai": "^4.45.0",
     "convex": "^1.52.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
+    "supermemory": "^5.1.7",
     "three": "^0.188.0",
     "zod": "^4.6.7"
   },

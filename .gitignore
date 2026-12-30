@@ -9,3 +9,6 @@ coverage/
 
 out/
 *.tsbuildinfo
+
+.venv-reconstruction/
+__pycache__/

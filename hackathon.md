@@ -81,3 +81,9 @@ The owner has no room photos yet. Revised ROADMAP.md to prioritize authenticated
 ## 2026-12-29 — Local reference photographs
 
 Added up to three local JPG/PNG reference previews with file limits and clear action. References are explicitly separate from room geometry. Downloaded 26 ETH3D office photos to the owner's Desktop with source, attribution and NC-SA license notice, outside the repository. Under the owner's three-photo debugging authorization, browser checks confirmed three images decode and clear. No uploads or reconstruction calls occurred. Six tests, lint, typecheck and production build pass.
+
+## 2026-12-29 — Integration phase before testing
+
+Following the owner's requested order (integrate, then test, then improve), added an untested CPU-only COLMAP photo reconstruction script and validated-format point-scene import code. Local Python dependencies are installed outside Git. No photo reconstruction has been run and no output quality is claimed.
+
+Added server-only adapters for AssemblyAI transcription submission/polling, workspace-namespaced Supermemory operations, Composio connection discovery, Photon Spectrum signature verification, and sanitized opt-in Sentry events. Missing provider accounts/credentials and application lifecycle wiring are documented in docs/SPONSORS.md. Daytona is package-only; Hedra, Revyl and Entire remain blocked/not configured. These do not expand the verified partner stack. No functional tests or provider calls ran in this phase. No spending, purchases, paid plans or private uploads occurred.

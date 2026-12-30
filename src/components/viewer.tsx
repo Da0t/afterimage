@@ -6,6 +6,7 @@ import { BackendEnabled } from "./providers";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { pointSceneSchema } from "@/lib/point-scene";
 import { clampPosition, validateScene } from "@/lib/viewer";
 
 type Actions = {
@@ -121,6 +122,15 @@ export default function Viewer() {
       }
     };
     setMarkers(markerItems.current);
+    let pointScene: THREE.Points | undefined;
+    const removePoints = () => {
+      if (pointScene) {
+        scene.remove(pointScene);
+        pointScene.geometry.dispose();
+        (pointScene.material as THREE.Material).dispose();
+        pointScene = undefined;
+      }
+    };
     let splat: import("@sparkjsdev/spark").SplatMesh | undefined;
     let spark: import("@sparkjsdev/spark").SparkRenderer | undefined;
     let disposed = false;
@@ -129,6 +139,7 @@ export default function Viewer() {
       reset,
       markers: setMarkers,
       study: () => {
+        removePoints();
         serial++;
         if (splat) {
           scene.remove(splat);
@@ -159,6 +170,53 @@ export default function Viewer() {
         setError("");
         setStatus("Loading local scene…");
         try {
+          if (file.name.toLowerCase().endsWith(".room.json")) {
+            const parsed = pointSceneSchema.parse(
+              JSON.parse(await file.text()),
+            );
+            if (disposed || ticket !== serial) return;
+            const vertices: number[] = [],
+              colors: number[] = [];
+            for (const [x, y, z, r, g, b] of parsed.points) {
+              vertices.push(x, y, z);
+              const color = new THREE.Color().setRGB(
+                r / 255,
+                g / 255,
+                b / 255,
+                THREE.SRGBColorSpace,
+              );
+              colors.push(color.r, color.g, color.b);
+            }
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute(
+              "position",
+              new THREE.Float32BufferAttribute(vertices, 3),
+            );
+            geometry.setAttribute(
+              "color",
+              new THREE.Float32BufferAttribute(colors, 3),
+            );
+            const next = new THREE.Points(
+              geometry,
+              new THREE.PointsMaterial({ size: 0.035, vertexColors: true }),
+            );
+            removePoints();
+            if (splat) {
+              scene.remove(splat);
+              splat.dispose();
+              splat = undefined;
+            }
+            pointScene = next;
+            scene.add(next);
+            study.visible = false;
+            setMode("points");
+            setStatus(
+              `${parsed.registeredImages} of ${parsed.inputImages} photos registered. Sparse point reconstruction.`,
+            );
+            setError("");
+            reset();
+            return;
+          }
           const { SplatMesh, SparkRenderer } =
             await import("@sparkjsdev/spark");
           if (disposed) return;
@@ -179,6 +237,7 @@ export default function Viewer() {
             scene.remove(splat);
             splat.dispose();
           }
+          removePoints();
           splat = next;
           scene.add(next);
           study.visible = false;
@@ -187,7 +246,9 @@ export default function Viewer() {
           reset();
         } catch {
           if (!disposed && ticket === serial) {
-            setError("Could not decode this SPZ. Try another scene file.");
+            setError(
+              "Could not decode this scene. Choose a valid SPZ or room JSON file.",
+            );
             setStatus("Scene load failed; previous view preserved.");
           }
         }
@@ -290,6 +351,7 @@ export default function Viewer() {
       renderer.domElement.removeEventListener("keydown", key);
       renderer.domElement.removeEventListener("dblclick", focus);
       controls.dispose();
+      removePoints();
       splat?.dispose();
       spark?.dispose();
       markerGeometry.dispose();
@@ -309,7 +371,13 @@ export default function Viewer() {
         <div className="brand">Afterimage</div>
         <div className="place">
           Room study
-          <span>{mode === "study" ? "Synthetic room" : "Local scene"}</span>
+          <span>
+            {mode === "study"
+              ? "Synthetic room"
+              : mode === "points"
+                ? "Sparse photo reconstruction"
+                : "Local scene"}
+          </span>
         </div>
         <span className="header-spacer" />
         <button onClick={() => actions.current?.reset()}>Reset view</button>
@@ -318,10 +386,10 @@ export default function Viewer() {
         <summary>Open a scene</summary>
         <div className="tool-content">
           <label className="upload">
-            Choose an SPZ file
+            Choose a scene file
             <input
               type="file"
-              accept=".spz"
+              accept=".spz,.room.json"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (!file) return;
@@ -337,6 +405,7 @@ export default function Viewer() {
               Return to room study
             </button>
           )}
+          <p>SPZ splats and local reconstruction files (.room.json).</p>
           <p>No uploads. Your file stays in this browser.</p>
           <label className="upload">
             Reference photos
@@ -438,7 +507,9 @@ export default function Viewer() {
           <p>
             {mode === "study"
               ? "Synthetic geometry, not a reconstruction."
-              : "Opened locally. No media uploaded."}
+              : mode === "points"
+                ? "Measured photo points. No inferred surfaces."
+                : "Opened locally. No media uploaded."}
           </p>
         </div>
         <details className="navigation-help">

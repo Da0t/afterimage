@@ -49,3 +49,20 @@ Saved memories appear as room markers and in an accessible list. Click either to
 Automated tests cover correction history, conflicting edits, unauthorized modification and deletion. Marker interaction and the signed-in save/reload flow still need verification in the owner's browser.
 
 Under **Open a scene**, **Reference photos** accepts up to three JPG/PNG files below 10 MB each. Images are decoded locally, do not upload, and do not change room geometry. Clear them with **Clear reference photos**. This is a reference preview, not reconstruction or durable evidence storage.
+
+## Local reconstruction (integration phase, not verified)
+
+No cloud API is used. Install the local CPU tools:
+
+```sh
+python3 -m venv .venv-reconstruction
+.venv-reconstruction/bin/pip install -r scripts/reconstruction-requirements.txt
+```
+
+After the integration phase, run:
+
+```sh
+.venv-reconstruction/bin/python scripts/reconstruct_room.py /path/to/photos /path/to/new-output-folder
+```
+
+Then choose the generated `room.room.json` under Open a scene. The pipeline is currently untested. It makes a sparse measured point scene, not a dense mesh or Gaussian splat. Local CPU processing can take several minutes. Originals are preserved; intermediate images are downscaled locally. No reconstruction has been run on the Desktop photo kit yet.
