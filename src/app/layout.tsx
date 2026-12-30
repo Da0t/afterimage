@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { Providers } from "@/components/providers";
 import { isAuthConfigured } from "@/lib/auth-config";
 import type { Metadata } from "next";
-import "@fontsource-variable/atkinson-hyperlegible-next";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/newsreader/opsz.css";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "Afterimage",
-  description:
-    "Leave a family memory on the exact spot in the room where it happened.",
+  description: "Revisit places that time took away.",
 };
 export default function RootLayout({
   children,

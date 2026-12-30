@@ -1,7 +1,9 @@
 "use client";
 import "./connections.css";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Alert from "@/components/alert";
 import Disclosure from "@/components/disclosure";
 import { connectionDefinitions } from "@/lib/connections";
 type Connection = (typeof connectionDefinitions)[number] & {
@@ -42,64 +44,56 @@ export default function Connections() {
     };
   }, []);
   return (
-    <main className="connections">
-      <header>
-        <strong>Afterimage</strong>
-        <Link href="/">Back to the room</Link>
-      </header>
-      <h1>Connections</h1>
-      <p>
-        The outside services this copy can use. Every one runs on a free
-        account, and nothing here can buy or upgrade a plan.
-      </p>
-      {error && (
-        <p role="alert" className="problem">
-          {error} {signedOut && <a href="/sign-in">Sign in</a>}
+    <main className="connections-page">
+      <div className="connections-intro">
+        <Link href="/">
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
+          Back to room
+        </Link>
+        <h1>Connections</h1>
+        <p>
+          The outside services Afterimage can use, and which ones are set up on
+          this copy. Every one runs on a free account. Nothing here can buy or
+          upgrade a plan.
         </p>
-      )}
+        {error && (
+          <Alert>
+            {error} {signedOut && <a href="/sign-in">Sign in</a>}
+          </Alert>
+        )}
+      </div>
       {items.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Service</th>
-              <th scope="col">Used for</th>
-              <th scope="col">Setup</th>
-              <th scope="col">What works today</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.name}>
-                <th scope="row">
-                  <a href={item.signup} target="_blank" rel="noreferrer">
-                    {item.name}
-                  </a>
-                </th>
-                <td>{item.purpose}</td>
-                <td>
-                  {item.keys.length ? (
-                    <Disclosure title={status(item)}>
-                      <ul>
-                        {item.keys.map((key) => (
-                          <li key={key}>
-                            <code>{key}</code>
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="hint">
-                        Put the values in your local environment file. Never
-                        paste them into chat or Git.
-                      </p>
-                    </Disclosure>
-                  ) : (
-                    status(item)
-                  )}
-                </td>
-                <td>{item.stage}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <ul className="connection-list">
+          {items.map((item) => (
+            <li key={item.name}>
+              <h2>{item.name}</h2>
+              <p className="connection-status">{status(item)}</p>
+              <p>{item.purpose}</p>
+              <p className="hint">{item.stage}</p>
+              <div className="connection-links">
+                {item.keys.length > 0 && (
+                  <Disclosure title="Key names">
+                    <ul>
+                      {item.keys.map((key) => (
+                        <li key={key}>
+                          <code>{key}</code>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="hint">
+                      Put the values in your local environment file. Never paste
+                      them into chat or Git.
+                    </p>
+                  </Disclosure>
+                )}
+                <a href={item.signup} target="_blank" rel="noreferrer">
+                  Open setup page
+                  <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden />
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </main>
   );

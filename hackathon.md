@@ -103,8 +103,3 @@ For an accurate record: before the owner restated the integration-first order, t
 Wired opt-in room search to Supermemory through authenticated Convex actions, including a durable index queue, updates/deletions and revision-checked source mapping. Free credentials are configured; opt-in remains off. Static TypeScript compilation passes. No provider calls, functional tests or photo tests ran in this phase.
 
 The same-browser runtime fails before executing code. Bundled Node itself works; the failed helper was stopped and its transport did not reconnect. Saved integration work before an app restart recovery attempt. No new paid services or billing were activated. Sentry verification and the remaining free account setups are still incomplete.
-
-## Interface rebuilt around the room (2026-12-30)
-Replaced the dotted study with a synthetic model living room and put short labels for memories on their spots in it. Picking a label or a list row walks the camera there. Signed-out visitors get five invented, labeled example memories. Writing shows the words in the room while typing, and a click picks the spot. The Supermemory panel became part of the memory search field; its opt-in and disclosure are unchanged. Backend code did not change.
-
-Browser tests cover the example walk, local files, reference photos and the missing WebGL message. Writing, correcting, deleting and searching were checked against stand-in data only. The signed-in flow with the real backend, and a real Supermemory search, remain unverified.

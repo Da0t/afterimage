@@ -1,72 +1,78 @@
-.connections {
-  padding: 0 var(--margin) 48px;
+.connections-page {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 48px 80px;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 48px 48px 96px;
 }
-.connections > header {
+.connections-intro {
+  position: sticky;
+  top: 48px;
+  align-self: start;
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+.connections-intro a:first-child {
+  display: inline-flex;
   align-items: center;
-  gap: 16px;
-  min-height: 48px;
-  margin-bottom: 24px;
-}
-.connections > header strong {
-  font-size: 1.125rem;
-}
-.connections > p {
-  max-width: 68ch;
-  margin-top: 8px;
-}
-.connections table {
-  width: 100%;
-  margin-top: 24px;
-  border-collapse: collapse;
-  text-align: left;
-}
-.connections :is(th, td) {
-  padding: 8px 24px 8px 0;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-  font-weight: 400;
-}
-.connections th {
-  font-weight: 600;
-}
-.connections thead th {
-  border-color: var(--ink);
-}
-.connections td:nth-child(3) {
-  width: 27%;
-}
-.connections summary {
-  min-height: 24px;
-  line-height: 24px;
-  font-weight: 400;
-}
-.connections details > :not(summary) {
-  margin-top: 8px;
-}
-.connections code {
+  gap: 8px;
   font-size: 0.875rem;
+}
+.connections-intro h1 {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+.connection-list {
+  border-top: 1px solid var(--border);
+}
+.connection-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
+}
+.connection-list h2 {
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.connection-status {
+  font-size: 0.875rem;
+}
+.connection-list > li > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.connection-links {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 0.875rem;
+}
+.connection-links a {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.connection-list code {
+  font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
-@media (max-width: 800px) {
-  .connections thead {
-    position: absolute;
-    clip-path: inset(50%);
+@media (max-width: 960px) {
+  .connections-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 16px 48px;
   }
-  .connections :is(tr, th, td) {
-    display: block;
-    width: auto !important;
+  .connections-intro {
+    position: static;
   }
-  .connections tbody tr {
-    padding: 16px 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .connections tbody :is(th, td) {
-    padding: 0 0 4px;
-    border: 0;
-  }
-  .connections summary {
-    min-height: 48px;
-    line-height: 48px;
+  .connections-intro h1 {
+    font-size: 2.5rem;
   }
 }

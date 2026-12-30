@@ -7,7 +7,7 @@ export default function CaptureReview() {
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   return (
-    <Disclosure title="Check your photo plan" className="capture-review">
+    <Disclosure title="Prepare a capture" className="capture-guide">
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -28,11 +28,11 @@ export default function CaptureReview() {
         }}
       >
         <p className="hint">
-          Tells you whether you have enough photos. It looks at the count, not
-          the pictures.
+          Checks whether you have enough photos. It looks at the count, not the
+          pictures.
         </p>
         <label>
-          How many photos
+          Photo count
           <input
             type="number"
             min={1}
@@ -43,7 +43,7 @@ export default function CaptureReview() {
           />
         </label>
         <label>
-          When they were taken
+          Date group
           <input
             required
             maxLength={100}

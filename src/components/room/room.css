@@ -1,287 +1,120 @@
-/* A picture, and its caption underneath. */
 .room {
   display: grid;
-  grid-template:
-    "header" 48px
-    "picture" minmax(0, 1fr)
-    "timeline" auto
-    "band" auto / minmax(0, 1fr);
+  grid-template: "header" 64px "view" minmax(0, 1fr) "bar" auto / minmax(0, 1fr);
   height: 100svh;
-  min-height: 560px;
 }
-.room[data-tools="true"] {
+.room:has(> .memories) {
   grid-template:
-    "header tools" 48px
-    "picture tools" minmax(0, 1fr)
-    "timeline tools" auto
-    "band tools" auto / minmax(0, 1fr) 384px;
+    "header header" 64px
+    "view memories" minmax(0, 1fr)
+    "bar memories" auto / minmax(0, 1fr) 400px;
 }
 .room > header {
   grid-area: header;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 8px 0 var(--margin);
+  gap: 24px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--border);
 }
-.room > header strong {
-  font-size: 1.125rem;
+.brand {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 .place {
-  margin: 1px auto 0 8px;
-  color: var(--soft);
+  font-size: 0.875rem;
+  font-weight: 500;
 }
-.timeline {
-  grid-area: timeline;
+.place span {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--muted);
 }
-.picture {
-  grid-area: picture;
+.viewport {
+  grid-area: view;
   position: relative;
-  margin: 0 var(--margin);
+  min-width: 0;
   min-height: 0;
-  /* The wall color shows until the room is drawn. */
-  background: #7fa394;
-}
-.viewport,
-.spots {
-  position: absolute;
-  inset: 0;
   overflow: hidden;
-}
-.spots {
-  pointer-events: none;
 }
 .viewport canvas {
+  position: absolute;
+  inset: 0;
   display: block;
+  outline-offset: -2px;
 }
-.viewport canvas:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: -3px;
-}
-
-/*
- * A spot is a mark on the exact place, a stem, and the words standing over it.
- * The scene moves the whole element and decides which words have room to show.
- */
-.spot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  pointer-events: auto;
-}
-.spot::before,
-.spot::after {
-  content: "";
-  position: absolute;
-  background: var(--paper);
-}
-.spot::before {
-  left: -7px;
-  top: -7px;
-  width: 14px;
-  height: 14px;
-  border: 4px solid var(--ink);
-  border-radius: 50%;
-}
-.spot::after {
-  left: -1px;
-  bottom: 6px;
-  width: 2px;
-  height: 22px;
-  background: var(--ink);
-}
-.spot[data-below="true"]::after {
-  top: 6px;
-  bottom: auto;
-}
-.spot > span {
-  position: absolute;
-  bottom: 28px;
-  width: max-content;
-  max-width: 272px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  padding: 4px 10px;
-  background: var(--ink);
-  color: #fff;
-  border-radius: 2px;
-  font-weight: 500;
-  line-height: 24px;
-  text-align: left;
-  white-space: nowrap;
-}
-.spot[data-below="true"] > span {
-  top: 28px;
-  bottom: auto;
-}
-.spot[data-view="off"] {
-  visibility: hidden;
-}
-.spot[data-view="mark"] > span,
-.spot[data-view="mark"]::after {
-  visibility: hidden;
-}
-.spot[data-view="mark"]::after {
-  /* A mark on its own is still easy to hit. */
-  visibility: visible;
-  inset: -20px;
-  width: 40px;
-  height: 40px;
-  background: none;
-}
-/* Words lie over the marks of other memories, never under them. */
-.spot[data-view="full"] {
-  z-index: 1;
-}
-.spot:hover {
-  z-index: 2;
-}
-.spot:is(:hover, :focus-visible)[data-view] > span {
-  visibility: visible;
-  background: var(--red-dark);
-}
-.spot:is([aria-pressed="true"], [data-spot="draft"]) > span,
-.spot:is([aria-pressed="true"], [data-spot="draft"])::after {
-  background: var(--red);
-}
-.spot:is([aria-pressed="true"], [data-spot="draft"])::before {
-  left: -10px;
-  top: -10px;
-  width: 20px;
-  height: 20px;
-  border: 6px solid var(--red);
-}
-.spot[data-spot="draft"] {
-  pointer-events: none;
-}
-.spot:focus-visible {
-  outline: 0;
-}
-.spot:focus-visible > span {
-  outline: 3px solid var(--paper);
-}
-
-.picture-problem {
-  position: absolute;
-  top: 0;
-  left: 0;
-  max-width: 48ch;
-  padding: 8px 16px;
-  background: var(--ink);
-  color: #fff;
-}
-
-/* Two corners of the paper fold over the picture. */
-.credit,
-.view-controls {
-  position: absolute;
-  bottom: 0;
+.room > footer {
+  grid-area: bar;
   display: flex;
-  background: var(--paper);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 11px 24px 12px;
+  border-top: 1px solid var(--border);
 }
-.credit {
-  left: 0;
-  padding: 4px 12px 0 0;
-  color: var(--soft);
+.scene-caption {
+  margin-right: auto;
   font-size: 0.875rem;
-  line-height: 24px;
+  color: var(--muted);
 }
-.view-controls {
-  right: 0;
-  align-items: flex-end;
-  padding-left: 8px;
-}
-.help {
+.tools,
+.navigation-help {
   position: relative;
 }
-.help summary {
-  padding: 0 8px;
-  font-weight: 500;
-}
-.help dl {
+.tools-panel,
+.navigation-help > div {
   position: absolute;
-  z-index: 2;
-  right: 0;
-  bottom: 48px;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 4px 16px;
-  width: 352px;
-  max-width: calc(100vw - 32px);
-  padding: 12px 16px;
-  background: var(--ink);
-  color: #fff;
-  border-radius: 3px;
-}
-.help dt {
-  font-weight: 600;
-}
-
-/* Bringing in your own room. */
-.tools {
-  grid-area: tools;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  overflow: auto;
-  padding: 0 var(--margin) 24px;
-  border-left: 1px solid var(--line);
-}
-.tools[hidden] {
-  display: none;
-}
-.tools-heading {
-  position: sticky;
-  top: 0;
   z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  margin-right: -8px;
-  background: var(--paper);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 4px;
 }
-.tools-heading h2 {
-  font-size: 1.25rem;
+.tools-panel {
+  top: 56px;
+  left: 0;
+  width: 400px;
+  max-height: calc(100svh - 152px);
+  overflow: auto;
 }
-.tools :is(section, form) {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
+.tools-panel > * {
+  padding: 24px;
 }
-.tools :is(label, section > div) {
-  width: 100%;
+.tools-panel > * + * {
+  border-top: 1px solid var(--border);
 }
-.tools details {
-  margin-block: -8px;
+.tools-panel > details {
+  padding: 8px 24px;
+}
+.tools-panel > details > :not(summary) {
+  padding: 8px 0 16px;
+}
+.tools-panel > :is(section, form, div) > * + *,
+.tools-panel > details > :not(summary) > * + * {
+  margin-top: 16px;
 }
 .upload input {
   display: block;
   width: 100%;
   margin-top: 8px;
   font-weight: 400;
-  color: var(--soft);
+  color: var(--muted);
 }
 .upload input::file-selector-button {
   min-height: 40px;
-  margin-right: 12px;
+  margin-right: 16px;
   padding: 0 16px;
-  background: var(--paper);
-  border: 1px solid var(--control);
-  border-radius: 3px;
-  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
   font-weight: 500;
   cursor: pointer;
+  transition: background-color 150ms ease-out;
 }
 .upload input:hover::file-selector-button {
-  background: var(--pressed);
+  background: var(--hover);
 }
 .reference-photos figure {
   margin: 0 0 16px;
@@ -292,63 +125,102 @@
   height: auto;
 }
 .reference-photos figcaption {
-  color: var(--soft);
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .capture-guide ol {
   padding-left: 24px;
   list-style: decimal;
 }
-.capture-guide :is(li + li, .hint) {
+.capture-guide li + li {
   margin-top: 8px;
 }
+.navigation-help > div {
+  right: 0;
+  bottom: 56px;
+  width: 320px;
+  padding: 16px 24px;
+}
+.navigation-help dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 24px;
+  font-size: 0.875rem;
+}
+.navigation-help dt {
+  color: var(--muted);
+}
 
-@media (max-width: 800px) {
-  .room,
-  .room[data-tools="true"] {
-    grid-template:
-      "header" 56px
-      "picture" 46svh
-      "timeline" auto
-      "band" 1fr / minmax(0, 1fr);
-    height: auto;
+@media (max-width: 960px) {
+  .room {
     min-height: 100svh;
+    height: auto;
   }
-  /* The room stays in sight while its memories scroll under it. */
-  .picture {
+  .room:not(:has(> .memories)) {
+    height: 100svh;
+  }
+  /* The room stays in sight while the memories scroll under it. */
+  .room:has(> .memories) {
+    grid-template: "header" 64px "view" 48svh "bar" auto "memories" 1fr / minmax(
+        0,
+        1fr
+      );
+  }
+  .room:has(> .memories) > .viewport {
     position: sticky;
     top: 0;
+    z-index: 1;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+  }
+  .room:has(> .memories) > footer {
+    border-top: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .room > header {
+    position: relative;
     z-index: 2;
-    margin: 0;
+    gap: 16px;
+    padding: 0 16px;
   }
-  .credit {
-    padding-left: var(--margin);
-    right: 0;
-    min-height: 48px;
-    align-items: center;
-    line-height: 20px;
+  .room > footer {
+    padding: 11px 16px 12px;
   }
-  .spot > span {
-    font-size: 0.9375rem;
+  .place {
+    display: none;
   }
   .tools {
-    position: fixed;
-    inset: 0;
+    position: static;
+    margin-left: auto;
+  }
+  .tools-panel {
+    top: 63px;
+    left: 0;
+    right: 0;
+    width: auto;
+    max-height: calc(100svh - 64px);
+    border-width: 1px 0;
+    border-radius: 0;
+  }
+  .tools-panel > * {
+    padding: 24px 16px;
+  }
+  .tools-panel > details {
+    padding: 8px 16px;
+  }
+  .scene-caption {
+    flex-basis: 100%;
+  }
+  .room > footer > .plain {
+    margin-left: -8px;
+  }
+  .navigation-help {
+    margin-left: auto;
+  }
+  .navigation-help > div {
+    width: min(320px, calc(100vw - 32px));
     z-index: 3;
-    background: var(--paper);
-    border: 0;
-  }
-  .tools-heading {
-    min-height: 56px;
-  }
-  .help dl {
-    bottom: 56px;
-    right: 8px;
-  }
-}
-@media (max-width: 480px) {
-  .place {
-    visibility: hidden;
-    width: 0;
   }
 }

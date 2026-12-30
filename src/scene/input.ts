@@ -19,8 +19,6 @@ export function attachInput(
   controls: OrbitControls,
   handlers: {
     onReset: () => void;
-    /** Runs before each keyboard step. */
-    onMove: () => void;
     onClick: (ray: THREE.Raycaster) => void;
     onDoubleClick: (ray: THREE.Raycaster) => void;
   },
@@ -45,7 +43,6 @@ export function attachInput(
     const step = STEPS[e.key];
     if (!step) return;
     e.preventDefault();
-    handlers.onMove();
     for (const point of [camera.position, controls.target]) {
       point.x = clampPosition(point.x + step[0]);
       point.z = clampPosition(point.z + step[1]);
