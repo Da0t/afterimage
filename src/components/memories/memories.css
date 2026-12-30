@@ -205,6 +205,48 @@
   color: var(--text);
   font-weight: 600;
 }
+/* Scans of the room stand above the line, memories hang below it. */
+.room:has(.years[data-eras="true"]) {
+  --rail: 112px;
+}
+.years[data-eras="true"] li {
+  padding-top: 24px;
+}
+.years[data-eras="true"] li:not(:last-child)::before {
+  top: 43px;
+}
+.years ol li[data-era="true"] {
+  flex-basis: auto;
+  min-width: max-content;
+}
+.years li[data-era="true"] button {
+  width: max-content;
+  max-width: 200px;
+  height: 80px;
+  margin-top: -24px;
+  padding-right: 16px;
+}
+.years li[data-era="true"] button::before {
+  top: 4px;
+  height: 47px;
+}
+.years li[data-era="true"] span {
+  position: static;
+  display: block;
+  overflow: hidden;
+  height: 80px;
+  padding-left: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.years li[data-era="true"] [aria-current="true"]::before {
+  width: 3px;
+  background: var(--text);
+}
+.years li[data-era="true"] [aria-current="true"] span {
+  color: var(--text);
+  font-weight: 600;
+}
 .steps {
   display: flex;
 }
@@ -300,6 +342,10 @@
   }
 }
 @media (max-width: 480px) {
+  /* The scans need the width more than the arrows do. */
+  .years[data-eras="true"] .steps {
+    display: none;
+  }
   .years > .primary span {
     display: none;
   }

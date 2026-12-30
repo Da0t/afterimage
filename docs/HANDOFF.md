@@ -7,6 +7,8 @@ Convex/WorkOS dev setup. Mastra authenticated capture-review route. Connections 
 
 Lint, type checks, unit tests, the build and signed-out browser tests run on GitHub for every pull request.
 
+Stored scenes and the timeline: a room keeps dated scenes and their photos privately, and people switch between them on the line of years. Tested on the simulated backend only. To check live: run `pnpm convex:dev` once to send the new functions, then keep a scene, reload, and confirm that a second account outside the room gets a 404 for its file.
+
 ## Blockers
 Browser tool `node_repl/js` crashed before executing a trivial command. Bundled app Node works directly. The isolated node_repl helper was stopped; subsequent calls report Transport closed. App restart recovery is pending. Bundled browser/computer-use skill directories are empty; diagnostic docs exist. Do not work around this by controlling a different browser.
 

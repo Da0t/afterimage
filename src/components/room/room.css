@@ -34,6 +34,9 @@
 .picture:not([data-room="ready"]) :is(.viewport, .spots) {
   opacity: 0;
 }
+.picture[data-room="loading"] .scene-photo {
+  visibility: hidden;
+}
 /* Shown when the scan cannot be drawn, so the page is never an empty hole. */
 .picture[data-room="failed"] {
   background: url("/rooms/lounge.webp") center 30% / cover no-repeat;
@@ -104,12 +107,6 @@
 }
 .room-note[role="alert"] {
   color: var(--text);
-}
-.timeline {
-  position: absolute;
-  z-index: 2;
-  right: calc(var(--side) + var(--margin));
-  bottom: calc(var(--rail) + 48px);
 }
 
 /*
@@ -447,9 +444,5 @@
   }
   .credit {
     font-size: 0.8125rem;
-  }
-  .timeline {
-    top: 96px;
-    bottom: auto;
   }
 }

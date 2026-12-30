@@ -6,8 +6,9 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../../convex/_generated/api";
 import type { Doc } from "../../../convex/_generated/dataModel";
-import { useRoom, useRoomState } from "../room/room-context";
+import { useRoom, useRoomState, useVersions } from "../room/room-context";
 import SidePanel from "../room/side-panel";
+import { erasOf } from "../timeline/eras";
 import ExampleMemories from "./example-memories";
 import FileCaption from "./file-caption";
 import MemoryFields, { emptyDraft } from "./memory-fields";
@@ -68,7 +69,9 @@ const none: Doc<"memories">[] = [];
 function RoomMemories({ room }: { room: RoomIds | null }) {
   const { user } = useAuth();
   const {
-    mode,
+    file,
+    shown: shownVersion,
+    choose,
     setMarkers,
     selectedId,
     select,
@@ -77,7 +80,11 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     capture,
     setDraft,
   } = useRoomState();
-  const inFile = mode !== "study";
+  const inFile = !!file;
+  const versions = useVersions();
+  const versionId = room?.versionId;
+  // Until its own scene is on screen, a memory has no spot to stand on.
+  const inScene = !inFile && shownVersion === versionId;
   const notes = useQuery(api.memories.list, room ?? "skip");
   const start = useMutation(api.memories.start);
   const save = useMutation(api.memories.save);
@@ -107,11 +114,11 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   );
   // The picture and the list always show the same memories.
   useEffect(() => {
-    setMarkers(inFile ? [] : shown.map((note) => ({ ...note, id: note._id })));
+    setMarkers(inScene ? shown.map((note) => ({ ...note, id: note._id })) : []);
     return () => setMarkers([]);
-  }, [shown, inFile, setMarkers]);
+  }, [shown, inScene, setMarkers]);
 
-  const writing = view === "write" && !inFile;
+  const writing = view === "write" && inScene;
   useEffect(() => {
     setDraft(writing ? draft.text : null);
     return () => setDraft(null);
@@ -139,7 +146,10 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     focus(note);
   }
 
-  if (inFile) return <FileCaption />;
+  if (inFile)
+    return (
+      <FileCaption canKeep={versions?.some((version) => version.canAdd)} />
+    );
 
   if (!room)
     return (
@@ -186,6 +196,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     <button
       ref={add}
       className="primary"
+      disabled={!inScene}
       aria-label="Add a memory"
       onClick={() => {
         select("");
@@ -283,6 +294,15 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
         entries={entries}
         selectedId={selectedId}
         onPick={(id) => visit(shown.find((note) => note._id === id)!)}
+        eras={erasOf(versions ?? [], room.versionId)}
+        openEra={room.versionId}
+        onEra={(id) => {
+          select("");
+          choose({
+            workspaceId: room.workspaceId,
+            versionId: id as typeof room.versionId,
+          });
+        }}
       >
         {notes && !writing && addButton}
       </Years>
