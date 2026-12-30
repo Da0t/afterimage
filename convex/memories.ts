@@ -1,51 +1,36 @@
-import { queueSearch } from "./searchQueue";
-import { mutation, query, type QueryCtx } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
-import type { Id } from "./_generated/dataModel";
-async function member(ctx: QueryCtx, workspaceId: Id<"workspaces">) {
-  const user = await ctx.auth.getUserIdentity();
-  if (!user) throw new ConvexError("Sign in required");
-  const membership = await ctx.db
-    .query("memberships")
-    .withIndex("by_workspace_subject", (q) =>
-      q.eq("workspaceId", workspaceId).eq("subject", user.subject),
-    )
-    .unique();
-  if (!membership) throw new ConvexError("Room unavailable");
-  return { user, membership };
-}
+import {
+  requireAuthorOrOwner,
+  requireEditor,
+  requireMember,
+  requireOwner,
+  requireUser,
+  requireVersion,
+} from "./lib/access";
+import { defaultMembership, firstWorld, openingVersion } from "./lib/rooms";
+import { queueSearch } from "./searchQueue";
+
+/** Opens the chosen room, or the person's default room when none is given. */
 export const room = query({
-  args: {},
-  handler: async (ctx) => {
+  args: { workspaceId: v.optional(v.id("workspaces")) },
+  handler: async (ctx, args) => {
     const user = await ctx.auth.getUserIdentity();
     if (!user) return null;
-    const workspace = await ctx.db
-      .query("workspaces")
-      .withIndex("by_owner", (q) => q.eq("ownerSubject", user.subject))
-      .first();
-    if (!workspace) return null;
-    await member(ctx, workspace._id);
-    const world = await ctx.db
-      .query("worlds")
-      .withIndex("by_workspace", (q) => q.eq("workspaceId", workspace._id))
-      .first();
-    if (!world) return null;
-    const version = await ctx.db
-      .query("worldVersions")
-      .withIndex("by_workspace_world", (q) =>
-        q.eq("workspaceId", workspace._id).eq("worldId", world._id),
-      )
-      .first();
-    return version
-      ? { workspaceId: workspace._id, versionId: version._id }
-      : null;
+    const membership = args.workspaceId
+      ? (await requireMember(ctx, args.workspaceId)).membership
+      : await defaultMembership(ctx, user.subject);
+    if (!membership) return null;
+    const { workspaceId } = membership;
+    const world = await firstWorld(ctx, workspaceId);
+    const version = world && (await openingVersion(ctx, world));
+    return version ? { workspaceId, versionId: version._id } : null;
   },
 });
 export const start = mutation({
   args: {},
   handler: async (ctx) => {
-    const user = await ctx.auth.getUserIdentity();
-    if (!user) throw new ConvexError("Sign in required");
+    const user = await requireUser(ctx);
     let workspace = await ctx.db
       .query("workspaces")
       .withIndex("by_owner", (q) => q.eq("ownerSubject", user.subject))
@@ -62,11 +47,8 @@ export const start = mutation({
       });
       workspace = (await ctx.db.get("workspaces", id))!;
     }
-    await member(ctx, workspace._id);
-    let world = await ctx.db
-      .query("worlds")
-      .withIndex("by_workspace", (q) => q.eq("workspaceId", workspace!._id))
-      .first();
+    await requireOwner(ctx, workspace._id);
+    let world = await firstWorld(ctx, workspace._id);
     if (!world) {
       const id = await ctx.db.insert("worlds", {
         workspaceId: workspace._id,
@@ -74,12 +56,7 @@ export const start = mutation({
       });
       world = (await ctx.db.get("worlds", id))!;
     }
-    const existing = await ctx.db
-      .query("worldVersions")
-      .withIndex("by_workspace_world", (q) =>
-        q.eq("workspaceId", workspace!._id).eq("worldId", world!._id),
-      )
-      .first();
+    const existing = await openingVersion(ctx, world);
     const versionId = existing
       ? existing._id
       : await ctx.db.insert("worldVersions", {
@@ -93,10 +70,8 @@ export const start = mutation({
 export const list = query({
   args: { workspaceId: v.id("workspaces"), versionId: v.id("worldVersions") },
   handler: async (ctx, args) => {
-    await member(ctx, args.workspaceId);
-    const version = await ctx.db.get("worldVersions", args.versionId);
-    if (!version || version.workspaceId !== args.workspaceId)
-      throw new ConvexError("Room unavailable");
+    await requireMember(ctx, args.workspaceId);
+    await requireVersion(ctx, args.workspaceId, args.versionId);
     return await ctx.db
       .query("memories")
       .withIndex("by_workspace_version", (q) =>
@@ -117,12 +92,8 @@ export const save = mutation({
     target: v.array(v.number()),
   },
   handler: async (ctx, args) => {
-    const { user, membership } = await member(ctx, args.workspaceId);
-    if (membership.role === "viewer")
-      throw new ConvexError("Editing permission required");
-    const version = await ctx.db.get("worldVersions", args.versionId);
-    if (!version || version.workspaceId !== args.workspaceId)
-      throw new ConvexError("Room unavailable");
+    const { user } = await requireEditor(ctx, args.workspaceId);
+    await requireVersion(ctx, args.workspaceId, args.versionId);
     const text = args.text.trim();
     if (!text || text.length > 2000 || args.memoryDate.length > 100)
       throw new ConvexError("Check the note and date lengths");
@@ -153,12 +124,7 @@ export const correct = mutation({
   handler: async (ctx, args) => {
     const note = await ctx.db.get("memories", args.memoryId);
     if (!note) throw new ConvexError("Memory unavailable");
-    const { user, membership } = await member(ctx, note.workspaceId);
-    if (
-      membership.role === "viewer" ||
-      (note.author !== user.subject && membership.role !== "owner")
-    )
-      throw new ConvexError("Editing permission required");
+    const { user } = await requireAuthorOrOwner(ctx, note);
     if ((note.revision ?? 0) !== args.expectedRevision)
       throw new ConvexError("This memory changed. Reload it before editing.");
     const text = args.text.trim(),
@@ -189,12 +155,7 @@ export const remove = mutation({
   handler: async (ctx, { memoryId }) => {
     const note = await ctx.db.get("memories", memoryId);
     if (!note) throw new ConvexError("Memory unavailable");
-    const { user, membership } = await member(ctx, note.workspaceId);
-    if (
-      membership.role === "viewer" ||
-      (note.author !== user.subject && membership.role !== "owner")
-    )
-      throw new ConvexError("Editing permission required");
+    await requireAuthorOrOwner(ctx, note);
     await queueSearch(ctx, note.workspaceId, note._id);
     await ctx.db.delete("memories", memoryId);
   },

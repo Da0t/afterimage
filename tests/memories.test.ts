@@ -1,14 +1,9 @@
-import { convexTest } from "convex-test";
 import { it, expect } from "vitest";
-import schema from "../convex/schema";
 import { api } from "../convex/_generated/api";
-const modules = {
-  "../convex/memories.ts": () => import("../convex/memories"),
-  "../convex/_generated/server.js": () =>
-    import("../convex/_generated/server.js"),
-};
+import { backend } from "./backend";
+
 it("persists viewpoint and isolates rooms, roles and revoked users", async () => {
-  const t = convexTest(schema, modules);
+  const t = backend();
   const owner = t.withIdentity({ subject: "owner" });
   const room = await owner.mutation(api.memories.start, {});
   expect(await owner.mutation(api.memories.start, {})).toEqual(room);
@@ -63,7 +58,7 @@ it("persists viewpoint and isolates rooms, roles and revoked users", async () =>
 });
 
 it("corrects with history, detects competing edits and deletes without leaking access", async () => {
-  const t = convexTest(schema, modules);
+  const t = backend();
   const owner = t.withIdentity({ subject: "owner" });
   const room = await owner.mutation(api.memories.start, {});
   const memoryId = await owner.mutation(api.memories.save, {

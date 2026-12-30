@@ -1,14 +1,9 @@
-import { convexTest } from "convex-test";
 import { it, expect } from "vitest";
-import schema from "../convex/schema";
 import { api } from "../convex/_generated/api";
-const modules = {
-  "../convex/workspaces.ts": () => import("../convex/workspaces"),
-  "../convex/_generated/server.js": () =>
-    import("../convex/_generated/server.js"),
-};
+import { backend } from "./backend";
+
 it("requires identity, grants owner access and denies outsiders and revoked members", async () => {
-  const t = convexTest(schema, modules);
+  const t = backend();
   await expect(
     t.mutation(api.workspaces.create, { name: "Home" }),
   ).rejects.toThrow("Sign in required");
@@ -23,12 +18,12 @@ it("requires identity, grants owner access and denies outsiders and revoked memb
     t
       .withIdentity({ subject: "other" })
       .query(api.workspaces.get, { workspaceId }),
-  ).rejects.toThrow("Workspace unavailable");
+  ).rejects.toThrow("Room unavailable");
   await t.run(async (ctx) => {
     const m = await ctx.db.query("memberships").first();
     await ctx.db.delete("memberships", m!._id);
   });
   await expect(
     owner.query(api.workspaces.get, { workspaceId }),
-  ).rejects.toThrow("Workspace unavailable");
+  ).rejects.toThrow("Room unavailable");
 });

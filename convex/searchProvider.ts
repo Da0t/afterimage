@@ -21,7 +21,7 @@ export const sync = internalAction({
   handler: async (ctx, { workspaceId }): Promise<void> => {
     const job = await ctx.runMutation(internal.search.claim, { workspaceId });
     if (!job) return;
-    let ok = false;
+    let outcome: "indexed" | "removed" | "failed" = "failed";
     try {
       const api = client(),
         namespace = `afterimage_${workspaceId}`;
@@ -46,11 +46,15 @@ export const sync = internalAction({
           },
           dreaming: "instant",
         });
-      ok = true;
+      outcome = job.note ? "indexed" : "removed";
     } catch {
       /* Provider errors may include private content: do not log them. */
     }
-    await ctx.runMutation(internal.search.finish, { jobId: job.jobId, ok });
+    await ctx.runMutation(internal.search.finish, {
+      jobId: job.jobId,
+      attempt: job.attempt,
+      outcome,
+    });
   },
 });
 export const search = action({
