@@ -1,3 +1,5 @@
+> Planning reference, not an implementation claim. The current source-backed status is in [SPONSORS.md](SPONSORS.md), and the latest work order is in [ROADMAP.md](ROADMAP.md). Two-era comparison, historical geometry, source import and generated media below are aspirations. Atlas/R2 are not active integrations. Zero spending and the pause on photo tests override proposed experiments here.
+
 # Product exploration
 
 ## Core experience

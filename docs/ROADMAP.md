@@ -1,27 +1,25 @@
 # Build roadmap
 
-## Product decision
-The user has no room photographs yet. Keep the current room explicitly synthetic. Prioritize spatial memories in one place before more integrations. No paid generation, credit purchases, billing setup or private media uploads are authorized.
+## Current order and constraints
 
-## Implemented
-- Next.js, strict TypeScript, Tailwind, pnpm and Convex cloud development.
-- WorkOS development sign-in wiring; hosted login page verified.
-- Synthetic room and local SPZ loader, navigation, focus, reset and fallback messages.
-- Member-protected notes and viewpoints, correction history, deletion, text/date filtering, spatial markers and list alternative.
-- Shared rooms open for invited members. There is no invitation flow yet.
-- Unit and simulated-backend tests, signed-out browser tests and a production build, all run on GitHub for each pull request.
-- Local CPU photo reconstruction into sparse points, tried on two public photo sets.
+Finish useful sponsor integrations and free account setup first. Then verify providers and photo-to-room behavior, then improve from evidence. The owner's latest instruction pauses photo/reconstruction tests. Zero spending throughout. The built-in room is an attributed research scan, with invented example memories; it does not demonstrate this application's reconstruction.
 
-## Next acceptance checks
-1. Complete a test in the owner's actual signed-in browser: create a note, reload, select it and confirm the restored view. Automated tests use isolated identities; they are not proof of this browser session.
-2. Confirm a second authorized session receives updates without refresh. Add an explicit invitation/revocation flow before calling this a family workspace.
-3. Capture one permitted real room. Follow the in-app capture guide. Keep capture dates and eras separate.
-4. Validate a real authorized SPZ on target devices. Record asset size, device, load time and usability. A synthetic room is not evidence of reconstruction feasibility.
-5. Establish scene identity and private media storage within confirmed free allowances before attaching notes to imported scenes.
-6. Add a second genuine dated scene with saved equivalent viewpoints. Do not fake historical geometry or imply note edits change it.
+## Integration phase
 
-## Conditional scope
-Paid reconstruction is ruled out by the zero-spending constraint, and Atlas calls are not authorized. Local reconstruction works at no cost but still needs photos of a permitted room. Voice, semantic retrieval and Photon are deferred until the core flow is reliable and a useful, no-cost integration path is confirmed. Mastra currently runs a local advisory workflow, not image analysis.
+- Implemented: Convex private notes/viewpoints/access controls, WorkOS dev wiring, Mastra local capture guidance.
+- Wired: voice approval/transcription jobs, Supermemory opt-in/search lifecycle, Photon text pairing/review, Composio OAuth/discovery and sanitized Sentry hooks.
+- Pending: free AssemblyAI, Photon, Composio and Sentry configuration; browser transport recovery. See [sponsor matrix](SPONSORS.md).
+- Keep R2/Atlas, cloud sandboxing and paid generation out of the active pipeline. No package or schema-only table counts as an integration.
 
-## Demo readiness
-One real place, attributed memories with evidence, visible markers, reliable reload, two-session collaboration and two eras are the intended core story. If real captures or a second era are unavailable, disclose that limitation and demonstrate the working prototype honestly. A private repo and local frontend are not submission-ready; public release and deployment need owner approval. Recheck the official deadline before submission.
+## Acceptance phase, after integrations and clearance to test
+
+1. Verify the actual signed-in owner can create, reload, edit/delete a memory and restore its view. Confirm an unauthorized identity cannot read it.
+2. Exercise each configured provider with explicit opt-in and confirmed no-spend allowance; check approval, retries, deletion and failure recovery. Do not confuse key presence with success.
+3. Run permitted room photos through local reconstruction, then open the result. Record device, runtime, quality and failure cases. Overlapping photos can yield sparse geometry; unseen areas and historical details cannot be promised.
+4. Establish stable scene identity and private media lifecycle so imported rooms can hold memories. Browser-only reference photos currently do not reconstruct anything.
+5. Add useful invite/revoke controls before claiming family collaboration; verify a second authorized session receives updates.
+6. Only add dated scene/era switching after a second genuinely dated scene exists. Keep recollections and inference distinct from captured evidence.
+
+## Submission phase
+
+Resolve [readiness checks](HACKATHON.md), deploy within free allowances with owner approval and record the live URL. Retain attribution, disclose prototype limits, and obtain approval before submitting. Favor reliable spatial memory and a credible room creation path over unrelated sponsors.

@@ -2,24 +2,41 @@
 
 - **Project:** Afterimage
 - **Event:** Build Break
-- **What it does:** Spatial room prototype with a built-in room scan, local scene loader and private text memories with saved viewpoints.
-- **Live app:** not deployed
-- **Repo:** private
-- **Frontend:** not deployed
+- **What it does:** Room-view prototype with an attributed research scan, private spatial memories and optional voice, search and contribution workflows.
+- **Live app:** no frontend URL recorded
+- **Repo:** https://github.com/Da0t/afterimage (public)
+- **Frontend:** Next.js; no deployed frontend URL verified
 - **Convex deployment:** https://harmless-peacock-116.convex.cloud
-- **Components:** none
-- **Partner stack:** convex, workos, mastra
-- **Convex features:** schema, indexes, queries, mutations, identity and membership checks
-- **Auth:** WorkOS
-- **AI models:** none
+- **Components:** none registered
+- **Partner stack:** convex, workos, photon, composio, mastra, assemblyai, supermemory, sentry
+- **Convex features:** schema, indexes, queries, mutations, actions, scheduling, storage, identity and membership checks
+- **Auth:** WorkOS development; owner-session verification pending
+- **AI models:** no hosted generative model; AssemblyAI transcription wired but not provider-verified; optional local ALIKED/LightGlue reconstruction
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2026-12-29T23:17:12Z
+- **Last updated:** 2026-12-30T10:59:08Z
 
 ## Partner evidence
 
-- **Convex:** `convex/schema.ts`, `convex/workspaces.ts`; cloud dev backend deployed, unauthorized call rejected.
-- **WorkOS:** `src/proxy.ts`, `src/app/auth/callback/route.ts`, `src/components/providers.tsx`, `convex/auth.config.ts`; development provisioned, interactive sign-in unverified.
-- **Mastra:** `src/mastra/workflows/capture-review.ts` and its test; local advisory workflow, no AI model or generation calls.
+Stack includes application wiring, not a claim that all accounts are configured or providers tested.
+
+- **Convex:** `convex/schema.ts`, `lib/access.ts`, memory functions, voice actions/storage/scheduler; development deployment configured. Historical simulated-backend checks do not verify the owner's current browser.
+- **WorkOS:** `src/proxy.ts`, `src/app/auth/callback/route.ts`, providers and `convex/auth.config.ts`; development provisioned, hosted login reached; authenticated owner-session save/reload pending.
+- **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; account/webhook missing, live intake unverified.
+- **Composio:** `src/server/integrations/cloud-connections.ts`, cloud connection routes; user-scoped OAuth/discovery wired; account/config missing, import absent, provider unverified.
+- **Mastra:** `src/mastra/workflows/capture-review.ts`, authenticated capture-review route; local advisory workflow with no hosted model call.
+- **AssemblyAI:** `convex/voice.ts`, `voiceProvider.ts`, voice UI and private recordings route; approval/durable jobs/playback wired; free key missing, provider unverified.
+- **Supermemory:** `convex/search.ts` and memory index lifecycle; free key configured locally/development backend, owner opt-in defaults off; live indexing/search unverified.
+- **Sentry:** `src/server/integrations/monitoring.ts`, monitoring route and viewer hook; sanitized code-only reporting wired; project/DSN missing, no provider verification.
+
+## Current state — 2026-12-30 documentation audit
+
+Reconciled README, setup, sponsor status, roadmap, handoff and hackathon requirements against source and organizer references. Public repository verified through GitHub; homepage empty and no live app URL recorded. Kept the original brief as reference. Documented lounge attribution, distinct sample-photo restrictions, environment runtime placement and unresolved acceptance checks. Removed unused Daytona SDK from the active dependencies; no Daytona product use is claimed. Updated stale Connections labels to describe current wiring.
+
+Zero spending. No provider calls, account changes, photo/reconstruction jobs or browser tests during this audit. Static verification: `pnpm typecheck` and `pnpm lint` passed after the dependency removal and status-copy changes. Offline frozen-lockfile validation and local documentation links also passed. This audit commit skips CI to preserve the deferred testing phase; the workflow remains unchanged. Existing secret file remains ignored and its values were not printed. Latest owner order remains integrations first, then tests, then improvements. Browser transport and missing free accounts remain blockers. See `docs/HACKATHON.md` for submission gaps; this prototype is not yet submission-ready.
+
+## Historical archive
+
+The following entries describe their own dates and commits. Old Implemented/Remaining/Next sections are historical, not current instructions or current verification. Earlier references to a synthetic scene, private repo, adapter-only sponsors or a lifted photo-test pause have been superseded above. No new photo tests are authorized by an old entry.
 
 ## Log — 2026-12-29
 

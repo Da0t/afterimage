@@ -1,6 +1,6 @@
 # Free account setup
 
-No payment methods, purchases, upgrades or automatic top-ups are authorized. Integration code and static checks are distinct from live provider verification. Do not put credentials in chat, source code or Git.
+No payment methods, purchases, upgrades or automatic top-ups are authorized. Integration code and static checks are distinct from live provider verification. Do not put credentials in chat, source code or Git. See [environment placement](ENVIRONMENT.md) and the [current sponsor matrix](SPONSORS.md). A free-access flag is a manual approval gate, not a billing cap.
 
 | Provider | Current state | Runtime configuration needed | Setup |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ No payment methods, purchases, upgrades or automatic top-ups are authorized. Int
 
 ## AssemblyAI
 
-The app stores the original audio privately before any transcription approval. Free account configuration is required before the user can submit to AssemblyAI. Jobs retain provider operation IDs and poll without repeating submission. Unknown submission outcomes are blocked for review. The current recording limit is 4 MB. Original and edited transcripts are distinct.
+The app stores the original audio privately before any transcription approval. Free account configuration is required before the user can submit to AssemblyAI. Jobs retain provider operation IDs and poll without repeating submission. Unknown submission outcomes are blocked for review. The current recording limit is 4 MB; authenticated playback serves the private original through the app. Original and edited transcripts are distinct.
 
 ## Photon
 
@@ -33,4 +33,4 @@ Use a free Developer project without adding billing. No replay, private media, t
 
 ## Browser blocker
 
-The same-browser tool still returns `Transport closed` after the app restart. A helper restart did not recover it. The available tool interface cannot reconnect the app-side transport. Do not substitute another browser. Gmail is connected and authorized for verification once a working browser connection is restored. No new OTP/link is needed until the signup session can be operated.
+The same-browser tool still returns `Transport closed` after the app restart. A helper restart did not recover it. The available tool interface cannot reconnect the app-side transport. Do not substitute another browser. Gmail is connected and authorized for verification once a working browser connection is restored; authentication codes may still be withheld by the connector. No new OTP/link is needed until the signup session can be operated.

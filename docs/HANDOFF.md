@@ -1,26 +1,27 @@
 # Active handoff
 
-Owner priority, set 2026-12-29: build the core product first, then the remaining sponsor integrations. This replaces the earlier order of integrations first, and lifts its pause on photo and reconstruction tests. Zero spending. Use the existing in-app browser; do not open substitute signup sessions. Gmail access is authorized for provider verification.
+## Latest owner instructions
 
-## Ready
-Convex/WorkOS dev setup. Mastra authenticated capture-review route. Connections setup screen. Supermemory Free account/key configured in ignored local env and Convex dev; semantic-search opt-in, index queue and note lifecycle wiring added. No index/search calls have run. Invited members can open a shared room, a failed search job no longer stops the queue, and tracking rows are removed with the indexed copy; all three are tested in a simulated backend only.
+Finish sponsor integrations/free accounts first, then tests, then improvements. **No spending and no photo/reconstruction tests yet.** Use the existing signed-in browser, with Gmail authorized for provider verification. Do not substitute a new browser/profile. Never print secrets or copy them to Git. Earlier core-first/lifted-pause notes were superseded by the owner's later instructions.
 
-Lint, type checks, unit tests, the build and signed-out browser tests run on GitHub for every pull request.
+## Checkout and architecture
 
-## Blockers
-Browser tool `node_repl/js` crashed before executing a trivial command. Bundled app Node works directly. The isolated node_repl helper was stopped; subsequent calls report Transport closed. App restart recovery is pending. Bundled browser/computer-use skill directories are empty; diagnostic docs exist. Do not work around this by controlling a different browser.
+Repository: `/Users/datnguyen/Desktop/PROJECTS/afterimage`. Branch: `codex/integrations-current-room`; draft [PR #7](https://github.com/Da0t/afterimage/pull/7). Base main was pulled through `d181ff2`; the old unfinished batch is preserved in `codex/integration-wip-snapshot`. Fetch before future work and preserve other contributors' changes.
 
-Sentry: signup submitted; Gmail verification link retrieved, first expired and fresh email requested. Account/project/DSN not confirmed. AssemblyAI email signup returned authorization error. Photon, Composio, Daytona, Hedra, Revyl/Entire not live. See SPONSORS.md for status; installed SDKs are not verified integrations.
+Preserve `src/scene/`, `src/components/room/` and `src/components/memories/`. Never restore old monolithic viewer/memories files over this architecture. Voice/contributions are mounted through `room/integrations.tsx` inside SceneTools. Planned schema/feature folders are not working features. Built-in lounge is a credited research scan, not app-generated geometry.
 
-## Next
-After app restart, check browser runtime using its supported tool, restore current-browser access, then confirm sign-in, saving and a second member seeing updates in it. Account provisioning for the remaining sponsors comes after the core product. Do not print credentials or copy them to Git.
+## Current status
 
-## GitHub sync and current working branch
-Pulled origin/main through d181ff2. The old unfinished integration batch is preserved in codex/integration-wip-snapshot. Current port is codex/integrations-current-room. Never restore the old viewer.tsx or memories.tsx over the new room and scene folders. Voice and Photon UI live under the current SceneTools panel through room/integrations.tsx. New contribution fields are optional extensions of the existing table; required legacy fields are populated. Static checks pass; no photo tests or provider calls. Missing credentials and browser transport remain blockers. Supermemory key is the only newly provisioned provider key.
+Convex/WorkOS dev configured; owner-session save/reload not verified. Mastra local advisory route wired. Supermemory Free account/key configured locally and on Convex dev, with opt-in indexing/search/cleanup wiring; no live search verification. Voice/AssemblyAI, Photon text intake, Composio OAuth/discovery and Sentry sanitized hooks are wired but need free accounts/credentials and provider verification. See [SPONSORS.md](SPONSORS.md) and [FREE-ACCOUNT-SETUP.md](FREE-ACCOUNT-SETUP.md).
 
-## Browser diagnosis: fresh project session needed
-The current chat was originally attached to `/Users/datnguyen/Documents/ChatGPT/New project`. The bundled app Node runtime cannot chdir there: it returns EPERM. The actual Afterimage checkout on Desktop is accessible. This is a possible cause of the initial runtime crash; it does not prove the only cause. The browser MCP transport is now closed, including js_reset, and no reconnect tool is available in this session.
+The repository is public. No live frontend URL is recorded. Existing `.env.local` is ignored, owner-only readable/writable; see [ENVIRONMENT.md](ENVIRONMENT.md). Documentation audit did not print its values. Keep the brief unchanged as original reference.
 
-Next recovery attempt: start a fresh chat attached to `/Users/datnguyen/Desktop/PROJECTS/afterimage` and read this handoff before doing anything else. Keep the existing browser session open and try supported browser-tool discovery in that fresh chat. Do not create a substitute browser profile. No additional accounts or keys were created in this diagnostic turn; no spending or tests occurred.
+## Browser blocker
 
-Current branch: codex/integrations-current-room; draft PR https://github.com/Da0t/afterimage/pull/7. Main was pulled through d181ff2 before integration work resumed. Preserve the new room/scene/memory architecture. Core integration wiring is ported; free provider account setup is still pending except Supermemory. Gmail access is authorized for provider verification. Finish integrations FIRST, then provider tests, then improvements. No photo tests yet.
+`node_repl/js` crashed initially; a helper was stopped and subsequent requests return `Transport closed`, including reset. App restart did not recover this chat's transport. No supported reconnect tool is exposed here. Do not repeatedly kill processes or create alternate signup sessions.
+
+The original chat workspace `/Users/datnguyen/Documents/ChatGPT/New project` returned EPERM to the bundled Node runtime, while the Desktop checkout is accessible. This is a possible cause, not proof of the sole cause. A reasonable next recovery attempt is a fresh chat attached directly to the Desktop checkout, preserving the existing browser and discovering its supported tools there. Do not promise this will restore connectivity. Gmail authorization does not bypass withheld verification codes.
+
+## Continue
+
+Recover supported same-browser access, finish only useful no-cost account configuration, and keep this handoff plus the build log updated. Do not claim integration completion, photo-to-room success or submission readiness while blockers remain. Static lint/type checks are allowed; deferred provider/photo tests require the next testing phase. Historical checks in `hackathon.md` must not be reported as new runs.

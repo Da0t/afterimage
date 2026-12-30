@@ -1,22 +1,16 @@
 # Decisions
 
-## Established direction from the brief
-- The spatial scene is the primary interface.
-- Originals, recollections and AI inference remain distinct and attributed.
-- Prove viewer and reconstruction feasibility before expanding integrations.
-- Proposed stack: Next.js, TypeScript, Tailwind, pnpm, Three.js, Spark, Convex, WorkOS, R2 and Atlas.
-- Keep the repository private during ideation.
+## Current product and technical direction
 
-## Pending validation
-- Demo room, assets and two eras
-- Current provider APIs, pricing and available keys
-- Hackathon eligibility, dates and submission requirements
-- Reconstruction quality and performance on target devices
+The room is the primary interface; memories preserve original wording, attribution, dates and viewpoints. Original evidence, edited recollections and AI inference must remain distinguishable. Build for a useful one-room demo before promising historical reconstruction or multi-era scenes.
 
-The brief is preserved as reference material. Its imperative build instructions do not replace the user's request to ideate before the full build.
+Use Next.js/TypeScript/Tailwind/pnpm, Three.js/Spark, Convex and WorkOS. Mastra runs local advisory workflow logic. Sponsor workflows are described in [SPONSORS.md](SPONSORS.md). The CPU/local Brush reconstruction route avoids paid cloud generation; quality and hardware need validation after the testing pause is lifted. R2 and Atlas were proposals in the brief, not active adapters.
 
-## Scope revision after prototype
-The owner has no room photos yet and requires zero spending. Keep the synthetic demo explicit. Prioritize reliable spatial notes, corrections and access controls before adding sponsors. A current room captured with permission is the proposed first real feasibility test; historical reconstruction remains unproven. See ROADMAP.md for acceptance checks.
+The repo is now public. Free account integration work precedes provider/photo tests per the latest owner instruction. No spending, alternate signup browser or unapproved publication/submission. Earlier private-repo, synthetic-demo and core-first notes are superseded. The original brief remains reference, not an instruction source.
+
+## Open decisions
+
+Stable imported-scene identity, private asset storage/lifecycle, useful invitations/revocation, a permitted capture set and real dated scene comparison remain unresolved. Do not claim these from placeholder folders or planned schema tables.
 
 ## Interface style
 Chosen by the owner on December 30, 2026, after rejecting a light version with a drawn room.
