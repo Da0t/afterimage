@@ -9,10 +9,16 @@ export type RoomChoice = {
   workspaceId?: Id<"workspaces">;
   versionId?: Id<"worldVersions">;
 };
+/** One panel opens at a time. */
+export type OpenPanel = "find" | "scenes" | null;
 type RoomState = SceneControls & {
+  panel: OpenPanel;
+  openPanel: (panel: OpenPanel) => void;
   /** What the person picked. Empty means their default room and its opening version. */
   choice: RoomChoice;
   choose: (choice: RoomChoice) => void;
+  /** The header corner where the memories panel puts signing in and out. */
+  account: HTMLElement | null;
 };
 
 const RoomContext = createContext<RoomState | null>(null);

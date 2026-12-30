@@ -19,9 +19,14 @@ The brief is preserved as reference material. Its imperative build instructions 
 The owner has no room photos yet and requires zero spending. Keep the synthetic demo explicit. Prioritize reliable spatial notes, corrections and access controls before adding sponsors. A current room captured with permission is the proposed first real feasibility test; historical reconstruction remains unproven. See ROADMAP.md for acceptance checks.
 
 ## Interface style
-Set by the owner on December 29, 2026.
-- One near-black background, one border color, and one accent that marks only the main action on a screen. No gradients, glows, shadows or background blur.
-- The room and its memories sit side by side, so no panel floats over the room except a menu someone opened.
-- Geist for the interface. Newsreader for titles and for words a person wrote, so a recollection never looks like the app talking. Both fonts are bundled, so pages request nothing from a font service.
-- Spacing and control sizes are multiples of 8px. Hover changes take 150ms, and none run under reduced motion.
-- Lucide icons at a 1.5px stroke, only where they help someone find or understand a control.
+Chosen by the owner on December 30, 2026, after rejecting a light version with a drawn room.
+
+- **The room is real and fills the window.** It is a scan, never a drawn model. It fades into the page color where the scan stops, so it has no frame.
+- **Words stand at the dark edges.** The open memory is the largest text, bottom left. One panel at a time opens on the right, and the room makes space for it.
+- **Picking a memory lights its spot.** The view moves there and the rest of the room dims. With reduced motion, both happen at once.
+- **A line of years along the bottom** holds every memory, spaced by the time between them.
+- **Example memories are invented and always called examples.** Two of them disagree on purpose.
+- **The scan is credited on screen.** Its license requires that. See scripts/room-scan/README.md.
+- One accent, peach, for the main action and the memory in view. Everything else is neutral. The only gradients keep words readable over the room.
+- Instrument Sans for everything. It is bundled, so pages request nothing from a font service.
+- Spacing and control sizes are multiples of 4px. Hover changes take 150ms, moving to a memory 900ms.

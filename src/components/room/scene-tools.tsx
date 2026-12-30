@@ -1,51 +1,53 @@
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import Alert from "../alert";
 import CaptureReview from "../capture-review";
-import Disclosure from "../disclosure";
 import CaptureGuide from "./capture-guide";
 import ReferencePhotos from "./reference-photos";
 import { useRoomState } from "./room-context";
+import SidePanel from "./side-panel";
 
-/** The "Open a scene" panel. Children appear below the local file picker. */
+/** Bringing in your own room, beside the room so photos can be compared with it. */
 export default function SceneTools({ children }: { children?: ReactNode }) {
   const { mode, status, error, open, showStudy } = useRoomState();
   return (
-    <Disclosure title="Open a scene" group="room" className="tools">
-      <div className="tools-panel">
-        <section>
-          <label className="upload">
-            Choose a scene file
-            <input
-              type="file"
-              accept=".spz,.room.json"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) open(file);
-                e.target.value = "";
-              }}
-            />
-          </label>
-          <p className="hint">
-            Opens .spz and .room.json files. The file stays on this device.
-          </p>
-          {error && <Alert>{error}</Alert>}
-          <p role="status" className="hint">
-            {status}
-          </p>
-          {mode !== "study" && (
-            <button onClick={showStudy}>Return to room study</button>
-          )}
-        </section>
-        {children}
-        <ReferencePhotos />
-        <CaptureReview />
-        <CaptureGuide />
+    <SidePanel name="scenes" title="Bring in your own room">
+      <section>
+        <label className="upload">
+          Choose a scene file
+          <input
+            type="file"
+            accept=".spz,.room.json"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) open(file);
+              e.target.value = "";
+            }}
+          />
+        </label>
         <p className="hint">
-          Setting up the app? <Link href="/connections">Connections</Link>
+          An .spz or .room.json file. It stays on this device.
         </p>
-      </div>
-    </Disclosure>
+        {error && (
+          <p role="alert" className="problem">
+            {error}
+          </p>
+        )}
+        <p role="status" className="scene-status">
+          {status}
+        </p>
+        {mode !== "study" && (
+          <button onClick={showStudy}>Back to the lounge</button>
+        )}
+      </section>
+      {children}
+      <ReferencePhotos />
+      <CaptureGuide />
+      <CaptureReview />
+      <p className="hint">
+        <Link href="/connections">Connections</Link> lists the services this
+        copy can use.
+      </p>
+    </SidePanel>
   );
 }

@@ -2,7 +2,7 @@
 
 - **Project:** Afterimage
 - **Event:** Build Break
-- **What it does:** Spatial room prototype with a synthetic study, local scene loader and private text memories with saved viewpoints.
+- **What it does:** Spatial room prototype with a built-in room scan, local scene loader and private text memories with saved viewpoints.
 - **Live app:** not deployed
 - **Repo:** private
 - **Frontend:** not deployed
@@ -30,7 +30,7 @@ Commits `9de1dc2` through `6c80137` created the project, viewer and sponsor foun
 
 ## Implemented
 - Next.js App Router, strict TypeScript, Tailwind and pnpm lockfile.
-- Client-only Three.js viewer with synthetic architectural point study, orbit, bounded keyboard movement, reset and synthetic floor focus.
+- Client-only Three.js viewer with a built-in Gaussian splat room, orbit, bounded keyboard movement, reset and focus on any surface.
 - Spark local SPZ loader with loading/error status, validation and scene replacement cleanup.
 - Initial Convex schema; no deployment or private data operations.
 
@@ -103,3 +103,9 @@ For an accurate record: before the owner restated the integration-first order, t
 Wired opt-in room search to Supermemory through authenticated Convex actions, including a durable index queue, updates/deletions and revision-checked source mapping. Free credentials are configured; opt-in remains off. Static TypeScript compilation passes. No provider calls, functional tests or photo tests ran in this phase.
 
 The same-browser runtime fails before executing code. Bundled Node itself works; the failed helper was stopped and its transport did not reconnect. Saved integration work before an app restart recovery attempt. No new paid services or billing were activated. Sentry verification and the remaining free account setups are still incomplete.
+
+## 2026-12-30 — Interface rebuilt around a real room scan
+
+Replaced the dotted study with a splat scene of a lounge, made with the scripts in scripts/room-scan from a public recording by Zhou and Koltun (SIGGRAPH 2013), which may be used for any purpose with attribution. The app credits them on screen. The scan was not made by this app's photo reconstruction. Signed-out visitors get five invented, labeled example memories. Picking one moves the view there and dims the rest. Search by meaning moved into the find panel; its opt-in and disclosure are unchanged. Backend code did not change.
+
+Browser tests cover the example memories, finding, local files, reference photos, a room that fails to load and missing WebGL. Writing, correcting, deleting and searching were checked against stand-in data only. The signed-in flow with the real backend, a real Supermemory search, and speed on real graphics hardware and phones remain unverified.

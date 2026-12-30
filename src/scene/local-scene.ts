@@ -59,26 +59,46 @@ export function createSplatDecoder(
 ) {
   let spark: SparkRenderer | undefined;
   let disposed = false;
-  return {
-    /** Resolves to null if the viewer closed while Spark was loading. */
-    async decode(file: File): Promise<LocalScene | null> {
-      const { SplatMesh, SparkRenderer } = await import("@sparkjsdev/spark");
-      if (disposed) return null;
-      if (!spark) {
-        spark = new SparkRenderer({ renderer });
-        scene.add(spark);
-      }
-      const splat = new SplatMesh({
-        fileBytes: new Uint8Array(await file.arrayBuffer()),
-        fileName: file.name,
+  /** Resolves to null if the viewer closed while Spark was loading. */
+  async function mesh(bytes: ArrayBuffer, name: string) {
+    const library = await import("@sparkjsdev/spark");
+    if (disposed) return null;
+    if (!spark) {
+      spark = new library.SparkRenderer({
+        renderer,
+        // Finer color steps, or the dimmed parts of the room show bands.
+        accumExtSplats: true,
       });
-      await splat.initialized;
-      return {
-        object: splat,
-        mode: "local",
-        status: "Scene opened on this device",
-        dispose: () => splat.dispose(),
-      };
+      scene.add(spark);
+    }
+    const splat = new library.SplatMesh({
+      fileBytes: new Uint8Array(bytes),
+      fileName: name,
+    });
+    await splat.initialized;
+    return { splat, library };
+  }
+  return {
+    mesh,
+    /** True when Spark needs another frame. It only moves along when drawn. */
+    waiting: () => !!spark && (spark.dirty || spark.sortDirty),
+    /** True once splats are sorted and on screen. */
+    settled: () =>
+      !!spark &&
+      !spark.dirty &&
+      !spark.sortDirty &&
+      !spark.sorting &&
+      spark.activeSplats > 0,
+    async decode(file: File): Promise<LocalScene | null> {
+      const opened = await mesh(await file.arrayBuffer(), file.name);
+      return (
+        opened && {
+          object: opened.splat,
+          mode: "local",
+          status: "Scene opened on this device",
+          dispose: () => opened.splat.dispose(),
+        }
+      );
     },
     dispose() {
       disposed = true;
@@ -86,3 +106,4 @@ export function createSplatDecoder(
     },
   };
 }
+export type SplatDecoder = ReturnType<typeof createSplatDecoder>;
