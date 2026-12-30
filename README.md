@@ -30,7 +30,8 @@ pnpm start
 - `src/scene/room-scan.ts`: the built-in room and its light. `src/scene/labels.ts` keeps the words on their spots.
 - `scripts/room-scan/`: where the built-in room comes from, its license and the credit it needs.
 - `src/components/room/`: the page around the scene, with one slot per feature.
-- `src/components/memories/`, `timeline/`, `scenes/`, `sharing/`: one folder and style file per feature. The last three are empty slots.
+- `src/components/memories/`, `timeline/`, `scenes/`, `sharing/`: one folder and style file per feature. `timeline/` and `scenes/` are empty slots.
+- `src/app/join/`: the page an invitation link opens. Its parts are in `src/components/sharing/`.
 - `convex/lib/access.ts`: every membership, role and version check. Use it in each new backend function.
 - `convex/schema.ts`: the full data model. Parts marked "Planned" have no code behind them yet.
 
@@ -42,7 +43,7 @@ See [sponsor setup](docs/SPONSORS.md) for verification limits. The owner require
 
 ## Current limits
 
-The built-in room is a scan of a lounge from a public research recording, recolored and relit. It is not the user's room, looks the same for everyone, and was not made by this app's photo tools. Opening SPZ and point files and the WebGL fallback message are covered by browser tests that use small generated files. Touch behavior and a scan of a real, authorized room are still unverified. Real scenes can open tilted or badly framed. Local scene picking has no collision proxy and is disabled. Arrow movement is bounded to a local coordinate box, not room collision geometry. Private text memories with dates and saved viewpoints are implemented for the built-in room. Memories saved in the earlier dotted study keep their old coordinates, so they sit in the wrong places in this room. Local SPZ memories, sharing controls, timeline switching and generation are not implemented. No paid calls or private media uploads have occurred.
+The built-in room is a scan of a lounge from a public research recording, recolored and relit. It is not the user's room, looks the same for everyone, and was not made by this app's photo tools. Opening SPZ and point files and the WebGL fallback message are covered by browser tests that use small generated files. Touch behavior and a scan of a real, authorized room are still unverified. Real scenes can open tilted or badly framed. Local scene picking has no collision proxy and is disabled. Arrow movement is bounded to a local coordinate box, not room collision geometry. Private text memories with dates and saved viewpoints are implemented for the built-in room. Memories saved in the earlier dotted study keep their old coordinates, so they sit in the wrong places in this room. Local SPZ memories, timeline switching and generation are not implemented. No paid calls or private media uploads have occurred.
 
 ## Planning
 
@@ -52,9 +53,21 @@ The built-in room is a scan of a lounge from a public research recording, recolo
 
 Start `pnpm dev`, open `/sign-in`, and complete WorkOS email sign-in. Choose **Create my room** once. Choose **Add a memory**, click the spot in the room where it belongs, write it, optionally enter its approximate date, and choose **Save here**. Reload to retrieve the note; pick it in the room, on the line of years or in the list to return to its saved viewpoint.
 
-Text notes and viewpoints are stored in the development Convex database. They are labeled personal recollections, not source-verified facts. No photos or audio are uploaded. Notes are limited to the built-in room until local scene files have durable version identities. The list shows the most recent 100 memories. An invited member can open a shared room, but there are no invitation controls yet, so memberships cannot be created from the app.
+Text notes and viewpoints are stored in the development Convex database. They are labeled personal recollections, not source-verified facts. No photos or audio are uploaded. Notes are limited to the built-in room until local scene files have durable version identities. The list shows the most recent 100 memories.
 
 Verification: hosted WorkOS login page loads after fixing the SDK redirect variable (`NEXT_PUBLIC_WORKOS_REDIRECT_URI`). Completing an email sign-in, saving through the authenticated UI and seeing a live update in a second browser still require end-to-end verification. Tests in a simulated backend cover persistence, shared rooms, cross-room isolation, viewer write restrictions and revoked access.
+
+## Share a room
+
+Open **People in** (the name of your room) in the header. The owner can rename the room, make invitation links, choose whether each person **can add memories** or **can only look**, and remove people. Everyone in the room sees who is in it, and each memory names its author.
+
+- A link lets one person in, works for seven days, and can be cancelled until it is used. The app sends no email: copy the link and send it yourself. Anyone who has an unused link can use it.
+- The owner's browser makes the secret part of the link and sends only its SHA-256 hash. It stands after `#`, which browsers do not send to servers. The link is shown once.
+- People choose the name others see when they first invite someone or join. It is not checked against their account.
+- Removing someone ends their access at once. What they wrote stays, under their name. The link they joined with does not let them back in.
+- People in several rooms switch between them in the same panel. The last open room is remembered in that browser.
+
+Tests in a simulated backend cover used, cancelled, expired and unknown links, two people using one link together, roles, removal and leaving. Two real signed-in browsers have not been checked yet.
 
 ## Memory tools
 Saved memories stand in the room as short labels, on a line of years, and in a list. When labels would collide, the nearer keeps its words and the other shows only a dot. Pick any of them to return to the saved viewpoint; the rest of the room dims. Search matches the most recent 100 notes and dates. Authors can correct their notes with revision checks and view prior wording; deletion requires confirmation and removes correction history too. Correction history currently allows up to 50 revisions per note. These operations never alter scene geometry. A capture guide is available under Open a scene. Reconstruction runs only on your own computer, as described below.

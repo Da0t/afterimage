@@ -10,7 +10,7 @@ export type RoomChoice = {
   versionId?: Id<"worldVersions">;
 };
 /** One panel opens at a time. */
-export type OpenPanel = "find" | "scenes" | null;
+export type OpenPanel = "find" | "scenes" | "people" | null;
 type RoomState = SceneControls & {
   panel: OpenPanel;
   openPanel: (panel: OpenPanel) => void;
@@ -39,18 +39,32 @@ export function useRoomState() {
   return state;
 }
 
+/** Every room this person can open, default first. Undefined while loading. */
+export function useRooms() {
+  const { isAuthenticated } = useConvexAuth();
+  return useQuery(api.workspaces.mine, isAuthenticated ? {} : "skip");
+}
+
 /**
  * The open room: undefined while loading, null when there is none. Needs the
- * backend, and throws when access was lost, so call it inside a PanelBoundary.
+ * backend. When access to the chosen room ends, the default room opens instead.
  */
 export function useRoom() {
   const { choice } = useRoomState();
   const { isAuthenticated } = useConvexAuth();
+  const rooms = useRooms();
+  const { workspaceId } = choice;
+  const lost =
+    !!workspaceId &&
+    !!rooms &&
+    !rooms.some((room) => room.workspaceId === workspaceId);
   const room = useQuery(
     api.memories.room,
-    isAuthenticated ? { workspaceId: choice.workspaceId } : "skip",
+    isAuthenticated && (rooms || !workspaceId)
+      ? { workspaceId: lost ? undefined : workspaceId }
+      : "skip",
   );
-  return room && choice.versionId
+  return room && choice.versionId && !lost
     ? { ...room, versionId: choice.versionId }
     : room;
 }

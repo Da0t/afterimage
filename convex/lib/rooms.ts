@@ -1,12 +1,15 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 
+/** A person's own rooms come first, then the ones they were invited to. */
+const roleOrder = ["owner", "editor", "viewer"] as const;
+
 /**
- * The room to open when none was chosen: the person's own room first, then one
- * they were invited to. Memberships decide this, so removed members get nothing.
+ * The room to open when none was chosen: the first one in that order.
+ * Memberships decide this, so removed members get nothing.
  */
 export async function defaultMembership(ctx: QueryCtx, subject: string) {
-  for (const role of ["owner", "editor", "viewer"] as const) {
+  for (const role of roleOrder) {
     const membership = await ctx.db
       .query("memberships")
       .withIndex("by_subject_role", (q) =>
@@ -16,6 +19,21 @@ export async function defaultMembership(ctx: QueryCtx, subject: string) {
     if (membership) return membership;
   }
   return null;
+}
+
+/** Every room a person can open. The first one is their default room. */
+export async function allMemberships(ctx: QueryCtx, subject: string) {
+  const found: Doc<"memberships">[] = [];
+  for (const role of roleOrder)
+    found.push(
+      ...(await ctx.db
+        .query("memberships")
+        .withIndex("by_subject_role", (q) =>
+          q.eq("subject", subject).eq("role", role),
+        )
+        .take(100)),
+    );
+  return found;
 }
 
 export async function firstWorld(ctx: QueryCtx, workspaceId: Id<"workspaces">) {

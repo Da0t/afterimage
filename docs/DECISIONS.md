@@ -30,3 +30,11 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - One accent, peach, for the main action and the memory in view. Everything else is neutral. The only gradients keep words readable over the room.
 - Instrument Sans for everything. It is bundled, so pages request nothing from a font service.
 - Spacing and control sizes are multiples of 4px. Hover changes take 150ms, moving to a memory 900ms.
+
+## Sharing
+- **A link is the invitation.** It works once and for seven days, and whoever holds it can use it. The app sends no email and does not know addresses.
+- **The backend never holds a working link.** It stores a hash, so a leaked database cannot let anyone in.
+- **One owner per room, who cannot leave or be removed.** Handing a room over is not possible yet.
+- **Two guest roles**, shown as "Can add memories" and "Can only look".
+- **Removing a person keeps their memories and their name on them.** The room's history should not change because someone left.
+- **Names are chosen by each person** and are the same in all their rooms.
