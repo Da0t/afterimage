@@ -1,0 +1,66 @@
+# Turn photos into a room
+
+One command turns a folder of photos into a scene the app can open. It runs on your computer, costs nothing and never uploads a photo.
+
+## Set up once
+
+Python 3.12 to 3.14, from the repository folder:
+
+```sh
+python3 -m venv .venv-reconstruction
+.venv-reconstruction/bin/pip install -r scripts/reconstruction-requirements.txt
+```
+
+## Run
+
+```sh
+.venv-reconstruction/bin/python scripts/reconstruct_room.py ~/Pictures/living-room ~/Desktop/living-room-scene
+```
+
+Add `--splats` for a fuller picture made of Gaussian splats. This wants a graphics card; any recent Mac has one.
+
+The output folder must be new and outside the repository. It will contain:
+
+| File | Use |
+| --- | --- |
+| `room.room.json` | Measured points. Choose it under **Open a scene** |
+| `room.spz` | Splat scene, only with `--splats`. Choose it the same way |
+| `report.txt` | Which photos were used, why the others were not, and what to photograph next |
+| `view.json` | A good opening camera for both scenes. `room.room.json` also carries it as `startView` |
+
+The other files are working data. The folder holds copies of your photos, so keep it private. The copies have no location data.
+
+## Photos that work
+
+- Take 20 to 40 photos of one room on one day. HEIC, JPEG and PNG all work.
+- Step sideways between photos. Each should share about two thirds of its view with the one before.
+- Hold the camera level, and stand back far enough to see several objects at once.
+- Keep lamps, doors and furniture as they are until you finish.
+- Close-ups of matching chairs, blank walls and mirrors are hard to place. Include something unique in the frame.
+
+## How it works
+
+1. ALIKED and LightGlue, two small open models, find the same details in different photos. SIFT adds more. If the models cannot be downloaded, SIFT works alone and the report says so.
+2. COLMAP works out where each photo was taken and measures points in 3D.
+3. Photos that contradict the rest are left out. This matters when a room has identical furniture, because a photo of one chair can fit neatly onto another.
+4. The room is turned upright using the way the photos were held and the flat surfaces in the room, then squared to its walls.
+5. With `--splats`, [Brush](https://github.com/ArthurBrussee/brush) trains the splats, and the result is saved as SPZ.
+
+Limits: up is an estimate and can be a few degrees off. Size is not to scale. Height zero is the lowest measured surface, not a detected floor. Anything not photographed stays empty.
+
+## Downloads
+
+The first run fetches about 50 MB of models from COLMAP's GitHub releases. `--splats` fetches Brush v0.3.0 from its own. Both are checked against fixed checksums and kept in `~/.cache/afterimage`. Set `AFTERIMAGE_CACHE` to move that folder, or `AFTERIMAGE_BRUSH` to use your own copy of Brush.
+
+| Tool | License |
+| --- | --- |
+| COLMAP, ALIKED | BSD-3-Clause |
+| LightGlue, Brush | Apache-2.0 |
+
+## Tests
+
+```sh
+.venv-reconstruction/bin/python -m unittest discover scripts/tests
+```
+
+They run offline on a made-up room.
