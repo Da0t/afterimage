@@ -107,7 +107,25 @@ test("goes to example memories from the room, the years and the list", async ({
   await expect(page.locator(".spot")).toHaveCount(2);
   await found.last().click();
   await expect(memories.locator("blockquote")).toContainText("It was me");
-  await page.getByLabel("Find a memory", { exact: true }).last().fill("");
+
+  // A question goes to the one memory that holds all its words.
+  const find = page.getByLabel("Find a memory", { exact: true }).last();
+  const hint = page.locator("#find .hint");
+  const before = await settledFrame(page);
+  await find.fill("Where did grandma sit?");
+  await expect(hint).toHaveText("No exact match. These share words with it.");
+  await find.press("Enter");
+  await expect(memories.locator("blockquote")).toContainText("Grandma shelled");
+  expect((await settledFrame(page)).equals(before)).toBe(false);
+  // When several fit, or none does, the view stays where it is.
+  await find.fill("broom");
+  await expect(found).toHaveCount(2);
+  await find.press("Enter");
+  await find.fill("Where did we bury the treasure?");
+  await expect(hint).toContainText("No memory has these words.");
+  await find.press("Enter");
+  await expect(memories.locator("blockquote")).toContainText("Grandma shelled");
+  await find.fill("");
   await page.keyboard.press("Escape");
   await expect(page.locator("#find")).toBeHidden();
 

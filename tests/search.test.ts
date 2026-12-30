@@ -145,7 +145,9 @@ it("keeps working through the queue after a job fails", async () => {
   expect(provider.contents()).toEqual(["Undated\nOne", "Undated\nThree"]);
   expect(await state()).toMatchObject({ blocked: true, pending: false });
   // A failed job waits for someone to retry it, so calls stay bounded.
-  expect(provider.calls.filter((call) => call.endsWith(ids[1]))).toHaveLength(1);
+  expect(provider.calls.filter((call) => call.endsWith(ids[1]))).toHaveLength(
+    1,
+  );
 
   provider.failing.clear();
   await owner.mutation(api.search.retry, { workspaceId: room.workspaceId });
@@ -287,12 +289,15 @@ it("lets other notes through while one is being read, and sends each once", asyn
   expect(provider.copies.size).toBe(2);
   await settle();
   for (const id of ids)
-    expect(provider.calls.filter((call) => call === `add ${id}`)).toHaveLength(1);
+    expect(provider.calls.filter((call) => call === `add ${id}`)).toHaveLength(
+      1,
+    );
   expect((await jobs()).every((job) => job.status === "done")).toBe(true);
 });
 
 it("says so when the provider cannot read a note, and sends it again on retry", async () => {
-  const { owner, room, ids, enable, settle, state } = await roomWithNotes("One");
+  const { owner, room, ids, enable, settle, state } =
+    await roomWithNotes("One");
   provider.readingMs = 1_000;
   await enable(true);
   await vi.advanceTimersByTimeAsync(100);
@@ -311,7 +316,9 @@ it("stops asking about a note the provider never finishes", async () => {
   await enable(true);
   await settle();
   expect(await state()).toMatchObject({ blocked: true, pending: false });
-  expect(provider.calls.filter((call) => call.startsWith("get"))).toHaveLength(8);
+  expect(provider.calls.filter((call) => call.startsWith("get"))).toHaveLength(
+    8,
+  );
 });
 
 /** A room with one memory in each of two scenes, and search turned on. */

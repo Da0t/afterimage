@@ -55,7 +55,11 @@ export function byWords<T extends Dated>(
   question: string,
 ): Ranked<T> {
   const asked = [
-    ...new Set(wordsOf(question).filter((word) => !EMPTY.has(word)).map(stem)),
+    ...new Set(
+      wordsOf(question)
+        .filter((word) => !EMPTY.has(word))
+        .map(stem),
+    ),
   ];
   const texts = notes.map(
     (note) => new Set(wordsOf(`${note.text} ${note.memoryDate}`).map(stem)),

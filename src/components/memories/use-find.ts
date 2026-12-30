@@ -2,13 +2,17 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
-import { useRoomState, useVersions } from "../room/room-context";
+import { useRoomState, useVersions, type Version } from "../room/room-context";
 import { titleOf } from "../timeline/eras";
 import { byMeaning, byWords, typed } from "./answer";
 import { byYear } from "./order";
 import type { Note } from "./saved-memory";
 import { useMeaningSearch, type RoomIds } from "./use-meaning-search";
 import type { Place } from "./use-visit";
+
+/** Reads well after "In". */
+const placeName = (version: Version) =>
+  version.scene ? titleOf(version) : "the stand-in lounge";
 
 type Listed = Place & { text: string; memoryDate: string };
 
@@ -43,20 +47,16 @@ export function useFind(
   const { list, note } = useMemo(() => {
     if (!question) return { list: all, note: "" };
     if (Array.isArray(answer) && answer.length) {
-      const {
-        notes: list,
-        clear,
-        missingYear,
-      } = byMeaning(answer, question);
+      const { notes: list, clear, missingYear } = byMeaning(answer, question);
       return {
         list,
         note: missingYear
           ? `Nothing close in meaning is dated ${missingYear}. These are from other times.`
           : clear
-          ? "Closest in meaning first."
-          : list.length > 1
-            ? "More than one could be what you mean. Pick one."
-            : "This is the closest, but it may not be what you mean.",
+            ? "Closest in meaning first."
+            : list.length > 1
+              ? "More than one could be what you mean. Pick one."
+              : "This is the closest, but it may not be what you mean.",
       };
     }
     if (answer) {
@@ -102,7 +102,7 @@ export function useFind(
         item.versionId === room?.versionId
           ? undefined
           : versions?.find(({ _id }) => _id === item.versionId);
-      return { ...item, id: item._id, scene: scene && titleOf(scene) };
+      return { ...item, id: item._id, scene: scene && placeName(scene) };
     }),
     type(next: string) {
       setFilter(next);

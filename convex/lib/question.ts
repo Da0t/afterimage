@@ -1,5 +1,4 @@
-const MONTH =
-  "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?";
 const SEASON = "(?:spring|summer|autumn|fall|winter)";
 /** "in June 2015", "before 2015", "2015-06-05" and "6/5/2015". */
 const DATED = new RegExp(

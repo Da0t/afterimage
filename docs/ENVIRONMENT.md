@@ -26,6 +26,12 @@ Set a free-access flag to literal `true` only after confirming a no-spend accoun
 
 The Photon webhook URL is the deployment's HTTP actions URL ending in `/photon`, generally `https://<deployment>.convex.site/photon`, **not** its `.convex.cloud` API URL. Get the exact URL from the deployment dashboard. WorkOS/Convex auth configuration is also required; a set of environment names alone does not establish a valid login integration.
 
+## Checking search against Supermemory
+
+`pnpm check:search` sends a few invented memories to Supermemory, asks questions, corrects and deletes some, and then removes everything it sent. It reads `SUPERMEMORY_API_KEY` and `SUPERMEMORY_FREE_ACCESS_CONFIRMED` from `.env.local`, and does not use Convex or any real memories. The normal tests never call Supermemory.
+
+To run it without an account, start [Supermemory's free local server](https://supermemory.ai/docs/self-hosting/quickstart) and set `SUPERMEMORY_URL=http://localhost:6767` and that server's own key in the shell.
+
 ## Planned and local-only settings
 
 R2 variables from older templates are unused and no R2 account is needed for the current build. Atlas, Daytona and Hedra keys are not required. Do not delete any existing local credentials merely because a template changes.

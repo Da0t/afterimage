@@ -95,9 +95,8 @@ const report: string[] = [];
         .poll(
           async () => ({
             ...(await owner.query(api.search.state, { workspaceId })),
-            copies: (
-              await t.run((ctx) => ctx.db.query("searchDocs").take(50))
-            ).length,
+            copies: (await t.run((ctx) => ctx.db.query("searchDocs").take(50)))
+              .length,
           }),
           { timeout: 120_000, interval: 250 },
         )

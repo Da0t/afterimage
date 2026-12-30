@@ -26,7 +26,7 @@ For sign-in and persistence, configure ignored `.env.local` using [.env.example]
 | Sharing | One-use invitation links, roles, removal, member names and room switching | Live WorkOS return-to-invite and real multi-session checks pending |
 | Saved scenes | Private Convex files, dated versions, source photos, scene/era selection | Live backend file delivery, free transfer usage and physical devices unverified |
 | Voice | Private recording upload/playback, approval, durable AssemblyAI jobs and edited transcript | Free account/key and provider verification pending; 4 MB per recording |
-| Search | Supermemory opt-in, index lifecycle, workspace-scoped search and cleanup | Free key configured; live indexing/search not verified |
+| Search | Finds words in every scene of a room, and by meaning through Supermemory once the owner turns it on. A clear answer moves the view to its spot in its own scene | Checked against the free self-hosted Supermemory server; the hosted account is not verified. Run `pnpm check:search` |
 | Contributions | Photon text pairing, deduplication and review inbox | Account/webhook setup pending; no photo/audio intake or outgoing sends |
 | Connections | Composio user-scoped OAuth link and read-only connection discovery | Account/auth config pending; selected-file import not built |
 | Capture guidance | Authenticated local Mastra workflow | Photo-count/date guidance, no image analysis or hosted model |
