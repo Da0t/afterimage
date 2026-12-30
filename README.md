@@ -47,3 +47,5 @@ Verification: hosted WorkOS login page loads after fixing the SDK redirect varia
 Saved memories appear as room markers and in an accessible list. Click either to return to the saved viewpoint. Search matches the most recent 100 notes and dates. Authors can correct their notes with revision checks and view prior wording; deletion requires confirmation and removes correction history too. Correction history currently allows up to 50 revisions per note. These operations never alter scene geometry. A capture guide is available under Open a scene. Real reconstruction is disabled.
 
 Automated tests cover correction history, conflicting edits, unauthorized modification and deletion. Marker interaction and the signed-in save/reload flow still need verification in the owner's browser.
+
+Under **Open a scene**, **Reference photos** accepts up to three JPG/PNG files below 10 MB each. Images are decoded locally, do not upload, and do not change room geometry. Clear them with **Clear reference photos**. This is a reference preview, not reconstruction or durable evidence storage.

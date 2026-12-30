@@ -77,3 +77,7 @@ Browser checks confirm the file chooser opens and the mobile layout has no horiz
 Added visible clickable markers, matching list selection, text/date filtering, correction history with concurrent-edit protection, permanent deletion with confirmation, access-error recovery, and return from a local scene to the synthetic study. Added a room capture guide. Six tests pass; lint, typecheck and production build pass. Browser baseline renders without errors and mobile has no horizontal overflow.
 
 The owner has no room photos yet. Revised ROADMAP.md to prioritize authenticated browser verification and one real authorized scene before more sponsor integrations. The owner's signed-in browser session remains unavailable to automation; save/reload is backend-tested but not confirmed in that session. Markers and authenticated correction UI need browser verification. No paid calls, purchases, private-media uploads or public release occurred.
+
+## 2026-12-29 — Local reference photographs
+
+Added up to three local JPG/PNG reference previews with file limits and clear action. References are explicitly separate from room geometry. Downloaded 26 ETH3D office photos to the owner's Desktop with source, attribution and NC-SA license notice, outside the repository. Under the owner's three-photo debugging authorization, browser checks confirmed three images decode and clear. No uploads or reconstruction calls occurred. Six tests, lint, typecheck and production build pass.

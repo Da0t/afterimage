@@ -475,3 +475,18 @@ footer > * {
 .capture-guide li {
   margin: 8px 0;
 }
+.reference-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+.reference-photos figure {
+  margin: 12px 0;
+}
+.reference-photos figcaption {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
