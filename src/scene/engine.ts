@@ -1,53 +1,63 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { arrange, spaceOf, turned } from "./framing";
 import { attachInput } from "./input";
 import { createLabels } from "./labels";
-import {
-  createSplatDecoder,
-  decodePointScene,
-  isPointScene,
-  type LocalScene,
-} from "./local-scene";
-import { openRoomScan, type RoomScan } from "./room-scan";
+import { LOUNGE, LOUNGE_SPACE, openLounge } from "./lounge";
+import type { OpenScene } from "./open-scene";
+import { isPointScene, openPoints } from "./points";
+import { createQuality, graphicsName } from "./quality";
+import { transformed, walk, type Space } from "./space";
+import { createSplats } from "./splats";
 import type {
+  Arrangement,
+  Pose,
   SceneEngine,
   SceneListener,
   SceneMarker,
-  Viewpoint,
 } from "./types";
-
-/** Where a visit starts: by the open side of the room, facing the noticeboard. */
-const START: Pick<Viewpoint, "camera" | "target"> = {
-  camera: [2.15, 1.85, 2.75],
-  target: [-0.15, 0.62, -0.75],
-};
-/** Opened files have no known size, so they are seen from further back. */
-const FILE_START: typeof START = { camera: [5, 3.2, 6], target: [0, 1, 0] };
+import { levelingTurn, turnedOver } from "./upright";
 
 /** Also the page color, so the room has no visible frame. */
 const DARK = new THREE.Color("#0b0b0c");
 
 const WALK_MS = 900;
+const NUDGE_MS = 200;
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
+/** One keyboard step, as a share of the room's longest side, and one turn. */
+const STEP = 0.035;
+const TURN = THREE.MathUtils.degToRad(5);
+/** How far the light reaches around a memory, as a share of that side. */
+const REACH = 0.18;
+
+const vectors = (view: Pose): [THREE.Vector3, THREE.Vector3] => [
+  new THREE.Vector3().fromArray(view.camera),
+  new THREE.Vector3().fromArray(view.target),
+];
+
+/** A scene on screen, how it stands and where the camera may go. */
+type Shown = { scene: OpenScene; arrangement: Arrangement; space: Space };
+
 /**
  * Draws the room inside `root` and keeps the labels in `overlay` on their spots.
- * Throws when the browser has no WebGL.
+ * Throws when the browser has no WebGL. With `hold`, the built-in room is not
+ * loaded until showStudy is called.
  */
 export function createSceneEngine(
   root: HTMLElement,
   overlay: HTMLElement,
   listener: SceneListener,
+  hold = false,
 ): SceneEngine {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   const canvas = renderer.domElement;
   root.appendChild(canvas);
   canvas.tabIndex = 0;
   canvas.setAttribute(
     "aria-label",
-    "Room viewer. Drag to orbit, scroll to zoom, arrow keys to move. Double click a surface to focus.",
+    "Room viewer. Drag to look around, scroll or pinch to move closer, arrow keys to walk, Shift and arrow keys to turn. Double click or double tap a surface to face it.",
   );
 
   const scene = new THREE.Scene();
@@ -56,102 +66,148 @@ export function createSceneEngine(
   const controls = new OrbitControls(camera, canvas);
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   controls.enableDamping = !calm.matches;
-  let local: LocalScene | undefined;
   const labels = createLabels(overlay, camera, controls.target);
+  const splats = createSplats(renderer, scene);
 
-  let walk:
+  let lounge: OpenScene | undefined;
+  let file: Shown | undefined;
+  const space = () => file?.space ?? LOUNGE_SPACE;
+
+  // Moving the view
+
+  let journey:
     | {
         started: number;
+        lasts: number;
         from: [THREE.Vector3, THREE.Vector3];
         to: [THREE.Vector3, THREE.Vector3];
       }
     | undefined;
+  /** Keyboard steps still to be taken. They are spread over a few frames. */
+  const pending = { ahead: 0, right: 0, turnRight: 0, turnUp: 0 };
   const stopWalking = () => {
-    walk = undefined;
+    journey = undefined;
   };
-  const goTo = (view: typeof START, jump = false) => {
-    const to: [THREE.Vector3, THREE.Vector3] = [
-      new THREE.Vector3().fromArray(view.camera),
-      new THREE.Vector3().fromArray(view.target),
-    ];
+  const halt = () => {
+    stopWalking();
+    pending.ahead = pending.right = pending.turnRight = pending.turnUp = 0;
+  };
+  const goTo = (view: Pose, jump = false, lasts = WALK_MS) => {
+    const to = vectors(view);
+    halt();
     if (jump || calm.matches) {
-      walk = undefined;
       camera.position.copy(to[0]);
       controls.target.copy(to[1]);
       controls.update();
     } else
-      walk = {
+      journey = {
         started: performance.now(),
+        lasts,
         from: [camera.position.clone(), controls.target.clone()],
         to,
       };
   };
+  /** Where the view is, or will be when it stops moving. */
+  const settledView = (): Pose => {
+    const [from, at] = journey?.to ?? [camera.position, controls.target];
+    return { camera: from.toArray(), target: at.toArray() };
+  };
   /** Turns toward a spot without moving. */
   const lookAt = (spot: THREE.Vector3) =>
-    goTo({ camera: camera.position.toArray(), target: spot.toArray() });
-  /** A narrow screen steps back until the furniture fits. */
-  const overview = () => {
-    const back = Math.max(1, Math.min(1.7, 1.15 / camera.aspect));
-    const target = new THREE.Vector3().fromArray(START.target);
-    const from = new THREE.Vector3().fromArray(START.camera);
-    return {
-      camera: from.sub(target).multiplyScalar(back).add(target).toArray(),
-      target: START.target,
-    };
-  };
-  const reset = (jump = false) => goTo(local ? FILE_START : overview(), jump);
-  controls.addEventListener("start", stopWalking);
+    goTo({ camera: settledView().camera, target: spot.toArray() });
 
-  // A still view is not drawn again. Two frames, because splats change one late.
+  /** A narrow screen steps back until the furniture fits. */
+  const stepBack = () => Math.max(1, Math.min(1.7, 1.15 / camera.aspect));
+  const scaledView = (view: Pose, by: number): Pose => {
+    const [from, target] = vectors(view);
+    from.sub(target).multiplyScalar(by).add(target);
+    return { camera: from.toArray(), target: view.target };
+  };
+  const startView = () => {
+    const { startView } = file?.arrangement ?? LOUNGE;
+    const view = scaledView(startView, stepBack());
+    const [from] = vectors(view);
+    // Stepping back stops at the walls, but never moves the chosen view itself.
+    if (stepBack() > 1) space().bounds.clampPoint(from, from);
+    return { camera: from.toArray(), target: view.target };
+  };
+  const reset = (jump = false) => goTo(startView(), jump);
+  controls.addEventListener("start", halt);
+
+  /** Keeps the camera inside the room, whatever moved it. */
+  const stayInside = () => {
+    const { bounds, size } = space();
+    if (!journey) bounds.clampPoint(camera.position, camera.position);
+    // Two fingers can drag the middle of the view along. It may not get lost.
+    const away = bounds.distanceToPoint(controls.target);
+    if (away > size)
+      bounds
+        .clampPoint(controls.target, controls.target)
+        .addScaledVector(
+          camera.position.clone().sub(controls.target).normalize(),
+          0.01,
+        );
+  };
+  /** Saved views were good once, so the room is widened to hold them. */
+  const allow = (view: Pose) => {
+    const [from] = vectors(view);
+    if (!space().bounds.containsPoint(from)) space().bounds.expandByPoint(from);
+  };
+
+  const takeSteps = (seconds: number) => {
+    const asked = input.take(seconds);
+    pending.ahead += asked.ahead;
+    pending.right += asked.right;
+    pending.turnRight += asked.turnRight;
+    pending.turnUp += asked.turnUp;
+    const share = calm.matches ? 1 : 1 - Math.exp(-seconds * 14);
+    const part = (key: keyof typeof pending) => {
+      const all = pending[key];
+      const now = Math.abs(all) < 0.01 ? all : all * share;
+      pending[key] -= now;
+      return now;
+    };
+    const { bounds, size } = space();
+    const ahead = part("ahead") * size * STEP,
+      right = part("right") * size * STEP;
+    if (ahead || right)
+      walk(camera.position, controls.target, ahead, right, bounds);
+    const turnRight = part("turnRight") * TURN,
+      turnUp = part("turnUp") * TURN;
+    if (!turnRight && !turnUp) return;
+    // The head turns, so the middle of the view swings around the camera.
+    const facing = new THREE.Spherical().setFromVector3(
+      camera.position.clone().sub(controls.target),
+    );
+    facing.theta = THREE.MathUtils.clamp(
+      facing.theta - turnRight,
+      controls.minAzimuthAngle,
+      controls.maxAzimuthAngle,
+    );
+    facing.phi = THREE.MathUtils.clamp(
+      facing.phi + turnUp,
+      controls.minPolarAngle,
+      controls.maxPolarAngle,
+    );
+    controls.target.setFromSpherical(facing).negate().add(camera.position);
+  };
+
+  // Drawing. A still view is not drawn again. Two frames, because splats change
+  // one late.
   let framesLeft = 2;
   const redraw = () => {
     framesLeft = 2;
   };
-  const splats = createSplatDecoder(renderer, scene);
-  let room: RoomScan | undefined;
-  // From when the scan is in the scene until it is first drawn.
-  let opening = false;
-  const closeLocal = () => {
-    if (!local) return;
-    scene.remove(local.object);
-    local.dispose();
-    local = undefined;
-  };
-  /** The scan has no ceiling and no fourth wall, so its views stop short of them. */
-  const limitViews = () => {
-    const inRoom = !local;
-    controls.minDistance = 0.3;
-    controls.maxDistance = inRoom ? 7 : 15;
-    controls.minPolarAngle = inRoom ? 0.7 : 0;
-    controls.maxPolarAngle = inRoom ? 1.62 : Math.PI;
-    controls.minAzimuthAngle = inRoom ? -1.25 : -Infinity;
-    controls.maxAzimuthAngle = inRoom ? 1.25 : Infinity;
-  };
-
-  let disposed = false;
-  // Only the latest request may change the scene. Slower, older ones are dropped.
-  let latest = 0;
-
-  async function openRoom() {
-    listener.onRoom("loading");
-    try {
-      const next = await openRoomScan(splats);
-      if (!next) return;
-      if (disposed) return next.dispose();
-      room = next;
-      room.object.visible = !local;
-      scene.add(room.object);
-      opening = true;
-      redraw();
-    } catch {
-      if (!disposed) listener.onRoom("failed");
-    }
-  }
-
+  const graphics = graphicsName(renderer);
+  const quality = createQuality(graphics, ({ reach }) => {
+    splats.setReach(reach);
+    resize();
+  });
   const resize = () => {
     const w = root.clientWidth,
       h = root.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, quality.current.pixels));
     renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.fov = w < h ? 58 : 46;
@@ -161,62 +217,231 @@ export function createSceneEngine(
     labels.markStale();
     redraw();
   };
-  const observer = new ResizeObserver(resize);
-  observer.observe(root);
-  resize();
 
-  let placing = false;
-  const aimAt = (ray: THREE.Raycaster) => {
-    if (local) return;
-    const spot = room?.surfaceAt(ray);
-    if (spot) lookAt(spot);
+  /** How close and how far the view may be from the spot in its middle. */
+  const limitViews = () => {
+    const { size } = space();
+    camera.near = file ? size * 0.004 : 0.05;
+    camera.far = Math.max(100, size * 12);
+    camera.updateProjectionMatrix();
+    controls.minDistance = size * 0.06;
+    controls.maxDistance = size * (file ? 2.2 : 1.4);
+    // The lounge has no ceiling and no fourth wall to look at.
+    controls.minPolarAngle = file ? 0.1 : 0.7;
+    controls.maxPolarAngle = file ? Math.PI - 0.1 : 1.62;
+    controls.minAzimuthAngle = file ? -Infinity : -1.25;
+    controls.maxAzimuthAngle = file ? Infinity : 1.25;
   };
-  const detachInput = attachInput(canvas, camera, controls, {
-    onReset: () => reset(),
-    onMove: stopWalking,
-    onClick: (ray) => {
-      if (placing) aimAt(ray);
-    },
-    onDoubleClick: aimAt,
-  });
-  limitViews();
-  reset(true);
-  void openRoom();
 
-  const drawn = new THREE.Matrix4();
-  renderer.setAnimationLoop(() => {
-    if (walk) {
-      const t = Math.min(1, (performance.now() - walk.started) / WALK_MS);
-      camera.position.lerpVectors(walk.from[0], walk.to[0], easeInOut(t));
-      controls.target.lerpVectors(walk.from[1], walk.to[1], easeInOut(t));
-      if (t === 1) walk = undefined;
+  // Scenes
+
+  let disposed = false;
+  let lost = false;
+  // Only the latest request may change the scene. Slower, older ones are dropped.
+  let latest = 0;
+  let loungeAsked = false;
+  /** Since when a scene is awaited, until it is first drawn. */
+  let awaited: { since: number; lounge: boolean } | undefined;
+  let loadMs: number | null = null;
+
+  const closeFile = () => {
+    if (!file) return;
+    scene.remove(file.scene.object);
+    file.scene.dispose();
+    file = undefined;
+  };
+  const stand = (next: Arrangement) => {
+    if (!file) return;
+    file.arrangement = next;
+    file.space = spaceOf(file.scene.cloud, next);
+    file.scene.place(
+      new THREE.Matrix4().fromArray(next.transform),
+      file.space.size,
+    );
+    limitViews();
+    light();
+    redraw();
+  };
+
+  async function loadLounge() {
+    loungeAsked = true;
+    listener.onRoom("loading");
+    const since = performance.now();
+    try {
+      const next = await openLounge(splats);
+      if (!next) return;
+      if (disposed) return next.dispose();
+      next.place(
+        new THREE.Matrix4().fromArray(LOUNGE.transform),
+        LOUNGE_SPACE.size,
+      );
+      lounge = next;
+      lounge.object.visible = !file;
+      scene.add(lounge.object);
+      light();
+      if (!file) awaited = { since, lounge: true };
+      else listener.onRoom("ready");
+      redraw();
+    } catch {
+      loungeAsked = false;
+      if (!disposed) listener.onRoom("failed");
     }
-    controls.update();
-    camera.updateMatrixWorld();
-    labels.update();
-    if (room?.update(calm.matches)) redraw();
-    if (!drawn.equals(camera.matrixWorldInverse)) redraw();
-    if (splats.waiting()) redraw();
-    if (opening && splats.settled()) {
-      opening = false;
-      listener.onRoom("ready");
-    }
-    if (!framesLeft) return;
-    framesLeft--;
-    drawn.copy(camera.matrixWorldInverse);
-    renderer.render(scene, camera);
-  });
+  }
+
+  // Memories and spots
 
   let spots: SceneMarker[] = [];
   let selected = "";
   /** The place of the chosen memory stays lit while the rest of the room dims. */
-  const light = () =>
-    room?.light(spots.find(({ id }) => id === selected)?.position ?? null);
+  const light = () => {
+    const at = spots.find(({ id }) => id === selected)?.position ?? null;
+    (file?.scene ?? lounge)?.light(at, space().size * REACH);
+  };
+
+  let placing = false;
+  let leveling = false;
+  const showCursor = () => {
+    canvas.style.cursor = placing || leveling ? "crosshair" : "";
+  };
+  const surfaceAt = (ray: THREE.Raycaster) =>
+    (file?.scene ?? lounge)?.surfaceAt(ray, space().size) ?? null;
+  const aimAt = (ray: THREE.Raycaster) => {
+    const spot = surfaceAt(ray);
+    if (spot) lookAt(spot);
+    // Scans have holes. In one, the spot keeps its distance and can be moved.
+    else if (placing)
+      lookAt(
+        ray.ray.at(
+          camera.position.distanceTo(controls.target),
+          new THREE.Vector3(),
+        ),
+      );
+  };
+  const levelAt = (ray: THREE.Raycaster) => {
+    if (!file) return;
+    const { scene: open, arrangement, space: around } = file;
+    const spot = surfaceAt(ray);
+    const turn =
+      spot &&
+      levelingTurn(
+        transformed(
+          open.cloud,
+          new THREE.Matrix4().fromArray(arrangement.transform),
+        ),
+        spot,
+        camera.position,
+        around.size * 0.12,
+      );
+    if (!turn) {
+      listener.onLeveled(
+        "There is no flat surface there. Try a clearer part of the floor.",
+      );
+      return;
+    }
+    leveling = false;
+    showCursor();
+    rearrange(turned(open.cloud, arrangement, turn));
+    listener.onLeveled("");
+  };
+  const rearrange = (next: Arrangement) => {
+    stand(next);
+    reset(true);
+    listener.onArrange(next);
+  };
+
+  const input = attachInput(canvas, camera, {
+    onReset: () => reset(),
+    onMove: stopWalking,
+    onClick: (ray) => {
+      if (leveling) levelAt(ray);
+      else if (placing) aimAt(ray);
+    },
+    onDoubleClick: (ray) => {
+      if (!leveling) aimAt(ray);
+    },
+    onEnter() {
+      const ray = new THREE.Raycaster(
+        camera.position,
+        controls.target.clone().sub(camera.position).normalize(),
+      );
+      if (leveling) levelAt(ray);
+      else if (placing) aimAt(ray);
+    },
+  });
+
+  const onLost = (e: Event) => {
+    e.preventDefault();
+    if (disposed) return;
+    lost = true;
+    listener.onLost();
+  };
+  canvas.addEventListener("webglcontextlost", onLost);
+
+  const observer = new ResizeObserver(resize);
+  observer.observe(root);
+  splats.setReach(quality.current.reach);
+  resize();
+  limitViews();
+  reset(true);
+  if (!hold) void loadLounge();
+
+  // The loop
+
+  const drawn = new THREE.Matrix4();
+  let lastFrame = performance.now();
+  let drewBefore = false;
+  /** Times between drawn frames, for the readout. */
+  let paces: number[] = [];
+  renderer.setAnimationLoop(() => {
+    if (lost) return;
+    const now = performance.now();
+    const passed = now - lastFrame;
+    lastFrame = now;
+    if (journey) {
+      const t = Math.min(1, (now - journey.started) / journey.lasts);
+      camera.position.lerpVectors(journey.from[0], journey.to[0], easeInOut(t));
+      controls.target.lerpVectors(journey.from[1], journey.to[1], easeInOut(t));
+      if (t === 1) journey = undefined;
+    }
+    takeSteps(Math.min(0.1, passed / 1000));
+    controls.update();
+    stayInside();
+    camera.lookAt(controls.target);
+    camera.updateMatrixWorld();
+    labels.update();
+    if ((file?.scene ?? lounge)?.update(calm.matches)) redraw();
+    if (!drawn.equals(camera.matrixWorldInverse)) redraw();
+    if (splats.waiting()) redraw();
+    if (
+      awaited &&
+      (file?.scene.mode === "points" ? !framesLeft : splats.settled())
+    ) {
+      loadMs = now - awaited.since;
+      if (awaited.lounge) listener.onRoom("ready");
+      awaited = undefined;
+    }
+    if (!framesLeft) {
+      drewBefore = false;
+      return;
+    }
+    framesLeft--;
+    // Loading makes any device stumble, and says nothing about its speed.
+    if (drewBefore && !awaited && loadMs !== null && passed < 1000) {
+      quality.drawn(passed);
+      paces = [...paces.slice(-89), passed];
+    }
+    drewBefore = true;
+    drawn.copy(camera.matrixWorldInverse);
+    renderer.render(scene, camera);
+  });
 
   return {
     reset: () => reset(),
-    focus: (view) => goTo(view),
-    retryRoom: () => void openRoom(),
+    focus(view) {
+      allow(view);
+      goTo(view);
+    },
+    retryRoom: () => void loadLounge(),
     setMarkers(markers) {
       spots = markers;
       labels.setMarkers(markers);
@@ -229,66 +454,139 @@ export function createSceneEngine(
     },
     setPlacing(next) {
       placing = next;
-      canvas.style.cursor = next ? "crosshair" : "";
+      showCursor();
+    },
+    moveSpot(steps) {
+      const [from, at] = vectors(settledView());
+      const away = at.clone().sub(from);
+      const distance = THREE.MathUtils.clamp(
+        away.length() + steps * space().size * 0.02,
+        controls.minDistance,
+        controls.maxDistance,
+      );
+      at.copy(from).addScaledVector(away.normalize(), distance);
+      goTo({ camera: from.toArray(), target: at.toArray() }, false, NUDGE_MS);
     },
     showStudy() {
       latest++;
-      closeLocal();
-      if (room) room.object.visible = true;
+      closeFile();
+      leveling = false;
+      showCursor();
+      if (lounge) lounge.object.visible = true;
+      quality.restart();
       limitViews();
+      light();
       listener.onMode("study");
       listener.onStatus("No scene file selected");
       listener.onError("");
+      listener.onPhoto("");
       reset(true);
+      redraw();
+      if (!loungeAsked) void loadLounge();
     },
-    capture() {
-      if (local) return null;
+    capture: () => {
       // A spot picked a moment ago counts, even if the view is still turning.
-      const [from, at] = walk?.to ?? [camera.position, controls.target];
-      return {
-        position: at.toArray(),
-        camera: from.toArray(),
-        target: at.toArray(),
-      };
+      const view = settledView();
+      return { ...view, position: view.target };
     },
-    async open(file) {
+    arrangement: () => file?.arrangement ?? null,
+    setStartView(view) {
+      if (!file) return;
+      const startView = view ?? scaledView(settledView(), 1 / stepBack());
+      stand({ ...file.arrangement, startView });
+      if (view) reset(true);
+      listener.onArrange(file.arrangement);
+    },
+    setArrangement: (next) => {
+      if (file) rearrange(next);
+    },
+    turnOver() {
+      if (file)
+        rearrange(turned(file.scene.cloud, file.arrangement, turnedOver));
+    },
+    setLeveling(next) {
+      leveling = next && !!file;
+      showCursor();
+    },
+    async open(chosen, options = {}) {
       const ticket = ++latest;
+      const since = performance.now();
       listener.onError("");
-      listener.onStatus("Loading local scene…");
+      listener.onStatus("Loading the scene…");
       try {
-        const next = isPointScene(file)
-          ? await decodePointScene(file)
-          : await splats.decode(file);
-        if (!next) return;
+        const next = isPointScene(chosen)
+          ? await openPoints(chosen)
+          : await splats.open(await chosen.arrayBuffer(), chosen.name);
+        if (!next) return false;
         if (disposed || ticket !== latest) {
           next.dispose();
-          return;
+          return false;
         }
-        closeLocal();
-        local = next;
+        const arrangement = arrange(next.cloud, {
+          startView: options.arrangement?.startView ?? next.startView,
+          transform: options.arrangement?.transform,
+        });
+        closeFile();
+        file = {
+          scene: next,
+          arrangement,
+          space: spaceOf(next.cloud, arrangement),
+        };
         scene.add(next.object);
-        if (room) room.object.visible = false;
-        limitViews();
-        listener.onMode(next.mode);
+        if (lounge) lounge.object.visible = false;
+        leveling = false;
+        showCursor();
+        quality.restart();
+        stand(arrangement);
+        loadMs = null;
+        paces = [];
+        awaited = { since, lounge: false };
+        listener.onPhoto("");
+        listener.onMode(options.saved ? "saved" : next.mode);
         listener.onStatus(next.status);
         reset(true);
+        return true;
       } catch {
-        if (disposed || ticket !== latest) return;
+        if (disposed || ticket !== latest) return false;
+        if (options.photo) {
+          // Never leave another place or year on screen in its stead.
+          closeFile();
+          if (lounge) lounge.object.visible = false;
+          limitViews();
+          redraw();
+          listener.onMode(options.saved ? "saved" : "local");
+          listener.onPhoto(options.photo);
+          listener.onStatus(
+            "The 3D scene could not open. This is a photo of it.",
+          );
+        } else listener.onStatus("Scene load failed; previous view preserved.");
         listener.onError(
           "Could not decode this scene. Choose a valid SPZ or room JSON file.",
         );
-        listener.onStatus("Scene load failed; previous view preserved.");
+        return false;
       }
     },
+    stats: () => ({
+      loadMs,
+      framesPerSecond:
+        paces.length < 20
+          ? null
+          : (1000 * paces.length) / paces.reduce((sum, ms) => sum + ms, 0),
+      qualityStep: quality.step,
+      pixelRatio: renderer.getPixelRatio(),
+      count: (file?.scene ?? lounge)?.count ?? 0,
+      graphics,
+    }),
     dispose() {
       disposed = true;
       observer.disconnect();
       renderer.setAnimationLoop(null);
-      detachInput();
+      canvas.removeEventListener("webglcontextlost", onLost);
+      input.detach();
       labels.dispose();
       controls.dispose();
-      closeLocal();
-      room?.dispose();
+      closeFile();
+      lounge?.dispose();
       splats.dispose();
       renderer.dispose();
       canvas.remove();

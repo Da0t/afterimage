@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import CaptureReview from "../capture-review";
+import ArrangeScene from "./arrange-scene";
 import CaptureGuide from "./capture-guide";
 import ReferencePhotos from "./reference-photos";
 import { useRoomState } from "./room-context";
@@ -9,7 +10,7 @@ import SidePanel from "./side-panel";
 
 /** Bringing in your own room, beside the room so photos can be compared with it. */
 export default function SceneTools({ children }: { children?: ReactNode }) {
-  const { mode, status, error, open, showStudy } = useRoomState();
+  const { mode, status, error, openPicked, showStudy } = useRoomState();
   return (
     <SidePanel name="scenes" title="Bring in your own room">
       <section>
@@ -17,16 +18,18 @@ export default function SceneTools({ children }: { children?: ReactNode }) {
           Choose a scene file
           <input
             type="file"
-            accept=".spz,.room.json"
+            accept=".spz,.room.json,.json"
+            multiple
             onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) open(file);
+              const files = Array.from(e.target.files ?? []);
               e.target.value = "";
+              if (files.length) void openPicked(files);
             }}
           />
         </label>
         <p className="hint">
-          An .spz or .room.json file. It stays on this device.
+          An .spz or .room.json file, with its view.json if it has one. They
+          stay on this device.
         </p>
         {error && (
           <p role="alert" className="problem">
@@ -40,6 +43,7 @@ export default function SceneTools({ children }: { children?: ReactNode }) {
           <button onClick={showStudy}>Back to the lounge</button>
         )}
       </section>
+      <ArrangeScene />
       {children}
       <ReferencePhotos />
       <CaptureGuide />

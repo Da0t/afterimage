@@ -1,42 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
-import { photoFile, pointSceneFile, splatFile, thinRoom } from "./scene-files";
-
-const canvas = (page: Page) => page.getByLabel(/^Room viewer\./);
-const sceneInput = (page: Page) => page.getByLabel("Choose a scene file");
-const status = (page: Page) => page.locator(".scene-status");
-
-/** Remove the focus outline, which would otherwise show up in comparisons. */
-const blur = (page: Page) =>
-  page.evaluate(() => (document.activeElement as HTMLElement).blur());
+import {
+  blur,
+  canvas,
+  loungeFile,
+  openRoom,
+  ready,
+  sceneInput,
+  settledFrame,
+  status,
+} from "./room-page";
+import { photoFile, pointSceneFile, splatFile } from "./scene-files";
 
 // Reduced motion turns camera damping off, so positions are exact.
 test.use({ contextOptions: { reducedMotion: "reduce" } });
 test.setTimeout(90_000);
-const room = "**/rooms/lounge.spz";
-const thin = thinRoom();
 
-/** Wait until two frames in a row match. */
-async function settledFrame(page: Page) {
-  let previous = await canvas(page).screenshot();
-  await expect
-    .poll(
-      async () => {
-        const next = await canvas(page).screenshot();
-        const settled = next.equals(previous);
-        previous = next;
-        return settled;
-      },
-      { intervals: [100], timeout: 20_000 },
-    )
-    .toBe(true);
-  return previous;
-}
-
-/** The room is loaded, sorted and drawn. */
-const ready = (page: Page) =>
-  expect(page.locator(".picture")).toHaveAttribute("data-room", "ready", {
-    timeout: 60_000,
-  });
 const credit = (page: Page) => page.locator(".credit");
 const inLounge = (page: Page) =>
   expect(credit(page)).toHaveText("Room scan by Zhou and Koltun, 2013");
@@ -44,10 +22,7 @@ const inFile = (page: Page) =>
   expect(page.getByLabel("Your scene")).toBeVisible();
 
 test.beforeEach(async ({ page }) => {
-  await page.route(room, (route) => route.fulfill({ body: thin }));
-  await page.goto("/");
-  await expect(canvas(page)).toBeVisible();
-  await ready(page);
+  await openRoom(page);
 });
 
 test("opens the full room scan without credentials or script errors", async ({
@@ -59,7 +34,7 @@ test("opens the full room scan without credentials or script errors", async ({
     if (message.type() === "error") errors.push(message.text());
   });
   // Only this test draws every splat, which takes a while without a GPU.
-  await page.unroute(room);
+  await page.unroute(loungeFile);
   await page.reload();
   await ready(page);
   await inLounge(page);
@@ -234,10 +209,10 @@ test("explains when WebGL is unavailable", async ({ page }) => {
 });
 
 test("offers another try when the room cannot load", async ({ page }) => {
-  await page.route(room, (route) => route.abort());
+  await page.route(loungeFile, (route) => route.abort());
   await page.reload();
   await expect(page.locator(".room-note")).toContainText("could not load");
-  await page.unroute(room);
+  await page.unroute(loungeFile);
   await page.getByRole("button", { name: "Try again" }).click();
   await ready(page);
   await expect(page.locator(".room-note")).toHaveCount(0);
