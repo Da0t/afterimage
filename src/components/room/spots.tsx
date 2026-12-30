@@ -1,6 +1,8 @@
 "use client";
 import type { RefObject } from "react";
 import { useRoomState } from "./room-context";
+import SceneView from "./scene-view";
+import SpotDepth from "./spot-depth";
 
 /** The first few whole words of a memory, enough to recognize it in the room. */
 function opening(text: string, limit = 30) {
@@ -19,33 +21,40 @@ export default function Spots({
 }: {
   overlay: RefObject<HTMLDivElement | null>;
 }) {
-  const { markers, selectedId, select, focus, draft } = useRoomState();
+  const { markers, selectedId, select, focus, draft, photo } = useRoomState();
   return (
-    <div className="spots" ref={overlay}>
-      {markers.map((marker) => (
-        <button
-          key={marker.id}
-          className="spot"
-          data-spot={marker.id}
-          data-view="off"
-          aria-pressed={selectedId === marker.id}
-          onClick={() => {
-            select(marker.id);
-            focus(marker);
-          }}
-        >
-          <span>
-            {selectedId === marker.id
-              ? marker.memoryDate
-              : opening(marker.text)}
-          </span>
-        </button>
-      ))}
-      {draft !== null && (
-        <div className="spot" data-spot="draft" data-view="off" aria-hidden>
-          <span>{draft.trim() ? opening(draft) : "Your memory goes here"}</span>
-        </div>
-      )}
-    </div>
+    <>
+      <SceneView />
+      {/* Spots belong to the 3D view. On a photo they would point at nothing. */}
+      <div className="spots" ref={overlay} hidden={!!photo}>
+        {markers.map((marker) => (
+          <button
+            key={marker.id}
+            className="spot"
+            data-spot={marker.id}
+            data-view="off"
+            aria-pressed={selectedId === marker.id}
+            onClick={() => {
+              select(marker.id);
+              focus(marker);
+            }}
+          >
+            <span>
+              {selectedId === marker.id
+                ? marker.memoryDate
+                : opening(marker.text)}
+            </span>
+          </button>
+        ))}
+        {draft !== null && (
+          <div className="spot" data-spot="draft" data-view="off">
+            <span aria-hidden>
+              {draft.trim() ? opening(draft) : "Your memory goes here"}
+            </span>
+            <SpotDepth />
+          </div>
+        )}
+      </div>
+    </>
   );
 }

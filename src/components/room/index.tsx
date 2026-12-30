@@ -124,12 +124,10 @@ export default function Room() {
               <dd>Scroll or pinch</dd>
               <dt>Walk</dt>
               <dd>Click the room, then arrow keys</dd>
-              {inRoom && (
-                <>
-                  <dt>Face a spot</dt>
-                  <dd>Double click it</dd>
-                </>
-              )}
+              <dt>Turn</dt>
+              <dd>Shift and arrow keys</dd>
+              <dt>Face a spot</dt>
+              <dd>Double click it</dd>
               <dt>Start over</dt>
               <dd>Home key</dd>
             </dl>

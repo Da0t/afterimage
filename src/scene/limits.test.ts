@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateScene, clampPosition, MAX_FILE_BYTES } from "./limits";
+import { isViewFile, MAX_FILE_BYTES, validateScene } from "./limits";
 describe("local scene validation", () => {
   it("accepts SPZ only within limits", () => {
     expect(validateScene({ name: "room.SPZ", size: 100 })).toBeNull();
@@ -9,9 +9,9 @@ describe("local scene validation", () => {
       validateScene({ name: "room.spz", size: MAX_FILE_BYTES + 1 }),
     ).toBeTruthy();
   });
-  it("bounds camera movement", () => {
-    expect(clampPosition(20)).toBe(12);
-    expect(clampPosition(-20)).toBe(-12);
-    expect(clampPosition(2)).toBe(2);
+  it("tells a starting view from a scene", () => {
+    expect(isViewFile({ name: "view.json" })).toBe(true);
+    expect(isViewFile({ name: "room.room.json" })).toBe(false);
+    expect(isViewFile({ name: "review.json" })).toBe(false);
   });
 });

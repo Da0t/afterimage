@@ -95,3 +95,28 @@ export function photoFile(name: string) {
     ),
   };
 }
+
+/** The thin room turned around one axis, as a scan from a tilted camera is. */
+export function turnedRoom(axis: "x" | "z", degrees: number) {
+  const file = gunzipSync(thinRoom());
+  const count = file.readUInt32LE(8);
+  const angle = (degrees * Math.PI) / 180;
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
+  for (let i = 0; i < count; i++) {
+    const at = 16 + i * 9;
+    const [x, y, z] = [0, 3, 6].map((byte) => file.readIntLE(at + byte, 3));
+    const turned =
+      axis === "x"
+        ? [x, cos * y - sin * z, sin * y + cos * z]
+        : [cos * x - sin * y, sin * x + cos * y, z];
+    // The splats keep their own direction, which nothing here looks at.
+    turned.forEach((value, k) =>
+      file.writeIntLE(Math.round(value), at + k * 3, 3),
+    );
+  }
+  return {
+    name: `turned-${axis}-${degrees}.spz`,
+    mimeType: "application/octet-stream",
+    buffer: gzipSync(file),
+  };
+}
