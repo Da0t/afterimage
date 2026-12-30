@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/connections"])
+for (const path of ["/", "/connections", "/join"])
   test(`${path} fits the screen width`, async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("main")).toBeVisible();

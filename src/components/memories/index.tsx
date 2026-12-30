@@ -6,7 +6,7 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../../convex/_generated/api";
 import type { Doc } from "../../../convex/_generated/dataModel";
-import { useRoom, useRoomState, useVersions } from "../room/room-context";
+import { useRoom, useRooms, useRoomState, useVersions } from "../room/room-context";
 import SidePanel from "../room/side-panel";
 import { erasOf } from "../timeline/eras";
 import ExampleMemories from "./example-memories";
@@ -14,7 +14,7 @@ import FileCaption from "./file-caption";
 import MemoryFields, { emptyDraft } from "./memory-fields";
 import MemoryIndex from "./memory-index";
 import { byYear, matching } from "./order";
-import SavedMemory, { type Correction } from "./saved-memory";
+import SavedMemory, { type Correction, type Note } from "./saved-memory";
 import SearchSettings from "./search-settings";
 import { useMeaningSearch, type RoomIds } from "./use-meaning-search";
 import Years from "./years";
@@ -64,7 +64,7 @@ function Waiting({ children }: { children: string }) {
   );
 }
 
-const none: Doc<"memories">[] = [];
+const none: Note[] = [];
 
 function RoomMemories({ room }: { room: RoomIds | null }) {
   const { user } = useAuth();
@@ -85,6 +85,10 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   const versionId = room?.versionId;
   // Until its own scene is on screen, a memory has no spot to stand on.
   const inScene = !inFile && shownVersion === versionId;
+  const role = useRooms()?.find(
+    ({ workspaceId }) => workspaceId === room?.workspaceId,
+  )?.role;
+  const canWrite = role === "owner" || role === "editor";
   const notes = useQuery(api.memories.list, room ?? "skip");
   const start = useMutation(api.memories.start);
   const save = useMutation(api.memories.save);
@@ -118,7 +122,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     return () => setMarkers([]);
   }, [shown, inScene, setMarkers]);
 
-  const writing = view === "write" && inScene;
+  const writing = view === "write" && inScene && canWrite;
   useEffect(() => {
     setDraft(writing ? draft.text : null);
     return () => setDraft(null);
@@ -157,8 +161,8 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
         <div className="opening">
           <h1>Start your room, then write down what happened in it.</h1>
           <p>
-            This lounge stands in for your own room. What you write is private,
-            and nobody else can open it.
+            This lounge stands in for your own room. What you write is private.
+            Only people you invite can open it.
           </p>
           <div className="actions">
             <button
@@ -262,6 +266,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
             key={selected._id}
             note={selected}
             own={selected.author === user?.id}
+            canChange={canWrite && selected.author === user?.id}
             correction={correction?.id === selected._id ? correction : null}
             onCorrection={setCorrection}
             onNext={
@@ -280,12 +285,16 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
             <h1>
               {notes.length
                 ? "Pick a memory to go to the spot where it happened."
-                : "Nothing is written here yet. What happened in this room?"}
+                : canWrite
+                  ? "Nothing is written here yet. What happened in this room?"
+                  : "Nothing is written here yet."}
             </h1>
             <p>
               {notes.length
                 ? "Two people can remember the same corner differently, and both stay."
-                : "Write the first memory, then click the spot where it belongs."}
+                : canWrite
+                  ? "Write the first memory, then click the spot where it belongs."
+                  : "You can look around. New memories appear here as people add them."}
             </p>
           </div>
         )}
@@ -304,7 +313,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
           });
         }}
       >
-        {notes && !writing && addButton}
+        {notes && canWrite && !writing && addButton}
       </Years>
       <SidePanel name="find" title="Memories in this room">
         <form

@@ -1,25 +1,30 @@
 "use client";
 import { useState } from "react";
 import { useMutation } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
-import type { Doc } from "../../../convex/_generated/dataModel";
 import MemoryFields, { type Draft } from "./memory-fields";
 import Reading from "./reading";
 
 /** A correction in progress. It remembers which version it started from. */
 export type Correction = Draft & { id: string; revision: number };
 
+export type Note = FunctionReturnType<typeof api.memories.list>[number];
+
 /** A saved memory, with correction and deletion for its author. */
 export default function SavedMemory({
   note,
   own,
+  canChange,
   correction,
   onCorrection,
   onNext,
   onLeave,
 }: {
-  note: Doc<"memories">;
+  note: Note;
   own: boolean;
+  /** Authors lose this when the owner only lets them look. */
+  canChange: boolean;
   correction: Correction | null;
   onCorrection: (correction: Correction | null) => void;
   onNext?: () => void;
@@ -33,7 +38,7 @@ export default function SavedMemory({
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
 
-  if (correction)
+  if (correction && canChange)
     return (
       <MemoryFields
         title="Correct this memory"
@@ -73,9 +78,13 @@ export default function SavedMemory({
   return (
     <Reading
       note={note}
-      byline={own ? "Written by you" : "Written by another member"}
+      byline={
+        own
+          ? "Written by you"
+          : `Written by ${note.authorName ?? "someone without a name"}`
+      }
     >
-      {confirm ? (
+      {confirm && canChange ? (
         <div className="confirm">
           <p>
             Delete this memory and its earlier wordings? This cannot be undone.
@@ -118,7 +127,7 @@ export default function SavedMemory({
               Earlier wordings
             </button>
           )}
-          {own && (
+          {canChange && (
             <>
               <button
                 className="quiet"

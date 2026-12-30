@@ -8,6 +8,7 @@ import {
   requireUser,
   requireVersion,
 } from "./lib/access";
+import { nameOf } from "./lib/people";
 import { defaultMembership, firstWorld, openingVersion } from "./lib/rooms";
 import { queueSearch } from "./searchQueue";
 
@@ -72,13 +73,21 @@ export const list = query({
   handler: async (ctx, args) => {
     await requireMember(ctx, args.workspaceId);
     await requireVersion(ctx, args.workspaceId, args.versionId);
-    return await ctx.db
+    const notes = await ctx.db
       .query("memories")
       .withIndex("by_workspace_version", (q) =>
         q.eq("workspaceId", args.workspaceId).eq("versionId", args.versionId),
       )
       .order("desc")
       .take(100);
+    // People who left the room keep their name on what they wrote.
+    const names = new Map<string, string | null>();
+    for (const { author } of notes)
+      if (!names.has(author)) names.set(author, await nameOf(ctx, author));
+    return notes.map((note) => ({
+      ...note,
+      authorName: names.get(note.author) ?? null,
+    }));
   },
 });
 export const save = mutation({

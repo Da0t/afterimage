@@ -1,0 +1,121 @@
+/* Who is in the room. Plain rows, like the list of memories. */
+.people-button {
+  max-width: 320px;
+}
+.people-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Stands under a note about the room itself, when there is one. */
+.room-note ~ .lost-room {
+  top: 120px;
+}
+.sharing {
+  display: grid;
+  gap: 32px;
+}
+.sharing form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+.sharing h3 {
+  overflow-wrap: anywhere;
+}
+.sharing h4 {
+  margin-top: 16px;
+  font-weight: 500;
+}
+.people {
+  width: 100%;
+}
+.people li {
+  display: grid;
+  gap: 8px;
+  padding: 8px 0;
+}
+.people li + li {
+  border-top: 1px solid var(--line);
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+}
+.person > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.person .hint {
+  display: block;
+}
+.person button {
+  margin-right: -12px;
+}
+.person button + button {
+  margin-left: 12px;
+}
+.sharing select {
+  min-height: 40px;
+  padding: 0 8px;
+  background: var(--dark);
+  border: 1px solid var(--control);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+.sharing select:focus-visible {
+  outline: 2px solid var(--text);
+}
+.sharing label > select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.room-list {
+  width: calc(100% + 24px);
+  margin: 0 -12px;
+}
+.room-list button {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  background: none;
+  border: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.room-list button:hover,
+.room-list [aria-pressed="true"] {
+  background: var(--hover);
+}
+.room-list .hint {
+  display: block;
+  font-weight: 400;
+}
+/* The header of a phone has no room for it, so it moves into the panel. */
+.sign-out {
+  display: none;
+}
+@media (max-width: 480px) {
+  .room:has(.people-button) .account {
+    display: none;
+  }
+  .sign-out {
+    display: inline-flex;
+    justify-self: start;
+  }
+}
+@media (pointer: coarse) {
+  .sharing select {
+    min-height: 44px;
+    /* Smaller text would make phones zoom into the field. */
+    font-size: 1rem;
+  }
+}

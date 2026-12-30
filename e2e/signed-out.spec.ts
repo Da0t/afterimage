@@ -14,6 +14,17 @@ test("the Connections page says why it is empty", async ({ page }) => {
   await expect(page.getByLabel(/^Room viewer\./)).toBeVisible();
 });
 
+test("an invitation link says why it cannot open", async ({ page }) => {
+  await page.goto("/join#some-token");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Invitations do not work on this copy of Afterimage.",
+  );
+  await expect(page.locator("main")).toContainText(notConfigured);
+  await expect(page.locator('a[href^="/sign-in"]')).toHaveCount(0);
+  await page.getByRole("link", { name: "Go to Afterimage" }).click();
+  await expect(page.getByLabel(/^Room viewer\./)).toBeVisible();
+});
+
 test("the capture review says why it cannot run", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open a scene" }).click();

@@ -1,15 +1,20 @@
 import { mutation, query } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
-import { requireMember, requireUser } from "./lib/access";
+import { requireMember, requireOwner, requireUser } from "./lib/access";
+import { allMemberships } from "./lib/rooms";
+
+function roomName(name: string) {
+  const title = name.trim();
+  if (!title || title.length > 100)
+    throw new ConvexError("Choose a name between 1 and 100 characters");
+  return title;
+}
 export const create = mutation({
   args: { name: v.string() },
   handler: async (ctx, { name }) => {
     const user = await requireUser(ctx);
-    const title = name.trim();
-    if (!title || title.length > 100)
-      throw new ConvexError("Choose a name between 1 and 100 characters");
     const workspaceId = await ctx.db.insert("workspaces", {
-      name: title,
+      name: roomName(name),
       ownerSubject: user.subject,
     });
     await ctx.db.insert("memberships", {
@@ -25,5 +30,29 @@ export const get = query({
   handler: async (ctx, { workspaceId }) => {
     await requireMember(ctx, workspaceId);
     return await ctx.db.get("workspaces", workspaceId);
+  },
+});
+/** The rooms this person can open, with their role in each. The default comes first. */
+export const mine = query({
+  args: {},
+  handler: async (ctx) => {
+    const user = await ctx.auth.getUserIdentity();
+    if (!user) return [];
+    const rooms = [];
+    for (const { workspaceId, role } of await allMemberships(
+      ctx,
+      user.subject,
+    )) {
+      const workspace = await ctx.db.get("workspaces", workspaceId);
+      if (workspace) rooms.push({ workspaceId, role, name: workspace.name });
+    }
+    return rooms;
+  },
+});
+export const rename = mutation({
+  args: { workspaceId: v.id("workspaces"), name: v.string() },
+  handler: async (ctx, { workspaceId, name }) => {
+    await requireOwner(ctx, workspaceId);
+    await ctx.db.patch("workspaces", workspaceId, { name: roomName(name) });
   },
 });

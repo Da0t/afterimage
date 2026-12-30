@@ -38,13 +38,13 @@ export default defineSchema({
     .index("by_workspace_subject", ["workspaceId", "subject"])
     .index("by_subject_role", ["subject", "role"]),
 
-  // Planned: display names for contributors.
+  // The name each person chose. Everyone they share a room with can see it.
   users: defineTable({
     subject: v.string(),
     name: v.string(),
   }).index("by_subject", ["subject"]),
 
-  // Planned: single-use links. Store a hash of the token, never the token.
+  // Single-use links. Holds a hash of the token, never the token.
   invitations: defineTable({
     workspaceId: v.id("workspaces"),
     tokenHash: v.string(),
@@ -54,9 +54,16 @@ export default defineSchema({
     acceptedBy: v.optional(v.string()),
     acceptedAt: v.optional(v.number()),
     revokedAt: v.optional(v.number()),
+    expiredAt: v.optional(v.number()),
   })
     .index("by_token_hash", ["tokenHash"])
-    .index("by_workspace", ["workspaceId"]),
+    // Links that still work have none of the three times set.
+    .index("by_workspace_state", [
+      "workspaceId",
+      "acceptedAt",
+      "revokedAt",
+      "expiredAt",
+    ]),
 
   // Places and their dated scenes
 

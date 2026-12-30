@@ -37,3 +37,11 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - Files go through Convex HTTP actions instead of Convex's own file addresses. Such an address opens for anyone who has it until the file is deleted, so it could not be taken back from a removed member.
 - The browser's copy is confirmed with the backend each time it is used, which rechecks membership without sending the file again.
 - An upload that nothing uses within a day is deleted. A feature that starts using photos must mark them with `keepAsset`, and add itself to the check in `removeVersion` in `convex/worlds.ts`.
+
+## Sharing
+- **A link is the invitation.** It works once and for seven days, and whoever holds it can use it. The app sends no email and does not know addresses.
+- **The backend never holds a working link.** It stores a hash, so a leaked database cannot let anyone in.
+- **One owner per room, who cannot leave or be removed.** Handing a room over is not possible yet.
+- **Two guest roles**, shown as "Can add memories" and "Can only look".
+- **Removing a person keeps their memories and their name on them.** The room's history should not change because someone left.
+- **Names are chosen by each person** and are the same in all their rooms.

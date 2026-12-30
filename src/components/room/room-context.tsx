@@ -13,7 +13,7 @@ export type RoomChoice = {
 /** The room at one time: its scene, its date and what this person may do with it. */
 export type Version = FunctionReturnType<typeof api.worlds.versions>[number];
 /** One panel opens at a time. */
-export type OpenPanel = "find" | "scenes" | null;
+export type OpenPanel = "find" | "scenes" | "people" | null;
 /**
  * The version whose scene is on screen. "opening" hides the picture, so a scene
  * is never shown with the memories of another time. "photo" is a photo in place
@@ -55,9 +55,15 @@ export function useRoomState() {
   return state;
 }
 
+/** Every room this person can open, default first. Undefined while loading. */
+export function useRooms() {
+  const { isAuthenticated } = useConvexAuth();
+  return useQuery(api.workspaces.mine, isAuthenticated ? {} : "skip");
+}
+
 /**
  * The open room: undefined while loading, null when there is none. Needs the
- * backend, and throws when access was lost, so call it inside a PanelBoundary.
+ * backend. When access to the chosen room ends, the default room opens instead.
  */
 export function useRoom() {
   const { choice } = useRoomState();
@@ -73,17 +79,19 @@ export function useRoom() {
 function useDefaultRoom() {
   const { choice } = useRoomState();
   const { isAuthenticated } = useConvexAuth();
+  const rooms = useRooms();
+  const { workspaceId } = choice;
+  const lost = !!workspaceId && !!rooms && !rooms.some((room) => room.workspaceId === workspaceId);
   return useQuery(
     api.memories.room,
-    isAuthenticated ? { workspaceId: choice.workspaceId } : "skip",
+    isAuthenticated && (rooms || !workspaceId)
+      ? { workspaceId: lost ? undefined : workspaceId }
+      : "skip",
   );
 }
 
 /** Every version of the open room. Has the same needs as useRoom. */
 export function useVersions() {
   const room = useDefaultRoom();
-  return useQuery(
-    api.worlds.versions,
-    room ? { workspaceId: room.workspaceId } : "skip",
-  );
+  return useQuery(api.worlds.versions, room ? { workspaceId: room.workspaceId } : "skip");
 }
