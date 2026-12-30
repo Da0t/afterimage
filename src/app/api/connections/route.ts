@@ -1,8 +1,13 @@
-import { withAuth } from "@workos-inc/authkit-nextjs";
 import { connectionDefinitions } from "@/lib/connections";
+import { refusal, signedInUser } from "@/server/authorized-room";
 export async function GET() {
-  const { user } = await withAuth();
-  if (!user) return new Response("Sign in required", { status: 401 });
+  try {
+    await signedInUser();
+  } catch (error) {
+    const refused = refusal(error);
+    if (refused) return refused;
+    throw error;
+  }
   return Response.json(
     connectionDefinitions.map((item) => ({
       ...item,

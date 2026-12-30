@@ -1,0 +1,52 @@
+.connections-page {
+  max-width: 1040px;
+  margin: auto;
+  padding: 40px 24px;
+}
+.connections-page h1 {
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  margin: 24px 0 8px;
+}
+.connections-page > p {
+  color: var(--muted);
+}
+.connection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+.connection-grid section {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 20px;
+}
+.connection-grid h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+.connection-grid p {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin: 10px 0;
+}
+.connection-grid .connection-status {
+  color: #d4dece;
+}
+.connection-grid a {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--accent);
+}
+.connection-grid summary {
+  padding: 10px 0;
+}
+.connection-grid code {
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}

@@ -4,27 +4,19 @@ import {
   internalQuery,
   internalMutation,
 } from "./_generated/server";
-import type { QueryCtx } from "./_generated/server";
-import type { Id, Doc } from "./_generated/dataModel";
+import type { Doc } from "./_generated/dataModel";
 import { v, ConvexError } from "convex/values";
 import { internal } from "./_generated/api";
+import { requireMember, requireOwner, requireVersion } from "./lib/access";
 import { queueSearch } from "./searchQueue";
-async function access(ctx: QueryCtx, workspaceId: Id<"workspaces">) {
-  const user = await ctx.auth.getUserIdentity();
-  if (!user) throw new ConvexError("Sign in required");
-  const member = await ctx.db
-    .query("memberships")
-    .withIndex("by_workspace_subject", (q) =>
-      q.eq("workspaceId", workspaceId).eq("subject", user.subject),
-    )
-    .unique();
-  if (!member) throw new ConvexError("Room unavailable");
-  return member;
-}
+
+/** Longer than a run can take: at most two provider calls of 15 seconds each. */
+const RUN_LIMIT_MS = 3 * 60 * 1000;
+
 export const state = query({
   args: { workspaceId: v.id("workspaces") },
   handler: async (ctx, { workspaceId }) => {
-    const member = await access(ctx, workspaceId);
+    const { membership } = await requireMember(ctx, workspaceId);
     const workspace = await ctx.db.get("workspaces", workspaceId);
     const blocked = await ctx.db
       .query("searchJobs")
@@ -40,7 +32,7 @@ export const state = query({
       .first();
     return {
       enabled: !!workspace?.searchEnabled,
-      owner: member.role === "owner",
+      owner: membership.role === "owner",
       blocked: !!blocked,
       pending: !!pending,
     };
@@ -53,12 +45,8 @@ export const setEnabled = mutation({
     enabled: v.boolean(),
   },
   handler: async (ctx, args) => {
-    const member = await access(ctx, args.workspaceId);
-    if (member.role !== "owner")
-      throw new ConvexError("Owner permission required");
-    const version = await ctx.db.get("worldVersions", args.versionId);
-    if (version?.workspaceId !== args.workspaceId)
-      throw new ConvexError("Room unavailable");
+    await requireOwner(ctx, args.workspaceId);
+    await requireVersion(ctx, args.workspaceId, args.versionId);
     await ctx.db.patch("workspaces", args.workspaceId, {
       searchEnabled: args.enabled,
     });
@@ -101,13 +89,11 @@ export const clear = internalMutation({
 export const context = internalQuery({
   args: { workspaceId: v.id("workspaces"), versionId: v.id("worldVersions") },
   handler: async (ctx, args): Promise<Doc<"memories">[]> => {
-    await access(ctx, args.workspaceId);
+    await requireMember(ctx, args.workspaceId);
     const workspace = await ctx.db.get("workspaces", args.workspaceId);
     if (!workspace?.searchEnabled)
       throw new ConvexError("Search is not enabled");
-    const version = await ctx.db.get("worldVersions", args.versionId);
-    if (version?.workspaceId !== args.workspaceId)
-      throw new ConvexError("Room unavailable");
+    await requireVersion(ctx, args.workspaceId, args.versionId);
     return await ctx.db
       .query("memories")
       .withIndex("by_workspace_version", (q) =>
@@ -117,6 +103,7 @@ export const context = internalQuery({
       .take(100);
   },
 });
+/** Takes the next queued job. One job runs at a time in each workspace. */
 export const claim = internalMutation({
   args: { workspaceId: v.id("workspaces") },
   handler: async (ctx, { workspaceId }) => {
@@ -134,51 +121,84 @@ export const claim = internalMutation({
       )
       .first();
     if (!job) return null;
+    const attempt = (job.attempts ?? 0) + 1;
     await ctx.db.patch("searchJobs", job._id, {
       status: "running",
       startedAt: Date.now(),
+      attempts: attempt,
     });
-    const tracked = await ctx.db
-      .query("searchDocs")
-      .withIndex("by_memory", (q) => q.eq("memoryId", job.memoryId))
-      .first();
-    if (!tracked)
-      await ctx.db.insert("searchDocs", {
-        workspaceId,
-        memoryId: job.memoryId,
-      });
-    const workspace = await ctx.db.get("workspaces", workspaceId);
-    const note = await ctx.db.get("memories", job.memoryId);
-    return {
+    // If the run dies without reporting back, this frees the queue.
+    await ctx.scheduler.runAfter(RUN_LIMIT_MS, internal.search.finish, {
       jobId: job._id,
-      memoryId: job.memoryId,
-      note:
-        workspace?.searchEnabled && note?.workspaceId === workspaceId
-          ? note
-          : null,
-    };
+      attempt,
+      outcome: "failed",
+    });
+    const workspace = await ctx.db.get("workspaces", workspaceId);
+    const memory = await ctx.db.get("memories", job.memoryId);
+    const note =
+      workspace?.searchEnabled && memory?.workspaceId === workspaceId
+        ? memory
+        : null;
+    if (note) {
+      // Recorded before the provider is called, so a copy is never untracked.
+      const tracked = await ctx.db
+        .query("searchDocs")
+        .withIndex("by_memory", (q) => q.eq("memoryId", job.memoryId))
+        .first();
+      if (!tracked)
+        await ctx.db.insert("searchDocs", {
+          workspaceId,
+          memoryId: job.memoryId,
+        });
+    }
+    return { jobId: job._id, attempt, memoryId: job.memoryId, note };
   },
 });
+/** Records the result of a run and starts the next job, whatever the result. */
 export const finish = internalMutation({
-  args: { jobId: v.id("searchJobs"), ok: v.boolean() },
+  args: {
+    jobId: v.id("searchJobs"),
+    attempt: v.number(),
+    outcome: v.union(
+      v.literal("indexed"),
+      v.literal("removed"),
+      v.literal("failed"),
+    ),
+  },
   handler: async (ctx, args) => {
     const job = await ctx.db.get("searchJobs", args.jobId);
-    if (!job) return;
+    // Ignore a report that arrives after the run was given up on.
+    if (job?.status !== "running" || job.attempts !== args.attempt) return;
     await ctx.db.patch("searchJobs", args.jobId, {
-      status: args.ok ? "done" : "blocked",
+      status: args.outcome === "failed" ? "blocked" : "done",
     });
-    if (args.ok)
-      await ctx.scheduler.runAfter(0, internal.searchProvider.sync, {
-        workspaceId: job.workspaceId,
-      });
+    if (args.outcome !== "failed") {
+      // Each run sends the current note, so it settles earlier failures too.
+      const settled = await ctx.db
+        .query("searchJobs")
+        .withIndex("by_memory_status", (q) =>
+          q.eq("memoryId", job.memoryId).eq("status", "blocked"),
+        )
+        .take(100);
+      for (const earlier of settled)
+        await ctx.db.patch("searchJobs", earlier._id, { status: "done" });
+    }
+    if (args.outcome === "removed") {
+      const tracked = await ctx.db
+        .query("searchDocs")
+        .withIndex("by_memory", (q) => q.eq("memoryId", job.memoryId))
+        .take(100);
+      for (const doc of tracked) await ctx.db.delete("searchDocs", doc._id);
+    }
+    await ctx.scheduler.runAfter(0, internal.searchProvider.sync, {
+      workspaceId: job.workspaceId,
+    });
   },
 });
 export const retry = mutation({
   args: { workspaceId: v.id("workspaces") },
   handler: async (ctx, { workspaceId }) => {
-    const member = await access(ctx, workspaceId);
-    if (member.role !== "owner")
-      throw new ConvexError("Owner permission required");
+    await requireOwner(ctx, workspaceId);
     const blocked = await ctx.db
       .query("searchJobs")
       .withIndex("by_workspace_status", (q) =>
@@ -193,7 +213,7 @@ export const retry = mutation({
         q.eq("workspaceId", workspaceId).eq("status", "running"),
       )
       .first();
-    if (running && Date.now() - (running.startedAt ?? 0) > 180000)
+    if (running && Date.now() - (running.startedAt ?? 0) > RUN_LIMIT_MS)
       await ctx.db.patch("searchJobs", running._id, { status: "queued" });
     await ctx.scheduler.runAfter(0, internal.searchProvider.sync, {
       workspaceId,

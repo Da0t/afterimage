@@ -8,6 +8,8 @@
  * @module
  */
 
+import type * as lib_access from "../lib/access.js";
+import type * as lib_rooms from "../lib/rooms.js";
 import type * as memories from "../memories.js";
 import type * as search from "../search.js";
 import type * as searchProvider from "../searchProvider.js";
@@ -21,6 +23,8 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "lib/access": typeof lib_access;
+  "lib/rooms": typeof lib_rooms;
   memories: typeof memories;
   search: typeof search;
   searchProvider: typeof searchProvider;

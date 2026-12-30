@@ -12,3 +12,7 @@ out/
 
 .venv-reconstruction/
 __pycache__/
+
+# Browser test output
+test-results/
+playwright-report/

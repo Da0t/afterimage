@@ -1,9 +1,9 @@
 "use client";
 import dynamic from "next/dynamic";
-const Viewer = dynamic(() => import("@/components/viewer"), {
+const Room = dynamic(() => import("@/components/room"), {
   ssr: false,
   loading: () => <main className="notice">Opening the room…</main>,
 });
 export default function Page() {
-  return <Viewer />;
+  return <Room />;
 }

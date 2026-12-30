@@ -1,32 +1,131 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+/**
+ * The full data model for the planned product. Every private record carries its
+ * workspace, so access can always be checked through convex/lib/access.ts.
+ *
+ * Tables and optional fields marked "Planned" have no code behind them yet.
+ * They are here so features can be built side by side. A feature that needs a
+ * change should touch only its own tables.
+ *
+ * People are identified by the verified sign-in subject (`subject`, `author`,
+ * `uploadedBy` and so on), never by a value the client sends.
+ */
+const role = v.union(
+  v.literal("owner"),
+  v.literal("editor"),
+  v.literal("viewer"),
+);
+/** Scene coordinates, [x, y, z]. */
+const vector = v.array(v.number());
+const cameraPose = v.object({ camera: vector, target: vector });
+
 export default defineSchema({
-  searchJobs: defineTable({
+  // Rooms and people
+
+  workspaces: defineTable({
+    name: v.string(),
+    ownerSubject: v.string(),
+    searchEnabled: v.optional(v.boolean()),
+  }).index("by_owner", ["ownerSubject"]),
+
+  memberships: defineTable({
     workspaceId: v.id("workspaces"),
-    memoryId: v.id("memories"),
-    status: v.union(
-      v.literal("queued"),
-      v.literal("running"),
-      v.literal("done"),
-      v.literal("blocked"),
-    ),
-    startedAt: v.optional(v.number()),
-  }).index("by_workspace_status", ["workspaceId", "status"]),
-  searchDocs: defineTable({
-    workspaceId: v.id("workspaces"),
-    memoryId: v.id("memories"),
+    subject: v.string(),
+    role,
   })
-    .index("by_workspace", ["workspaceId"])
-    .index("by_memory", ["memoryId"]),
+    .index("by_workspace_subject", ["workspaceId", "subject"])
+    .index("by_subject_role", ["subject", "role"]),
+
+  // Planned: display names for contributors.
+  users: defineTable({
+    subject: v.string(),
+    name: v.string(),
+  }).index("by_subject", ["subject"]),
+
+  // Planned: single-use links. Store a hash of the token, never the token.
+  invitations: defineTable({
+    workspaceId: v.id("workspaces"),
+    tokenHash: v.string(),
+    role: v.union(v.literal("editor"), v.literal("viewer")),
+    invitedBy: v.string(),
+    expiresAt: v.number(),
+    acceptedBy: v.optional(v.string()),
+    acceptedAt: v.optional(v.number()),
+    revokedAt: v.optional(v.number()),
+  })
+    .index("by_token_hash", ["tokenHash"])
+    .index("by_workspace", ["workspaceId"]),
+
+  // Places and their dated scenes
+
+  worlds: defineTable({
+    workspaceId: v.id("workspaces"),
+    title: v.string(),
+    // Planned: the version a room opens on. Without it, the oldest one opens.
+    activeVersionId: v.optional(v.id("worldVersions")),
+  }).index("by_workspace", ["workspaceId"]),
+
+  worldVersions: defineTable({
+    workspaceId: v.id("workspaces"),
+    worldId: v.id("worlds"),
+    eraLabel: v.string(),
+    sceneObjectKey: v.optional(v.string()),
+    // Planned: stored scenes and the timeline.
+    sceneAssetId: v.optional(v.id("assets")),
+    // Free text, because the date can be approximate or unknown.
+    approximateDate: v.optional(v.string()),
+    // Position on the timeline when the date alone cannot decide it.
+    sortOrder: v.optional(v.number()),
+    startView: v.optional(cameraPose),
+    // Sixteen numbers, column by column, applied to the scene when it opens.
+    transform: v.optional(v.array(v.number())),
+    // How the geometry was made, in words shown to people.
+    provenance: v.optional(v.string()),
+    parentVersionId: v.optional(v.id("worldVersions")),
+    createdBy: v.optional(v.string()),
+  }).index("by_workspace_world", ["workspaceId", "worldId"]),
+
+  // Planned: private photos, recordings and scene files.
+  assets: defineTable({
+    workspaceId: v.id("workspaces"),
+    storageId: v.id("_storage"),
+    kind: v.union(v.literal("photo"), v.literal("audio"), v.literal("scene")),
+    contentType: v.string(),
+    sizeBytes: v.number(),
+    sha256: v.string(),
+    uploadedBy: v.string(),
+    name: v.optional(v.string()),
+    // When the source was captured. The upload date is _creationTime.
+    captureDate: v.optional(v.string()),
+    // Originals are never replaced. Anything made from them says so.
+    provenance: v.union(v.literal("original"), v.literal("derived")),
+    parentAssetIds: v.optional(v.array(v.id("assets"))),
+    state: v.union(
+      v.literal("processing"),
+      v.literal("ready"),
+      v.literal("failed"),
+    ),
+  })
+    .index("by_workspace_kind", ["workspaceId", "kind"])
+    .index("by_workspace_sha256", ["workspaceId", "sha256"]),
+
+  // Memories and their evidence
 
   memories: defineTable({
     workspaceId: v.id("workspaces"),
     versionId: v.id("worldVersions"),
     author: v.string(),
     text: v.string(),
+    // The date the memory describes. The date it was written is _creationTime.
     memoryDate: v.string(),
-    evidenceType: v.literal("recollection"),
+    // Planned: "original" is backed by a source, "inference" was made by AI.
+    evidenceType: v.union(
+      v.literal("recollection"),
+      v.literal("original"),
+      v.literal("inference"),
+    ),
     revision: v.optional(v.number()),
     history: v.optional(
       v.array(
@@ -38,29 +137,137 @@ export default defineSchema({
         }),
       ),
     ),
-    position: v.array(v.number()),
-    camera: v.array(v.number()),
-    target: v.array(v.number()),
+    position: vector,
+    camera: vector,
+    target: vector,
+    // Planned: photos and recordings behind the memory.
+    sourceAssetIds: v.optional(v.array(v.id("assets"))),
+    transcript: v.optional(v.string()),
+    // Planned: another person's account of the same moment.
+    accountOfMemoryId: v.optional(v.id("memories")),
   }).index("by_workspace_version", ["workspaceId", "versionId"]),
 
-  workspaces: defineTable({
-    name: v.string(),
-    ownerSubject: v.string(),
-    searchEnabled: v.optional(v.boolean()),
-  }).index("by_owner", ["ownerSubject"]),
-  memberships: defineTable({
+  // Planned: where a memory sits in a version other than the one it was saved
+  // in. Separate scenes have separate origins, so positions do not carry over.
+  hotspots: defineTable({
     workspaceId: v.id("workspaces"),
-    subject: v.string(),
-    role: v.union(v.literal("owner"), v.literal("editor"), v.literal("viewer")),
-  }).index("by_workspace_subject", ["workspaceId", "subject"]),
-  worlds: defineTable({
+    versionId: v.id("worldVersions"),
+    memoryId: v.id("memories"),
+    position: vector,
+    view: cameraPose,
+    label: v.optional(v.string()),
+  })
+    .index("by_workspace_version", ["workspaceId", "versionId"])
+    .index("by_memory", ["memoryId"]),
+
+  // Planned: changes proposed by someone other than the author.
+  corrections: defineTable({
     workspaceId: v.id("workspaces"),
-    title: v.string(),
+    memoryId: v.id("memories"),
+    // The memory's revision when this was proposed, to detect later edits.
+    baseRevision: v.number(),
+    text: v.string(),
+    memoryDate: v.string(),
+    sourceAssetIds: v.optional(v.array(v.id("assets"))),
+    proposedBy: v.string(),
+    decision: v.union(
+      v.literal("pending"),
+      v.literal("accepted"),
+      v.literal("declined"),
+    ),
+    reviewedBy: v.optional(v.string()),
+    reviewedAt: v.optional(v.number()),
+  })
+    .index("by_workspace_decision", ["workspaceId", "decision"])
+    .index("by_memory", ["memoryId"]),
+
+  // Planned: who did what. Describe the action without private content.
+  activity: defineTable({
+    workspaceId: v.id("workspaces"),
+    actor: v.string(),
+    action: v.string(),
+    memoryId: v.optional(v.id("memories")),
+    versionId: v.optional(v.id("worldVersions")),
   }).index("by_workspace", ["workspaceId"]),
-  worldVersions: defineTable({
+
+  // Background work
+
+  // Planned: durable state for transcription, capture review and reconstruction.
+  generationJobs: defineTable({
     workspaceId: v.id("workspaces"),
-    worldId: v.id("worlds"),
-    eraLabel: v.string(),
-    sceneObjectKey: v.optional(v.string()),
-  }).index("by_workspace_world", ["workspaceId", "worldId"]),
+    kind: v.union(
+      v.literal("transcription"),
+      v.literal("capture-review"),
+      v.literal("reconstruction"),
+    ),
+    status: v.union(
+      v.literal("queued"),
+      v.literal("awaiting-approval"),
+      v.literal("running"),
+      v.literal("ready"),
+      v.literal("failed"),
+      v.literal("cancelled"),
+    ),
+    stage: v.optional(v.string()),
+    // Identifies the exact inputs, so a repeated request finds the same job.
+    inputFingerprint: v.string(),
+    inputAssetIds: v.array(v.id("assets")),
+    attempts: v.number(),
+    requestedBy: v.string(),
+    approvedBy: v.optional(v.string()),
+    approvedAt: v.optional(v.number()),
+    providerOperationId: v.optional(v.string()),
+    // A short code. Provider messages can contain private content.
+    errorCode: v.optional(v.string()),
+    memoryId: v.optional(v.id("memories")),
+    versionId: v.optional(v.id("worldVersions")),
+    outputAssetId: v.optional(v.id("assets")),
+  })
+    .index("by_workspace_status", ["workspaceId", "status"])
+    .index("by_workspace_fingerprint", ["workspaceId", "inputFingerprint"])
+    .index("by_memory", ["memoryId"]),
+
+  // Planned: messages from paired senders, held for approval.
+  contributions: defineTable({
+    workspaceId: v.id("workspaces"),
+    senderSubject: v.string(),
+    // The provider's event ID, so a repeated delivery is accepted once.
+    externalEventId: v.string(),
+    text: v.optional(v.string()),
+    assetIds: v.array(v.id("assets")),
+    reviewState: v.union(
+      v.literal("pending"),
+      v.literal("accepted"),
+      v.literal("declined"),
+    ),
+    reviewedBy: v.optional(v.string()),
+  })
+    .index("by_external_event", ["externalEventId"])
+    .index("by_workspace_state", ["workspaceId", "reviewState"]),
+
+  // Search index bookkeeping
+
+  searchJobs: defineTable({
+    workspaceId: v.id("workspaces"),
+    memoryId: v.id("memories"),
+    status: v.union(
+      v.literal("queued"),
+      v.literal("running"),
+      v.literal("done"),
+      v.literal("blocked"),
+    ),
+    startedAt: v.optional(v.number()),
+    // Counts claims, so a late report from an abandoned run can be ignored.
+    attempts: v.optional(v.number()),
+  })
+    .index("by_workspace_status", ["workspaceId", "status"])
+    .index("by_memory_status", ["memoryId", "status"]),
+
+  // One row per memory that the search provider may hold a copy of.
+  searchDocs: defineTable({
+    workspaceId: v.id("workspaces"),
+    memoryId: v.id("memories"),
+  })
+    .index("by_workspace", ["workspaceId"])
+    .index("by_memory", ["memoryId"]),
 });

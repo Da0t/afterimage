@@ -1,7 +1,9 @@
 "use client";
 import { Component, type ReactNode } from "react";
-export default class MemoryBoundary extends Component<
-  { children: ReactNode },
+
+/** Keeps the room usable when one panel fails, for example after access is removed. */
+export default class PanelBoundary extends Component<
+  { title: string; className?: string; children: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -11,8 +13,8 @@ export default class MemoryBoundary extends Component<
   render() {
     if (this.state.failed)
       return (
-        <section className="memories">
-          <h2>Memories unavailable</h2>
+        <section className={this.props.className}>
+          <h2>{this.props.title} unavailable</h2>
           <p>Your connection or room access may have changed.</p>
           <button onClick={() => window.location.reload()}>Reconnect</button>
         </section>

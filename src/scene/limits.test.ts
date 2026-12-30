@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { validateScene, clampPosition, MAX_FILE_BYTES } from "./viewer";
+import { validateScene, clampPosition, MAX_FILE_BYTES } from "./limits";
 describe("local scene validation", () => {
   it("accepts SPZ only within limits", () => {
     expect(validateScene({ name: "room.SPZ", size: 100 })).toBeNull();
