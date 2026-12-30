@@ -87,3 +87,5 @@ Added up to three local JPG/PNG reference previews with file limits and clear ac
 Following the owner's requested order (integrate, then test, then improve), added an untested CPU-only COLMAP photo reconstruction script and validated-format point-scene import code. Local Python dependencies are installed outside Git. No photo reconstruction has been run and no output quality is claimed.
 
 Added server-only adapters for AssemblyAI transcription submission/polling, workspace-namespaced Supermemory operations, Composio connection discovery, Photon Spectrum signature verification, and sanitized opt-in Sentry events. Missing provider accounts/credentials and application lifecycle wiring are documented in docs/SPONSORS.md. Daytona is package-only; Hedra, Revyl and Entire remain blocked/not configured. These do not expand the verified partner stack. No functional tests or provider calls ran in this phase. No spending, purchases, paid plans or private uploads occurred.
+
+Static TypeScript integration check passes after aligning the adapters with installed SDK types. No reconstruction, provider calls or functional tests were run in this phase.

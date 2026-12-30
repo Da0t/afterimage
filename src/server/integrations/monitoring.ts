@@ -13,7 +13,6 @@ export function reportFailure(
     Sentry.init({
       dsn: process.env.SENTRY_DSN,
       defaultIntegrations: false,
-      sendDefaultPii: false,
       attachStacktrace: false,
       maxBreadcrumbs: 0,
       tracesSampleRate: 0,
