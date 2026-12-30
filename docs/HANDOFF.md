@@ -14,13 +14,13 @@ Preserve `src/scene/`, `src/components/room/` and `src/components/memories/`. Ne
 
 Convex/WorkOS dev configured; owner-session save/reload not verified. Mastra local advisory route wired. Supermemory Free account/key configured locally and on Convex dev, with opt-in indexing/search/cleanup wiring; no live search verification. Voice/AssemblyAI, Photon text intake, Composio OAuth/discovery and Sentry sanitized hooks are wired but need free accounts/credentials and provider verification. See [SPONSORS.md](SPONSORS.md) and [FREE-ACCOUNT-SETUP.md](FREE-ACCOUNT-SETUP.md).
 
-The repository is public. No live frontend URL is recorded. Existing `.env.local` is ignored, owner-only readable/writable; see [ENVIRONMENT.md](ENVIRONMENT.md). Documentation audit did not print its values. Keep the brief unchanged as original reference. The merged scene storage and invitation schema/functions still need deployment synchronization before live use; no backend deployment was performed during cleanup.
+The repository is public. No live frontend URL is recorded. Existing `.env.local` is ignored, owner-only readable/writable; see [ENVIRONMENT.md](ENVIRONMENT.md). Documentation audit did not print its values. Keep the brief unchanged as original reference. The merged development schema/functions were synchronized successfully in the subsequent sponsor setup turn with `pnpm exec convex dev --once --typecheck enable --tail-logs disable`. AuthKit homepage remains `http://localhost:3000`. This was configuration/deployment only; live workflow verification is still pending.
 
 ## Browser blocker
 
 `node_repl/js` crashed initially; a helper was stopped and subsequent requests return `Transport closed`, including reset. App restart did not recover this chat's transport. No supported reconnect tool is exposed here. Do not repeatedly kill processes or create alternate signup sessions.
 
-The original chat workspace `/Users/datnguyen/Documents/ChatGPT/New project` returned EPERM to the bundled Node runtime, while the Desktop checkout is accessible. This is a possible cause, not proof of the sole cause. A reasonable next recovery attempt is a fresh chat attached directly to the Desktop checkout, preserving the existing browser and discovering its supported tools there. Do not promise this will restore connectivity. Gmail authorization does not bypass withheld verification codes.
+Earlier, the original chat workspace `/Users/datnguyen/Documents/ChatGPT/New project` returned EPERM to the bundled Node runtime. A new direct runtime check on 2026-12-30 confirms both that folder and the Desktop checkout are now accessible. Do not repeat folder permission changes as a diagnosed fix. Browser execution, supported reset and the final runtime bootstrap still return `Transport closed` before running code. A reasonable remaining recovery attempt is a fresh chat attached directly to the Desktop checkout, preserving the existing browser and discovering its supported tools there. This is unverified recovery, not a guaranteed fix. Gmail is connected; the latest Sentry confirmation found in mail was sent at 05:43 UTC on December 30 with a two-hour lifetime and is expired. Request a fresh link only when signup UI control works. Gmail authorization does not bypass withheld verification codes.
 
 ## Combined merge checks
 
@@ -29,3 +29,7 @@ Static typecheck and lint passed after conflict resolution. Private `/assets` ro
 ## Continue
 
 Recover supported same-browser access, finish only useful no-cost account configuration, and keep this handoff plus the build log updated. Do not claim integration completion, photo-to-room success or submission readiness while blockers remain. Static lint/type checks are allowed; deferred provider/photo tests require the next testing phase. Historical checks in `hackathon.md` must not be reported as new runs.
+
+## Latest sponsor setup attempt
+
+No new sponsor accounts, keys, billing resources or provider usage tests were created. Connected-tool discovery found no suitable sponsor provisioning tool. Bundled Browser recovery remains unavailable in this chat; do not use an alternate browser, profile, shell-driven browser control or hidden session data. Convex development synchronization succeeded and regenerated API declarations. Keep remaining AssemblyAI/Photon/Composio/Sentry account setup marked pending.
