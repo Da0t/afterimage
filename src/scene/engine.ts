@@ -426,7 +426,7 @@ export function createSceneEngine(
     }
     framesLeft--;
     // Loading makes any device stumble, and says nothing about its speed.
-    if (drewBefore && !awaited && loadMs !== null && passed < 1000) {
+    if (drewBefore && !awaited && loadMs !== null && passed < 2000) {
       quality.drawn(passed);
       paces = [...paces.slice(-89), passed];
     }
@@ -569,7 +569,7 @@ export function createSceneEngine(
     stats: () => ({
       loadMs,
       framesPerSecond:
-        paces.length < 20
+        paces.length < 6
           ? null
           : (1000 * paces.length) / paces.reduce((sum, ms) => sum + ms, 0),
       qualityStep: quality.step,

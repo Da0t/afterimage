@@ -169,8 +169,8 @@ export function useScene({ hold = false } = {}) {
   );
 
   /**
-   * Opens what someone picked: a scene, its view.json, or both together.
-   * Resolves to the scene file when a new one is on screen.
+   * Opens what someone picked: a scene, its view.json, or both together. Resolves
+   * to the scene file when it opened.
    */
   const openPicked = useCallback(
     async (files: File[]): Promise<File | null> => {
