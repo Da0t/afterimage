@@ -1,6 +1,8 @@
 # Turn photos into a room
 
-One command turns a folder of photos into a scene the app can open. It runs on your computer, costs nothing and never uploads a photo.
+The local command-line pipeline attempts to reconstruct overlapping photos into a scene the app can open. It uses local compute and no paid provider API. Initial model/binary downloads need network access; input photos are not uploaded by the pipeline. Reconstruction can fail or produce incomplete geometry.
+
+**Current owner instruction: no photo/reconstruction tests until integrations are finished.** These commands document the later workflow; do not run a photo job during the integration phase.
 
 ## Set up once
 
@@ -17,7 +19,7 @@ python3 -m venv .venv-reconstruction
 .venv-reconstruction/bin/python scripts/reconstruct_room.py ~/Pictures/living-room ~/Desktop/living-room-scene
 ```
 
-Add `--splats` for a fuller picture made of Gaussian splats. This wants a graphics card; any recent Mac has one.
+Add `--splats` for a fuller picture made of Gaussian splats. This needs a compatible GPU/graphics backend and sufficient memory. Brush v0.3.0 availability and performance on the target Mac have not been verified; do not assume every recent Mac can run it.
 
 The output folder must be new and outside the repository. It will contain:
 
@@ -58,6 +60,8 @@ The first run fetches about 50 MB of models from COLMAP's GitHub releases. `--sp
 | LightGlue, Brush | Apache-2.0 |
 
 ## Tests
+
+These offline unit tests use a made-up room. Running them does not establish reconstruction quality; photo jobs remain paused.
 
 ```sh
 .venv-reconstruction/bin/python -m unittest discover scripts/tests

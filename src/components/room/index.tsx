@@ -2,6 +2,7 @@
 import "./room.css";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useScene } from "@/scene/use-scene";
+import Integrations from "./integrations";
 import Memories from "../memories";
 import ExampleMemories from "../memories/example-memories";
 import { BackendEnabled } from "../providers";
@@ -202,6 +203,7 @@ export default function Room() {
           {backendEnabled && (
             <PanelBoundary title="Saved scenes">
               <Scenes />
+              <Integrations />
             </PanelBoundary>
           )}
         </SceneTools>

@@ -1,4 +1,5 @@
 "use client";
+import { reportViewerFailure } from "@/lib/report-viewer-error";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createSceneEngine } from "./engine";
 import { isViewFile, validateScene } from "./limits";
@@ -60,7 +61,10 @@ export function useScene({ hold = false } = {}) {
           onRoom: setRoom,
           onMode: setMode,
           onStatus: setStatus,
-          onError: setError,
+          onError: (message) => {
+            setError(message);
+            if (message) reportViewerFailure();
+          },
           onPhoto: setPhoto,
           onLeveled(problem) {
             setLevelingProblem(problem);

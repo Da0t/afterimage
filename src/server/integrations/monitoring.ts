@@ -1,7 +1,7 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 let initialized = false;
-export function reportFailure(
+export async function reportFailure(
   code: "viewer.failed" | "generation.failed" | "transcription.failed",
 ) {
   if (
@@ -32,4 +32,5 @@ export function reportFailure(
     initialized = true;
   }
   Sentry.captureMessage(code, "error");
+  await Sentry.flush(1000);
 }

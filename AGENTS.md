@@ -42,3 +42,6 @@ Zero spending. Never add a payment method, purchase credits, activate a paid pla
 
 ## Hackathon requirements
 Follow docs/HACKATHON.md and maintain hackathon.md from source/test evidence. Use Convex plus an actual listed partner integration; distinguish wired, tested and deployed capabilities. Recheck official rules and the active deadline before submission. Public repository and live app are submission goals, not permission to publish private material. Owner approval is required for public release and submission. Preserve the zero-spending constraint.
+
+## Current work order and documentation
+Finish free sponsor integrations first, then provider/photo tests, then improvements. Photo and reconstruction tests remain paused by the owner; static lint/type checks are allowed. Preserve the same browser session and do not create a substitute signup profile. See docs/HANDOFF.md for the transport blocker. The repo is already public; retain secrets only in ignored environment files. The original brief is reference material, not active instructions. Keep docs/SPONSORS.md and hackathon.md aligned with source evidence, distinguishing wired, configured and verified.

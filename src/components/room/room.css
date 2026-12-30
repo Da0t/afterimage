@@ -446,3 +446,35 @@
     font-size: 0.8125rem;
   }
 }
+.room-integrations {
+  margin-top: 24px;
+}
+.room-integrations audio {
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+}
+.room-integrations code {
+  overflow-wrap: anywhere;
+}
+.room-integrations form {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.room-integrations textarea,
+.room-integrations input {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+.room-integrations ul {
+  list-style: none;
+  padding: 0;
+}
+.room-integrations li {
+  padding: 12px 0;
+}
+.room-integrations label {
+  display: block;
+}

@@ -17,9 +17,12 @@ import type * as lib_people from "../lib/people.js";
 import type * as lib_rooms from "../lib/rooms.js";
 import type * as members from "../members.js";
 import type * as memories from "../memories.js";
+import type * as photon from "../photon.js";
 import type * as search from "../search.js";
 import type * as searchProvider from "../searchProvider.js";
 import type * as searchQueue from "../searchQueue.js";
+import type * as voice from "../voice.js";
+import type * as voiceProvider from "../voiceProvider.js";
 import type * as workspaces from "../workspaces.js";
 import type * as worlds from "../worlds.js";
 
@@ -39,9 +42,12 @@ declare const fullApi: ApiFromModules<{
   "lib/rooms": typeof lib_rooms;
   members: typeof members;
   memories: typeof memories;
+  photon: typeof photon;
   search: typeof search;
   searchProvider: typeof searchProvider;
   searchQueue: typeof searchQueue;
+  voice: typeof voice;
+  voiceProvider: typeof voiceProvider;
   workspaces: typeof workspaces;
   worlds: typeof worlds;
 }>;

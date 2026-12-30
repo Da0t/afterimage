@@ -1,66 +1,30 @@
-# Sponsor setup
+# Sponsor integration status
 
-This file is a record in date order, so later sections replace earlier ones. On 2026-12-29 the owner decided to have the core product built before the remaining integrations, and allowed photo tests again.
+Source audit: 2026-12-30. Wired means application code exists; configured means credentials/account were recorded as available; verified means the actual workflow was exercised. These are separate claims. No provider or photo tests ran during this audit.
 
-## Spending constraint
-The owner requires zero spending. No payment methods, purchases, paid plans, credits or paid API calls are authorized. External generation is disabled. Stop at any billing requirement.
+| Partner | Source evidence | Configuration and verification |
+| --- | --- | --- |
+| Convex | `convex/schema.ts`, `lib/access.ts`, `memories.ts`, voice/actions/scheduler/storage | Development deployment configured; historical simulated-backend checks; current owner-session acceptance pending |
+| WorkOS | `src/proxy.ts`, auth callback, providers and `convex/auth.config.ts` | Development configured; hosted login previously reached; owner save/reload not independently verified |
+| Mastra | `src/mastra/workflows/capture-review.ts`, `/api/capture-review` | Local workflow, no model key; advisory photo-count/date guidance only |
+| AssemblyAI | `convex/voice.ts`, `voiceProvider.ts`, `src/components/voice-notes.tsx`, `/api/recordings/[id]` | Recording, playback, approval, durable submission/polling wired; free account/key pending; provider unverified |
+| Supermemory | `convex/search.ts`, memory index lifecycle and search UI | Free workspace/key configured locally and on Convex dev; opt-in defaults off; live search/indexing unverified |
+| Photon | `convex/photon.ts`, `http.ts`, `src/components/contribution-inbox.tsx` | Signed text webhook, pairing, sender hash, deduplication and review wired; account/webhook pending; provider unverified |
+| Composio | `src/server/integrations/cloud-connections.ts`, `/api/cloud-connections` and `/connect` | User-scoped OAuth link and read-only discovery wired; account/key/auth config pending; file import absent |
+| Sentry | `src/server/integrations/monitoring.ts`, `/api/monitoring`, viewer error hook | Sanitized allow-listed codes wired; free project/DSN pending; provider unverified |
 
-## Configured
-- Convex cloud development project: https://dashboard.convex.dev/t/dat-nguyen-af1f4/afterimage
-- Convex-managed WorkOS development environment: callback `/auth/callback`, sign-in `/sign-in`, session proxy and client token bridge.
-- Credentials were provisioned into ignored `.env.local`; do not copy them to documentation or Git.
-- Workspace creation and reads require identity; reads also require current membership.
-- Mastra capture-review workflow runs locally with no model or provider calls. It returns review guidance, not actual image coverage analysis. Convex remains the future owner of durable generation jobs.
+## Optional partners without an active integration
 
-## Not yet verified
-Interactive WorkOS sign-in, live authenticated Convex browser queries, shared sessions and sign-out UX. Test these before using private material.
+Daytona is unnecessary for the current local reconstruction workflow. Hedra has no confirmed no-cost API path and remains disabled. Revyl and Entire are not configured; do not capture credentials or private conversation in checkpoints. Firecrawl, Treg, Instabox, Anchor Browser and Git Cafe are listed in the [organizer partner reference](https://github.com/waynesutton/buildbreak/blob/main/skills/buildbreak/references/partners.md), but no product use is claimed. Do not create unrelated accounts or add packages just to increase a sponsor count.
 
-## Deferred
-AssemblyAI, Photon and Sentry are not configured. Supermemory is configured but has made no calls. Atlas and R2 are not sponsors and are not connected. No media has been uploaded and no generation has run.
+R2 and Atlas appeared in the original brief; neither is an active storage/reconstruction adapter. Current original voice bytes use Convex storage. The local COLMAP/Brush pipeline uses no paid cloud reconstruction API.
 
-## References
-https://docs.convex.dev/auth/authkit/add-to-app
-https://github.com/workos/authkit-nextjs
-https://mastra.ai/docs/workflows/overview
+## Safety and free-access gates
 
-## Verification update
-Hosted WorkOS sign-in is browser-verified; completing email sign-in still needs the owner. Fixed the SDK's `NEXT_PUBLIC_WORKOS_REDIRECT_URI` setting. Convex memory operations are deployed to development with membership and role enforcement; five automated tests pass. No paid integrations or private media were used.
+See [free account setup](FREE-ACCOUNT-SETUP.md) and [environment locations](ENVIRONMENT.md). Do not infer free usage from possession of a key. Confirm the plan, allowance and absence of billing/auto top-ups first. The app's confirmation flags cannot enforce provider billing caps.
 
-## Integration phase update (before testing)
+Voice requires explicit transcription approval; preserve original and edited transcripts. Unknown submission results block automatic resubmission. Photon is text-only, with signed events, one-use ten-minute pairing codes and a review inbox; it sends no messages. Supermemory is opt-in and must clean indexed copies on edits/deletion. Composio does not import private media automatically. Sentry omits media, transcripts, identity, signed URLs, stack traces and breadcrumbs; the monitoring route limits reports per authenticated user per minute.
 
-Owner requested integration first, testing second, improvements third. No new provider calls have been made.
+## Current blocker
 
-- Convex / WorkOS: development configuration exists; authenticated browser save/reload still unverified.
-- Mastra: local advisory workflow exists.
-- AssemblyAI: server adapter for approved audio submission and transcript polling added. Missing free account/key, durable job wiring and audio UI. Not active.
-- Supermemory: workspace-namespaced indexing/search adapter added. Superseded by the Convex implementation described below; the adapter in `src/server/integrations/memory-search.ts` is unused.
-- Composio: server-side user-filtered connection discovery adapter added. Missing free account/key and user OAuth/import flow. Not active.
-- Photon: raw-body signature verifier added from current Spectrum docs. Missing project/signing secret, paired sender records, replay deduplication and inbox handler. No webhook is exposed.
-- Sentry: opt-in sanitized server event adapter added. Missing free project/DSN and event hooks. No default instrumentation, private content or URLs are sent.
-- Daytona: SDK installed; sandbox execution remains blocked pending confirmed non-billable allowance. Package presence is not a working integration.
-- Hedra: no verified no-cost API allowance; blocked, no generation adapter or calls.
-- Revyl / Entire: not configured. These are development tools, not user-facing app capabilities. Entire capture must exclude credentials and private conversation content before enabling.
-
-Adapters alone do not count as shipped app features. No new sponsor belongs in the verified partner list yet. Free-access environment flags default off and do not prove an allowance exists; an owner must configure a real free account without billing before enabling them.
-
-## Local room reconstruction integration
-
-`scripts/reconstruct_room.py` implements a CPU-only COLMAP pipeline from source JPG/PNG photos through feature extraction, matching and sparse reconstruction into `room.room.json`. The viewer has a validated local point-scene import path. The Python environment is installed and ignored by Git. It has since run on two public photo sets, and the results opened in the viewer. It has not run on a room of our own. It produces measured sparse points, not trained Gaussian splats or invented missing surfaces.
-
-## Current account and application wiring status
-
-- Supermemory: Afterimage workspace created on the Free plan. API key and confirmed-free flag saved directly to ignored `.env.local`; no key value printed or committed. No indexing/search calls have run. The data lifecycle and room search UI were added later, as described below.
-- Sentry: signup submitted with US data region. Verification email was retrieved through the connected Gmail account. The first link had expired; a fresh link was requested. Final verification/project/DSN remain unconfirmed.
-- AssemblyAI: email signup returned "You are not authorized to perform this action." No account or key confirmed.
-- Existing browser: owner requires using the same signed-in browser. Its browser-control runtime currently crashes before executing commands. Do not substitute a separate browser without a new instruction.
-- Connections screen at `/connections` uses an authenticated endpoint exposing only configuration presence, names and setup status, never values.
-- Mastra capture review is wired through an authenticated same-origin route; Sentry receives sanitized failure codes for unexpected failures, not for signed-out visits, and only when its free project is explicitly configured.
-- Composio connection discovery has a signed-in, room-authorized route returning a count, never raw connection credentials. OAuth/import remains pending.
-
-No additional sponsor is claimed as end-to-end verified. No purchases, payment methods or upgrades were made.
-
-## Supermemory application integration update
-
-Supermemory credentials and the confirmed-free flag are configured locally and on the Convex development backend without printing values. `convex/search.ts`, `searchQueue.ts` and `searchProvider.ts` wire explicit owner opt-in, workspace/version-scoped search, transactional index work and correction/deletion cleanup. The room has a semantic-search panel. Results map only to current authorized Convex records and matching revisions; provider excerpts are not treated as source truth. A failed job waits for an explicit retry while the jobs behind it continue. Disabling queues removal of tracked documents, and each tracking row goes once its copy is removed. No workspace was opted in and no indexing/search API calls have run. Functional verification remains pending.
-
-Browser recovery: the bundled Node executable runs; the browser tool crashes before executing even a basic command. Restarting the isolated `node_repl` helper closed its MCP transport, which did not reconnect in this session. Browser skill folders are empty despite packaged diagnostic docs being present. An app restart is the next recovery attempt; do not substitute a separate browser.
+The existing browser's `node_repl` transport is closed; account automation is unavailable in this chat. Existing authorization to use Gmail remains valid, but connected mail does not by itself restore browser control or guarantee access to authentication codes. Preserve the same browser session. Complete missing free account configuration first, then obtain clearance for the deferred provider/photo verification phase.

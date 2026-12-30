@@ -29,7 +29,7 @@ export async function POST(request: Request) {
   } catch (error) {
     const refused = refusal(error);
     if (refused) return refused;
-    reportFailure("generation.failed");
+    await reportFailure("generation.failed");
     return Response.json(
       { error: "Could not review this capture. Try again." },
       { status: 500 },

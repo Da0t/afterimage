@@ -22,6 +22,51 @@ const vector = v.array(v.number());
 const cameraPose = v.object({ camera: vector, target: vector });
 
 export default defineSchema({
+  recordings: defineTable({
+    workspaceId: v.id("workspaces"),
+    versionId: v.id("worldVersions"),
+    author: v.string(),
+    storageId: v.id("_storage"),
+    position: v.optional(v.array(v.number())),
+    camera: v.optional(v.array(v.number())),
+    target: v.optional(v.array(v.number())),
+    mime: v.string(),
+    name: v.string(),
+    status: v.union(
+      v.literal("stored"),
+      v.literal("queued"),
+      v.literal("submitting"),
+      v.literal("processing"),
+      v.literal("ready"),
+      v.literal("blocked"),
+    ),
+    providerId: v.optional(v.string()),
+    polls: v.optional(v.number()),
+    originalTranscript: v.optional(v.string()),
+    editedTranscript: v.optional(v.string()),
+    error: v.optional(v.string()),
+  }).index("by_workspace_version", ["workspaceId", "versionId"]),
+
+  photonCodes: defineTable({
+    workspaceId: v.id("workspaces"),
+    versionId: v.id("worldVersions"),
+    codeHash: v.string(),
+    expiresAt: v.number(),
+    owner: v.string(),
+    used: v.boolean(),
+  }).index("by_hash", ["codeHash"]),
+  photonPairs: defineTable({
+    workspaceId: v.id("workspaces"),
+    versionId: v.id("worldVersions"),
+    senderHash: v.string(),
+    active: v.boolean(),
+  })
+    .index("by_sender", ["senderHash"])
+    .index("by_workspace", ["workspaceId"]),
+  photonEvents: defineTable({ eventHash: v.string() }).index("by_hash", [
+    "eventHash",
+  ]),
+
   // Rooms and people
 
   workspaces: defineTable({
@@ -122,6 +167,7 @@ export default defineSchema({
   // Memories and their evidence
 
   memories: defineTable({
+    sourceContributionId: v.optional(v.id("contributions")),
     workspaceId: v.id("workspaces"),
     versionId: v.id("worldVersions"),
     author: v.string(),
@@ -237,6 +283,18 @@ export default defineSchema({
 
   // Planned: messages from paired senders, held for approval.
   contributions: defineTable({
+    versionId: v.optional(v.id("worldVersions")),
+    senderHash: v.optional(v.string()),
+    originalText: v.optional(v.string()),
+    sentAt: v.optional(v.string()),
+    status: v.optional(
+      v.union(
+        v.literal("pending"),
+        v.literal("approved"),
+        v.literal("rejected"),
+      ),
+    ),
+    reviewer: v.optional(v.string()),
     workspaceId: v.id("workspaces"),
     senderSubject: v.string(),
     // The provider's event ID, so a repeated delivery is accepted once.
@@ -251,7 +309,8 @@ export default defineSchema({
     reviewedBy: v.optional(v.string()),
   })
     .index("by_external_event", ["externalEventId"])
-    .index("by_workspace_state", ["workspaceId", "reviewState"]),
+    .index("by_workspace_state", ["workspaceId", "reviewState"])
+    .index("by_workspace_version", ["workspaceId", "versionId"]),
 
   // Search index bookkeeping
 
