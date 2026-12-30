@@ -1,3 +1,5 @@
 pycolmap==4.2.1
 numpy==2.6.0
+onnxruntime==1.32.0
 pillow==13.0.0
+pillow-heif==1.9.0
