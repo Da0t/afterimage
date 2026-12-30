@@ -1,4 +1,5 @@
-import { gzipSync } from "node:zlib";
+import { readFileSync } from "node:fs";
+import { gunzipSync, gzipSync } from "node:zlib";
 
 /** A small grid in the format scripts/reconstruct_room.py writes. */
 export function pointSceneFile(name = "grid.room.json") {
@@ -53,6 +54,34 @@ export function splatFile(name = "grid.spz") {
       ]),
     ),
   };
+}
+
+/**
+ * The built-in room with one splat in thirty, each drawn larger to close the
+ * gaps. Machines without a GPU draw it fast enough to compare frames.
+ */
+export function thinRoom() {
+  const full = gunzipSync(readFileSync("public/rooms/lounge.spz"));
+  const count = full.readUInt32LE(8);
+  const kept = Math.floor(count / 30);
+  const header = Buffer.from(full.subarray(0, 16));
+  header.writeUInt32LE(kept, 8);
+  let start = 16;
+  // Bytes per splat: position, alpha, color, scale, rotation.
+  const columns = [9, 1, 3, 3, 3].map((bytes, column) => {
+    const thin = Buffer.alloc(kept * bytes);
+    for (let i = 0; i < kept; i++)
+      full.copy(
+        thin,
+        i * bytes,
+        start + i * 30 * bytes,
+        start + (i * 30 + 1) * bytes,
+      );
+    start += count * bytes;
+    // Scale is stored as a logarithm, 16 steps for each factor of e.
+    return column === 3 ? thin.map((value) => Math.min(255, value + 27)) : thin;
+  });
+  return gzipSync(Buffer.concat([header, ...columns]));
 }
 
 /** A one pixel PNG. */

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { photoFile, pointSceneFile, splatFile } from "./scene-files";
+import { photoFile, pointSceneFile, splatFile, thinRoom } from "./scene-files";
 
 const canvas = (page: Page) => page.getByLabel(/^Room viewer\./);
 const sceneInput = (page: Page) => page.getByLabel("Choose a scene file");
@@ -10,12 +10,10 @@ const blur = (page: Page) =>
   page.evaluate(() => (document.activeElement as HTMLElement).blur());
 
 // Reduced motion turns camera damping off, so positions are exact.
-// The scan is drawn without a GPU here, so the window is small and time generous.
-test.use({
-  contextOptions: { reducedMotion: "reduce" },
-  viewport: { width: 960, height: 600 },
-});
-test.setTimeout(180_000);
+test.use({ contextOptions: { reducedMotion: "reduce" } });
+test.setTimeout(90_000);
+const room = "**/rooms/lounge.spz";
+const thin = thinRoom();
 
 /** Wait until two frames in a row match. */
 async function settledFrame(page: Page) {
@@ -28,7 +26,7 @@ async function settledFrame(page: Page) {
         previous = next;
         return settled;
       },
-      { intervals: [100], timeout: 10_000 },
+      { intervals: [100], timeout: 20_000 },
     )
     .toBe(true);
   return previous;
@@ -37,7 +35,7 @@ async function settledFrame(page: Page) {
 /** The room is loaded, sorted and drawn. */
 const ready = (page: Page) =>
   expect(page.locator(".picture")).toHaveAttribute("data-room", "ready", {
-    timeout: 20_000,
+    timeout: 60_000,
   });
 const credit = (page: Page) => page.locator(".credit");
 const inLounge = (page: Page) =>
@@ -46,12 +44,13 @@ const inFile = (page: Page) =>
   expect(page.getByLabel("Your scene")).toBeVisible();
 
 test.beforeEach(async ({ page }) => {
+  await page.route(room, (route) => route.fulfill({ body: thin }));
   await page.goto("/");
   await expect(canvas(page)).toBeVisible();
   await ready(page);
 });
 
-test("opens the scanned room without credentials or script errors", async ({
+test("opens the full room scan without credentials or script errors", async ({
   page,
 }) => {
   const errors: string[] = [];
@@ -59,13 +58,13 @@ test("opens the scanned room without credentials or script errors", async ({
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
+  // Only this test draws every splat, which takes a while without a GPU.
+  await page.unroute(room);
   await page.reload();
-  await expect(canvas(page)).toBeVisible();
   await ready(page);
   await inLounge(page);
   // Signing in cannot work without a backend, so nothing should offer it.
   await expect(page.locator('a[href="/sign-in"]')).toHaveCount(0);
-  await settledFrame(page);
   expect(errors).toEqual([]);
 });
 
@@ -235,10 +234,10 @@ test("explains when WebGL is unavailable", async ({ page }) => {
 });
 
 test("offers another try when the room cannot load", async ({ page }) => {
-  await page.route("**/rooms/lounge.spz", (route) => route.abort());
+  await page.route(room, (route) => route.abort());
   await page.reload();
   await expect(page.locator(".room-note")).toContainText("could not load");
-  await page.unroute("**/rooms/lounge.spz");
+  await page.unroute(room);
   await page.getByRole("button", { name: "Try again" }).click();
   await ready(page);
   await expect(page.locator(".room-note")).toHaveCount(0);
