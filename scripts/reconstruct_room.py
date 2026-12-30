@@ -149,6 +149,7 @@ def reconstruct(input_dir: Path, output: Path, matcher='best', train_splats=Fals
         chosen, method = choose_matcher(matcher, progress)
         database = output / 'features.db'
         features, supports = matching.build_database(database, images, photos, chosen, progress)
+        chosen = None  # frees up to 3 GB before the next stages
         links = verified_links(database)
         model, unclear = solve_consistently(database, images, output, supports, progress)
         placed = {}
