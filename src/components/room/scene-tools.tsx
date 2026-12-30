@@ -10,7 +10,8 @@ import SidePanel from "./side-panel";
 
 /** Bringing in your own room, beside the room so photos can be compared with it. */
 export default function SceneTools({ children }: { children?: ReactNode }) {
-  const { file, choice, status, error, openFiles, closeFile } = useRoomState();
+  const { file, mode, choice, status, error, openFiles, closeFile } =
+    useRoomState();
   return (
     <SidePanel name="scenes" title="Bring in your own room">
       <section>
@@ -37,7 +38,7 @@ export default function SceneTools({ children }: { children?: ReactNode }) {
           </p>
         )}
         <p role="status" className="scene-status">
-          {status}
+          {mode !== "saved" && status}
         </p>
         {file && (
           <button onClick={closeFile}>
