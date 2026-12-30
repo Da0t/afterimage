@@ -5,7 +5,6 @@ import { createPortal } from "react-dom";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../../convex/_generated/api";
-import type { Doc } from "../../../convex/_generated/dataModel";
 import { useRoom, useRooms, useRoomState, useVersions } from "../room/room-context";
 import SidePanel from "../room/side-panel";
 import { erasOf } from "../timeline/eras";
@@ -17,6 +16,7 @@ import { byYear, matching } from "./order";
 import SavedMemory, { type Correction, type Note } from "./saved-memory";
 import SearchSettings from "./search-settings";
 import { useMeaningSearch, type RoomIds } from "./use-meaning-search";
+import { useVisit, type Place } from "./use-visit";
 import Years from "./years";
 
 /** Memories under the picture, for visitors, new members and members. */
@@ -75,7 +75,6 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     setMarkers,
     selectedId,
     select,
-    focus,
     reset,
     capture,
     setDraft,
@@ -93,6 +92,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   const start = useMutation(api.memories.start);
   const save = useMutation(api.memories.save);
   const search = useMeaningSearch(room, notes);
+  const goTo = useVisit(room);
 
   const add = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState<"read" | "write">("read");
@@ -144,10 +144,9 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     // The button is enabled again after the next paint.
     requestAnimationFrame(() => add.current?.focus());
   }
-  function visit(note: Doc<"memories">) {
+  function visit(note: Place) {
     setView("read");
-    select(note._id);
-    focus(note);
+    goTo(note);
   }
 
   if (inFile)
