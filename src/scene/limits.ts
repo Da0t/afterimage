@@ -9,6 +9,6 @@ export function validateScene(file: {
   if (file.size > MAX_FILE_BYTES) return "Choose a scene smaller than 150 MB.";
   return null;
 }
-export function clampPosition(value: number) {
-  return Math.max(-12, Math.min(12, value));
-}
+/** The starting camera the reconstruction script writes beside a scene. */
+export const isViewFile = (file: { name: string }) =>
+  /(^|[-_. ])view\.json$/i.test(file.name);

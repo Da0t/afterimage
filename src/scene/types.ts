@@ -1,9 +1,7 @@
-/** A spot in the room and the camera that looks at it. Every vector is [x, y, z]. */
-export type Viewpoint = {
-  position: number[];
-  camera: number[];
-  target: number[];
-};
+/** A camera and the point it looks at. Every vector is [x, y, z]. */
+export type Pose = { camera: number[]; target: number[] };
+/** A spot in the room and the camera that looks at it. */
+export type Viewpoint = Pose & { position: number[] };
 /** A memory as the room needs it: where it is, and the words on its label. */
 export type SceneMarker = Viewpoint & {
   id: string;
@@ -11,10 +9,43 @@ export type SceneMarker = Viewpoint & {
   memoryDate: string;
 };
 
-/** The built-in room, a sparse point file or a splat file. */
-export type SceneMode = "study" | "points" | "local";
+/**
+ * How a scene stands. Store it with the scene: positions of memories only mean
+ * something under the transform they were saved with.
+ */
+export type Arrangement = {
+  startView: Pose;
+  /** Sixteen numbers, column by column. Turns, scales and moves the file. */
+  transform: number[];
+};
+
+export type OpenOptions = {
+  /** Used exactly. Without a transform the viewer levels and frames the scene. */
+  arrangement?: Partial<Arrangement>;
+  /** Address of a source photo, shown if the 3D scene cannot open. */
+  photo?: string;
+  /** The scene is stored in the room, not just looked at. Sets the mode. */
+  saved?: boolean;
+};
+
+/** The built-in room, a stored scene, a sparse point file or a splat file. */
+export type SceneMode = "study" | "saved" | "points" | "local";
 
 export type RoomStatus = "loading" | "ready" | "failed";
+
+/** What this device managed, for checking real phones and computers. */
+export type SceneStats = {
+  /** From asking for the scene to seeing it. Null before that. */
+  loadMs: number | null;
+  /** While the view moves. Null until it has moved for a moment. */
+  framesPerSecond: number | null;
+  /** 0 is the sharpest. */
+  qualityStep: number;
+  pixelRatio: number;
+  /** Splats or points in the open scene. */
+  count: number;
+  graphics: string;
+};
 
 export type SceneListener = {
   /** How far the built-in room has loaded. */
@@ -23,6 +54,14 @@ export type SceneListener = {
   onStatus: (status: string) => void;
   /** An empty string clears the error. */
   onError: (message: string) => void;
+  /** A photo to show in place of the scene. An empty string shows the scene. */
+  onPhoto: (address: string) => void;
+  /** The person changed how the open file stands. */
+  onArrange: (arrangement: Arrangement) => void;
+  /** A click made the floor level, or says why it could not. */
+  onLeveled: (problem: string) => void;
+  /** The browser took the graphics away. The engine is of no more use. */
+  onLost: () => void;
 };
 
 /** Everything the interface may ask of the scene. Three.js stays behind it. */
@@ -34,13 +73,25 @@ export type SceneEngine = {
   select: (id: string) => void;
   /** While placing, one click on the room picks the spot for a new memory. */
   setPlacing: (placing: boolean) => void;
+  /** Moves the spot in view away from the camera, or closer when negative. */
+  moveSpot: (steps: number) => void;
   showStudy: () => void;
-  /** Opens a checked local file. Problems go to the listener, never to the caller. */
-  open: (file: File) => Promise<void>;
-  /** Null when the open scene cannot hold memories. */
-  capture: () => Viewpoint | null;
+  /** Opens a checked file. Problems go to the listener. Resolves to whether it opened. */
+  open: (file: File, options?: OpenOptions) => Promise<boolean>;
+  /** The spot in view, in any open scene. */
+  capture: () => Viewpoint;
+  /** Null while the built-in room is showing. */
+  arrangement: () => Arrangement | null;
+  /** Makes a view the start view: the given one, or else the current one. */
+  setStartView: (view?: Pose) => void;
+  setArrangement: (arrangement: Arrangement) => void;
+  /** Turns an upside down file over. */
+  turnOver: () => void;
+  /** While leveling, one click on the floor makes that surface level. */
+  setLeveling: (leveling: boolean) => void;
   /** Walks to a saved view. Jumps there when the person prefers less motion. */
-  focus: (view: Viewpoint) => void;
+  focus: (view: Pose) => void;
   reset: () => void;
+  stats: () => SceneStats;
   dispose: () => void;
 };

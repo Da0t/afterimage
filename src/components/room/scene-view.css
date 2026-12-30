@@ -1,0 +1,56 @@
+/* A photo stands where the room would, and stays under the words. */
+.scene-photo {
+  object-fit: cover;
+  object-position: center 30%;
+}
+.leveling {
+  position: absolute;
+  z-index: 2;
+  top: 72px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--margin));
+  padding: 8px 8px 8px 16px;
+  background: var(--dark);
+  border-radius: 8px;
+  font-weight: 500;
+}
+.speed {
+  position: absolute;
+  z-index: 2;
+  top: 72px;
+  right: var(--margin);
+  max-width: 280px;
+  padding: 8px 12px;
+  background: var(--dark);
+  color: var(--soft);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+/* Beside an unsaved spot, on the side its words leave free. */
+.spot-depth {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  translate: -50% 0;
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+}
+.spot[data-below="true"] .spot-depth {
+  top: auto;
+  bottom: 20px;
+}
+.spot-depth button {
+  background: var(--dark);
+}
+@media (max-width: 800px) {
+  .leveling {
+    top: 100px;
+  }
+}
