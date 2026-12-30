@@ -1,12 +1,15 @@
 "use client";
-import Memories, { type Viewpoint } from "./memories";
+import MemoryBoundary from "./memory-boundary";
+import Memories, { type Viewpoint, type MemoryMarker } from "./memories";
 import { BackendEnabled } from "./providers";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { clampPosition, validateScene } from "@/lib/viewer";
 
 type Actions = {
+  markers: (items: MemoryMarker[]) => void;
+  study: () => void;
   capture: () => Viewpoint | null;
   focus: (view: Viewpoint) => void;
   reset: () => void;
@@ -16,6 +19,12 @@ export default function Viewer() {
   const backendEnabled = useContext(BackendEnabled);
   const host = useRef<HTMLDivElement>(null),
     actions = useRef<Actions | null>(null);
+  const markerItems = useRef<MemoryMarker[]>([]);
+  const onMarkers = useCallback((items: MemoryMarker[]) => {
+    markerItems.current = items;
+    actions.current?.markers(items);
+  }, []);
+  const [selectedId, setSelectedId] = useState("");
   const [status, setStatus] = useState("No scene file selected");
   const [error, setError] = useState("");
   const [mode, setMode] = useState("study");
@@ -90,12 +99,40 @@ export default function Viewer() {
       opacity: 0.7,
     });
     study.add(new THREE.Points(geometry, material));
+    const markerGroup = new THREE.Group();
+    study.add(markerGroup);
+    const markerGeometry = new THREE.SphereGeometry(0.075, 12, 8);
+    const markerMaterial = new THREE.MeshBasicMaterial({ color: 0xd4dece });
+    const setMarkers = (items: MemoryMarker[]) => {
+      markerGroup.clear();
+      for (const item of items) {
+        const mesh = new THREE.Mesh(markerGeometry, markerMaterial);
+        mesh.position.fromArray(item.position);
+        mesh.userData.view = item;
+        markerGroup.add(mesh);
+      }
+    };
+    setMarkers(markerItems.current);
     let splat: import("@sparkjsdev/spark").SplatMesh | undefined;
     let spark: import("@sparkjsdev/spark").SparkRenderer | undefined;
     let disposed = false;
     let serial = 0;
     actions.current = {
       reset,
+      markers: setMarkers,
+      study: () => {
+        serial++;
+        if (splat) {
+          scene.remove(splat);
+          splat.dispose();
+          splat = undefined;
+        }
+        study.visible = true;
+        setMode("study");
+        setStatus("No scene file selected");
+        setError("");
+        reset();
+      },
       capture: () =>
         study.visible
           ? {
@@ -177,6 +214,38 @@ export default function Viewer() {
       controls.target.x = clampPosition(controls.target.x + x);
       controls.target.z = clampPosition(controls.target.z + z);
     };
+    let downX = 0,
+      downY = 0;
+    const down = (e: PointerEvent) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    };
+    const selectMarker = (e: PointerEvent) => {
+      if (
+        !study.visible ||
+        Math.hypot(e.clientX - downX, e.clientY - downY) > 5
+      )
+        return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(
+        new THREE.Vector2(
+          ((e.clientX - rect.left) / rect.width) * 2 - 1,
+          (-(e.clientY - rect.top) / rect.height) * 2 + 1,
+        ),
+        camera,
+      );
+      const hit = ray.intersectObjects(markerGroup.children)[0];
+      if (hit) {
+        const view = hit.object.userData.view as MemoryMarker;
+        setSelectedId(view.id);
+        camera.position.fromArray(view.camera);
+        controls.target.fromArray(view.target);
+        controls.update();
+      }
+    };
+    renderer.domElement.addEventListener("pointerdown", down);
+    renderer.domElement.addEventListener("pointerup", selectMarker);
     const focus = (e: MouseEvent) => {
       if (!study.visible) return;
       const rect = renderer.domElement.getBoundingClientRect();
@@ -215,6 +284,10 @@ export default function Viewer() {
       controls.dispose();
       splat?.dispose();
       spark?.dispose();
+      markerGeometry.dispose();
+      markerMaterial.dispose();
+      renderer.domElement.removeEventListener("pointerdown", down);
+      renderer.domElement.removeEventListener("pointerup", selectMarker);
       geometry.dispose();
       material.dispose();
       renderer.dispose();
@@ -230,9 +303,7 @@ export default function Viewer() {
           Room study
           <span>{mode === "study" ? "Synthetic room" : "Local scene"}</span>
         </div>
-        <a className="sign-in" href="/sign-in">
-          Sign in
-        </a>
+        <span className="header-spacer" />
         <button onClick={() => actions.current?.reset()}>Reset view</button>
       </header>
       <details className="tools">
@@ -253,7 +324,34 @@ export default function Viewer() {
               }}
             />
           </label>
+          {mode !== "study" && (
+            <button onClick={() => actions.current?.study()}>
+              Return to room study
+            </button>
+          )}
           <p>No uploads. Your file stays in this browser.</p>
+          <details className="capture-guide">
+            <summary>How to capture a room</summary>
+            <div>
+              <p>Choose one room you have permission to photograph.</p>
+              <ol>
+                <li>
+                  Take 8 to 16 overlapping photos from different positions.
+                </li>
+                <li>Keep furniture and lighting consistent during capture.</li>
+                <li>
+                  Include shared details in neighboring views so they can be
+                  matched.
+                </li>
+                <li>Keep photos from different years in separate groups.</li>
+                <li>Keep the original files and note an approximate date.</li>
+              </ol>
+              <p>
+                Photos are not reconstructed in this prototype. Generation is
+                disabled under the zero-spending rule.
+              </p>
+            </div>
+          </details>
           <p role="status">{status}</p>
           {error && (
             <p role="alert" className="error">
@@ -263,11 +361,16 @@ export default function Viewer() {
         </div>
       </details>
       {backendEnabled && (
-        <Memories
-          local={mode !== "study"}
-          capture={() => actions.current?.capture() ?? null}
-          focus={(view) => actions.current?.focus(view)}
-        />
+        <MemoryBoundary>
+          <Memories
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onMarkers={onMarkers}
+            local={mode !== "study"}
+            capture={() => actions.current?.capture() ?? null}
+            focus={(view) => actions.current?.focus(view)}
+          />
+        </MemoryBoundary>
       )}
       <footer>
         <div className="scene-caption">

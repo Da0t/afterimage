@@ -71,3 +71,9 @@ Five tests pass, including persisted viewpoint retrieval, outsider/anonymous den
 Unified interface typography, button sizes, form fields and spacing. Replaced decorative separators and promotional copy with short labels. Collapsed scene import and navigation help to leave more of the room visible. The room renderer was preserved.
 
 Browser checks confirm the file chooser opens and the mobile layout has no horizontal overflow. Desktop screenshot reviewed. Lint, typecheck and production build pass. No paid services used.
+
+## 2026-12-29 — Memory editing and practical scope
+
+Added visible clickable markers, matching list selection, text/date filtering, correction history with concurrent-edit protection, permanent deletion with confirmation, access-error recovery, and return from a local scene to the synthetic study. Added a room capture guide. Six tests pass; lint, typecheck and production build pass. Browser baseline renders without errors and mobile has no horizontal overflow.
+
+The owner has no room photos yet. Revised ROADMAP.md to prioritize authenticated browser verification and one real authorized scene before more sponsor integrations. The owner's signed-in browser session remains unavailable to automation; save/reload is backend-tested but not confirmed in that session. Markers and authenticated correction UI need browser verification. No paid calls, purchases, private-media uploads or public release occurred.

@@ -139,3 +139,58 @@ export const save = mutation({
     });
   },
 });
+
+export const correct = mutation({
+  args: {
+    memoryId: v.id("memories"),
+    text: v.string(),
+    memoryDate: v.string(),
+    expectedRevision: v.number(),
+  },
+  handler: async (ctx, args) => {
+    const note = await ctx.db.get("memories", args.memoryId);
+    if (!note) throw new ConvexError("Memory unavailable");
+    const { user, membership } = await member(ctx, note.workspaceId);
+    if (
+      membership.role === "viewer" ||
+      (note.author !== user.subject && membership.role !== "owner")
+    )
+      throw new ConvexError("Editing permission required");
+    if ((note.revision ?? 0) !== args.expectedRevision)
+      throw new ConvexError("This memory changed. Reload it before editing.");
+    const text = args.text.trim(),
+      memoryDate = args.memoryDate.trim() || "Unknown";
+    if (!text || text.length > 2000 || memoryDate.length > 100)
+      throw new ConvexError("Check the note and date lengths");
+    const history = note.history ?? [];
+    if (history.length >= 50) throw new ConvexError("Revision limit reached");
+    await ctx.db.patch("memories", note._id, {
+      text,
+      memoryDate,
+      revision: (note.revision ?? 0) + 1,
+      history: [
+        ...history,
+        {
+          text: note.text,
+          memoryDate: note.memoryDate,
+          changedAt: Date.now(),
+          changedBy: user.subject,
+        },
+      ],
+    });
+  },
+});
+export const remove = mutation({
+  args: { memoryId: v.id("memories") },
+  handler: async (ctx, { memoryId }) => {
+    const note = await ctx.db.get("memories", memoryId);
+    if (!note) throw new ConvexError("Memory unavailable");
+    const { user, membership } = await member(ctx, note.workspaceId);
+    if (
+      membership.role === "viewer" ||
+      (note.author !== user.subject && membership.role !== "owner")
+    )
+      throw new ConvexError("Editing permission required");
+    await ctx.db.delete("memories", memoryId);
+  },
+});

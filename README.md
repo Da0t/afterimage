@@ -42,3 +42,8 @@ Start `pnpm dev`, open `/sign-in`, and complete WorkOS email sign-in. Choose **S
 Text notes and viewpoints are stored in the development Convex database. They are labeled personal recollections, not source-verified facts. No photos or audio are uploaded. Notes are limited to the synthetic scene until local scene files have durable version identities. The list shows the most recent 100 memories. Family invitation controls are not implemented yet.
 
 Verification: hosted WorkOS login page loads after fixing the SDK redirect variable (`NEXT_PUBLIC_WORKOS_REDIRECT_URI`). Completing an email sign-in, saving through the authenticated UI and seeing a live update in a second browser still require end-to-end verification. Backend tests cover persistence, cross-room isolation, viewer write restrictions and revoked access.
+
+## Memory tools
+Saved memories appear as room markers and in an accessible list. Click either to return to the saved viewpoint. Search matches the most recent 100 notes and dates. Authors can correct their notes with revision checks and view prior wording; deletion requires confirmation and removes correction history too. Correction history currently allows up to 50 revisions per note. These operations never alter scene geometry. A capture guide is available under Open a scene. Real reconstruction is disabled.
+
+Automated tests cover correction history, conflicting edits, unauthorized modification and deletion. Marker interaction and the signed-in save/reload flow still need verification in the owner's browser.

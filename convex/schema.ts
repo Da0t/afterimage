@@ -9,6 +9,17 @@ export default defineSchema({
     text: v.string(),
     memoryDate: v.string(),
     evidenceType: v.literal("recollection"),
+    revision: v.optional(v.number()),
+    history: v.optional(
+      v.array(
+        v.object({
+          text: v.string(),
+          memoryDate: v.string(),
+          changedAt: v.number(),
+          changedBy: v.string(),
+        }),
+      ),
+    ),
     position: v.array(v.number()),
     camera: v.array(v.number()),
     target: v.array(v.number()),

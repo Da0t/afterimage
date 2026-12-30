@@ -61,3 +61,58 @@ it("persists viewpoint and isolates rooms, roles and revoked users", async () =>
     owner.mutation(api.memories.save, { ...note, text: "  " }),
   ).rejects.toThrow("Check the note");
 });
+
+it("corrects with history, detects competing edits and deletes without leaking access", async () => {
+  const t = convexTest(schema, modules);
+  const owner = t.withIdentity({ subject: "owner" });
+  const room = await owner.mutation(api.memories.start, {});
+  const memoryId = await owner.mutation(api.memories.save, {
+    ...room,
+    text: "Original recollection",
+    memoryDate: "Around 1990",
+    position: [0, 0, 0],
+    camera: [5, 3, 6],
+    target: [0, 0, 0],
+  });
+  await owner.mutation(api.memories.correct, {
+    memoryId,
+    text: "Corrected recollection",
+    memoryDate: "Around 1992",
+    expectedRevision: 0,
+  });
+  const notes = await owner.query(api.memories.list, room);
+  expect(notes[0].text).toBe("Corrected recollection");
+  expect(notes[0].history?.[0].text).toBe("Original recollection");
+  expect(notes[0].camera).toEqual([5, 3, 6]);
+  await expect(
+    owner.mutation(api.memories.correct, {
+      memoryId,
+      text: "Stale overwrite",
+      memoryDate: "1990",
+      expectedRevision: 0,
+    }),
+  ).rejects.toThrow("This memory changed");
+  const other = t.withIdentity({ subject: "other" });
+  await expect(
+    other.mutation(api.memories.remove, { memoryId }),
+  ).rejects.toThrow("Room unavailable");
+  const editorId = await t.run((ctx) =>
+    ctx.db.insert("memberships", {
+      workspaceId: room.workspaceId,
+      subject: "editor",
+      role: "editor",
+    }),
+  );
+  const editor = t.withIdentity({ subject: "editor" });
+  await expect(
+    editor.mutation(api.memories.correct, {
+      memoryId,
+      text: "Overwrite",
+      memoryDate: "1990",
+      expectedRevision: 1,
+    }),
+  ).rejects.toThrow("Editing permission required");
+  await t.run((ctx) => ctx.db.delete("memberships", editorId));
+  await owner.mutation(api.memories.remove, { memoryId });
+  expect(await owner.query(api.memories.list, room)).toEqual([]);
+});
