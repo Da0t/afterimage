@@ -1,0 +1,42 @@
+/* Scenes stored with the room, in the side panel. */
+.panel .scene-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+}
+.kept-scenes {
+  width: 100%;
+}
+.kept-scene {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.kept-scene h4 {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.kept-scene h4 + .hint {
+  margin-top: -8px;
+  overflow-wrap: anywhere;
+}
+.kept-scene .actions {
+  gap: 4px;
+}
+.kept-scene .actions > .quiet:first-child {
+  margin-left: -12px;
+}
+.kept-scene .here {
+  margin-right: 8px;
+  line-height: 40px;
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.kept-scene .reference-photos {
+  margin-top: 8px;
+}

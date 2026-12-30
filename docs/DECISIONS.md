@@ -25,8 +25,15 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - **Words stand at the dark edges.** The open memory is the largest text, bottom left. One panel at a time opens on the right, and the room makes space for it.
 - **Picking a memory lights its spot.** The view moves there and the rest of the room dims. With reduced motion, both happen at once.
 - **A line of years along the bottom** holds every memory, spaced by the time between them.
+- **Scans of the room stand above that line**, each a taller mark with its date or name. The open one is bold. Peach stays with the memory in view.
+- **Changing time fades the picture out and in**, and a scene is never shown with the memories of another time.
 - **Example memories are invented and always called examples.** Two of them disagree on purpose.
 - **The scan is credited on screen.** Its license requires that. See scripts/room-scan/README.md.
 - One accent, peach, for the main action and the memory in view. Everything else is neutral. The only gradients keep words readable over the room.
 - Instrument Sans for everything. It is bundled, so pages request nothing from a font service.
 - Spacing and control sizes are multiples of 4px. Hover changes take 150ms, moving to a memory 900ms.
+
+## Private files
+- Files go through Convex HTTP actions instead of Convex's own file addresses. Such an address opens for anyone who has it until the file is deleted, so it could not be taken back from a removed member.
+- The browser's copy is confirmed with the backend each time it is used, which rechecks membership without sending the file again.
+- An upload that nothing uses within a day is deleted. A feature that starts using photos must mark them with `keepAsset`, and add itself to the check in `removeVersion` in `convex/worlds.ts`.

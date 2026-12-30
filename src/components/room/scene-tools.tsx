@@ -10,7 +10,8 @@ import SidePanel from "./side-panel";
 
 /** Bringing in your own room, beside the room so photos can be compared with it. */
 export default function SceneTools({ children }: { children?: ReactNode }) {
-  const { mode, status, error, openPicked, showStudy } = useRoomState();
+  const { file, mode, choice, status, error, openFiles, closeFile } =
+    useRoomState();
   return (
     <SidePanel name="scenes" title="Bring in your own room">
       <section>
@@ -23,13 +24,13 @@ export default function SceneTools({ children }: { children?: ReactNode }) {
             onChange={(e) => {
               const files = Array.from(e.target.files ?? []);
               e.target.value = "";
-              if (files.length) void openPicked(files);
+              if (files.length) openFiles(files);
             }}
           />
         </label>
         <p className="hint">
           An .spz or .room.json file, with its view.json if it has one. They
-          stay on this device.
+          stay on this device unless you keep them in your room.
         </p>
         {error && (
           <p role="alert" className="problem">
@@ -37,10 +38,12 @@ export default function SceneTools({ children }: { children?: ReactNode }) {
           </p>
         )}
         <p role="status" className="scene-status">
-          {status}
+          {mode !== "saved" && status}
         </p>
-        {mode !== "study" && (
-          <button onClick={showStudy}>Back to the lounge</button>
+        {file && (
+          <button onClick={closeFile}>
+            {choice.versionId ? "Back to the room" : "Back to the lounge"}
+          </button>
         )}
       </section>
       <ArrangeScene />

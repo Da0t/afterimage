@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, type ReactNode } from "react";
 import { useConvexAuth, useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { SceneControls } from "@/scene/use-scene";
@@ -9,14 +10,29 @@ export type RoomChoice = {
   workspaceId?: Id<"workspaces">;
   versionId?: Id<"worldVersions">;
 };
+/** The room at one time: its scene, its date and what this person may do with it. */
+export type Version = FunctionReturnType<typeof api.worlds.versions>[number];
 /** One panel opens at a time. */
 export type OpenPanel = "find" | "scenes" | null;
+/**
+ * The version whose scene is on screen. "opening" hides the picture, so a scene
+ * is never shown with the memories of another time. "photo" is a photo in place
+ * of a scene that cannot open. Null without a room.
+ */
+export type Shown = Id<"worldVersions"> | "opening" | "photo" | null;
 type RoomState = SceneControls & {
   panel: OpenPanel;
   openPanel: (panel: OpenPanel) => void;
   /** What the person picked. Empty means their default room and its opening version. */
   choice: RoomChoice;
   choose: (choice: RoomChoice) => void;
+  /** A file someone is only looking at. It covers the room until it is closed. */
+  file: File | null;
+  /** Opens a scene file, its view.json, or both. */
+  openFiles: (files: File[]) => void;
+  closeFile: () => void;
+  shown: Shown;
+  setShown: (shown: Shown) => void;
   /** The header corner where the memories panel puts signing in and out. */
   account: HTMLElement | null;
 };
@@ -45,12 +61,29 @@ export function useRoomState() {
  */
 export function useRoom() {
   const { choice } = useRoomState();
+  const room = useDefaultRoom();
+  const versions = useVersions();
+  if (!room) return room;
+  if (!versions) return undefined;
+  // A chosen version can be removed by someone else at any time.
+  const chosen = versions.find(({ _id }) => _id === choice.versionId);
+  return chosen ? { ...room, versionId: chosen._id } : room;
+}
+
+function useDefaultRoom() {
+  const { choice } = useRoomState();
   const { isAuthenticated } = useConvexAuth();
-  const room = useQuery(
+  return useQuery(
     api.memories.room,
     isAuthenticated ? { workspaceId: choice.workspaceId } : "skip",
   );
-  return room && choice.versionId
-    ? { ...room, versionId: choice.versionId }
-    : room;
+}
+
+/** Every version of the open room. Has the same needs as useRoom. */
+export function useVersions() {
+  const room = useDefaultRoom();
+  return useQuery(
+    api.worlds.versions,
+    room ? { workspaceId: room.workspaceId } : "skip",
+  );
 }

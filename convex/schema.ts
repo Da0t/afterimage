@@ -63,7 +63,7 @@ export default defineSchema({
   worlds: defineTable({
     workspaceId: v.id("workspaces"),
     title: v.string(),
-    // Planned: the version a room opens on. Without it, the oldest one opens.
+    // The version a room opens on. Without it, the oldest one opens.
     activeVersionId: v.optional(v.id("worldVersions")),
   }).index("by_workspace", ["workspaceId"]),
 
@@ -72,11 +72,11 @@ export default defineSchema({
     worldId: v.id("worlds"),
     eraLabel: v.string(),
     sceneObjectKey: v.optional(v.string()),
-    // Planned: stored scenes and the timeline.
+    // The stored scene. Without one, the version shows the built-in lounge.
     sceneAssetId: v.optional(v.id("assets")),
     // Free text, because the date can be approximate or unknown.
     approximateDate: v.optional(v.string()),
-    // Position on the timeline when the date alone cannot decide it.
+    // Planned: position on the timeline when the date alone cannot decide it.
     sortOrder: v.optional(v.number()),
     startView: v.optional(cameraPose),
     // Sixteen numbers, column by column, applied to the scene when it opens.
@@ -87,7 +87,7 @@ export default defineSchema({
     createdBy: v.optional(v.string()),
   }).index("by_workspace_world", ["workspaceId", "worldId"]),
 
-  // Planned: private photos, recordings and scene files.
+  // Private photos and scene files. Planned: recordings.
   assets: defineTable({
     workspaceId: v.id("workspaces"),
     storageId: v.id("_storage"),
@@ -102,6 +102,7 @@ export default defineSchema({
     // Originals are never replaced. Anything made from them says so.
     provenance: v.union(v.literal("original"), v.literal("derived")),
     parentAssetIds: v.optional(v.array(v.id("assets"))),
+    // "processing" until something in the room uses it. See convex/assets.ts.
     state: v.union(
       v.literal("processing"),
       v.literal("ready"),

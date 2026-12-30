@@ -1,6 +1,6 @@
 "use client";
 import "./room.css";
-import { useContext, useEffect, useMemo, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useScene } from "@/scene/use-scene";
 import Memories from "../memories";
 import ExampleMemories from "../memories/example-memories";
@@ -9,7 +9,12 @@ import Scenes from "../scenes";
 import Sharing from "../sharing";
 import Timeline from "../timeline";
 import PanelBoundary from "./panel-boundary";
-import { RoomProvider, type OpenPanel, type RoomChoice } from "./room-context";
+import {
+  RoomProvider,
+  type OpenPanel,
+  type RoomChoice,
+  type Shown,
+} from "./room-context";
 import SceneTools from "./scene-tools";
 import Spots from "./spots";
 
@@ -26,16 +31,44 @@ const typing = (target: EventTarget | null) =>
  */
 export default function Room() {
   const backendEnabled = useContext(BackendEnabled);
-  const { host, overlay, controls } = useScene();
+  // With a backend, the timeline decides which scene opens first.
+  const { host, overlay, controls } = useScene({ hold: backendEnabled });
   const [choice, choose] = useState<RoomChoice>({});
   const [panel, openPanel] = useState<OpenPanel>(null);
   const [account, setAccount] = useState<HTMLElement | null>(null);
-  const state = useMemo(
-    () => ({ ...controls, choice, choose, account, panel, openPanel }),
-    [controls, choice, account, panel],
+  const [file, setFile] = useState<File | null>(null);
+  const [shown, setShown] = useState<Shown>(null);
+  const { mode, room, selectedId, draft, openPicked, showStudy } = controls;
+  const openFiles = useCallback(
+    async (files: File[]) => {
+      const opened = await openPicked(files);
+      if (opened) setFile(opened);
+    },
+    [openPicked],
   );
-  const { mode, room, selectedId, draft } = controls;
-  const inRoom = mode === "study";
+  const closeFile = useCallback(() => {
+    setFile(null);
+    if (!backendEnabled) showStudy();
+  }, [backendEnabled, showStudy]);
+  const state = useMemo(
+    () => ({
+      ...controls,
+      choice,
+      choose,
+      file,
+      openFiles,
+      closeFile,
+      shown,
+      setShown,
+      account,
+      panel,
+      openPanel,
+    }),
+    [controls, choice, file, openFiles, closeFile, shown, account, panel],
+  );
+  const inRoom = !file;
+  const inLounge = inRoom && mode === "study";
+  const opening = inRoom && shown === "opening";
 
   useEffect(() => {
     if (!inRoom) return;
@@ -68,7 +101,18 @@ export default function Room() {
         data-reading={!!selectedId && inRoom}
         data-writing={draft !== null}
       >
-        <div className="picture" data-room={inRoom ? room : "ready"}>
+        <div
+          className="picture"
+          data-room={
+            opening
+              ? "loading"
+              : inRoom && shown === "photo"
+                ? "photo"
+                : inLounge
+                  ? room
+                  : "ready"
+          }
+        >
           <div className="viewport" ref={host} />
           <Spots overlay={overlay} />
         </div>
@@ -85,12 +129,17 @@ export default function Room() {
             <div className="account" ref={setAccount} />
           </nav>
         </header>
-        {controls.error && panel !== "scenes" ? (
+        {controls.error &&
+        panel !== "scenes" &&
+        // The timeline explains a stored scene that cannot open.
+        !opening &&
+        shown !== "photo" ? (
           <p role="alert" className="room-note">
             {controls.error}
           </p>
         ) : (
-          inRoom &&
+          inLounge &&
+          !opening &&
           room !== "ready" && (
             <p role="status" className="room-note">
               {room === "loading" ? (
@@ -105,7 +154,7 @@ export default function Room() {
           )
         )}
         <div className="view-controls" data-covers>
-          {inRoom && (
+          {inLounge && !opening && (
             <a
               className="credit"
               href="http://qianyi.info/scenedata.html"
@@ -136,13 +185,12 @@ export default function Room() {
             Reset view
           </button>
         </div>
-        <div className="timeline">
-          {backendEnabled && (
-            <PanelBoundary title="Timeline">
-              <Timeline />
-            </PanelBoundary>
-          )}
-        </div>
+        {backendEnabled && (
+          // The memories panel says so when the room is lost.
+          <PanelBoundary title="Timeline" silent>
+            <Timeline />
+          </PanelBoundary>
+        )}
         {backendEnabled ? (
           <PanelBoundary title="Memories" className="words">
             <Memories />

@@ -8,13 +8,17 @@
  * @module
  */
 
+import type * as assets from "../assets.js";
+import type * as http from "../http.js";
 import type * as lib_access from "../lib/access.js";
+import type * as lib_files from "../lib/files.js";
 import type * as lib_rooms from "../lib/rooms.js";
 import type * as memories from "../memories.js";
 import type * as search from "../search.js";
 import type * as searchProvider from "../searchProvider.js";
 import type * as searchQueue from "../searchQueue.js";
 import type * as workspaces from "../workspaces.js";
+import type * as worlds from "../worlds.js";
 
 import type {
   ApiFromModules,
@@ -23,13 +27,17 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  assets: typeof assets;
+  http: typeof http;
   "lib/access": typeof lib_access;
+  "lib/files": typeof lib_files;
   "lib/rooms": typeof lib_rooms;
   memories: typeof memories;
   search: typeof search;
   searchProvider: typeof searchProvider;
   searchQueue: typeof searchQueue;
   workspaces: typeof workspaces;
+  worlds: typeof worlds;
 }>;
 
 /**

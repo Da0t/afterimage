@@ -16,8 +16,8 @@ export default function ExampleMemories({
 }: {
   canSignIn?: boolean;
 }) {
-  const { mode, setMarkers, selectedId, select, focus, reset } = useRoomState();
-  const inFile = mode !== "study";
+  const { file, setMarkers, selectedId, select, focus, reset } = useRoomState();
+  const inFile = !!file;
   const [filter, setFilter] = useState("");
   const shown = useMemo(() => matching(examples, filter), [filter]);
   useEffect(() => {

@@ -25,8 +25,12 @@ export async function firstWorld(ctx: QueryCtx, workspaceId: Id<"workspaces">) {
     .first();
 }
 
-/** The scene version a room opens on. */
+/** The scene version a room opens on: the chosen one, or else the oldest. */
 export async function openingVersion(ctx: QueryCtx, world: Doc<"worlds">) {
+  if (world.activeVersionId) {
+    const chosen = await ctx.db.get("worldVersions", world.activeVersionId);
+    if (chosen?.worldId === world._id) return chosen;
+  }
   return await ctx.db
     .query("worldVersions")
     .withIndex("by_workspace_world", (q) =>
