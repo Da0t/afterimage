@@ -1,4 +1,5 @@
 "use client";
+import CaptureReview from "./capture-review";
 import Image from "next/image";
 import MemoryBoundary from "./memory-boundary";
 import Memories, { type Viewpoint, type MemoryMarker } from "./memories";
@@ -380,6 +381,9 @@ export default function Viewer() {
           </span>
         </div>
         <span className="header-spacer" />
+        <a className="setup-link" href="/connections">
+          Connections
+        </a>
         <button onClick={() => actions.current?.reset()}>Reset view</button>
       </header>
       <details className="tools">
@@ -459,6 +463,7 @@ export default function Viewer() {
               </button>
             </div>
           )}
+          <CaptureReview />
           <details className="capture-guide">
             <summary>How to capture a room</summary>
             <div>

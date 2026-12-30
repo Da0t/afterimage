@@ -1,0 +1,36 @@
+import { captureReviewWorkflow } from "@/mastra/workflows/capture-review";
+import { authorizedRoom } from "@/server/authorized-room";
+import { reportFailure } from "@/server/integrations/monitoring";
+import { z } from "zod";
+const input = z.object({
+  sourceCount: z.number().int().min(1).max(100),
+  era: z.string().trim().min(1).max(100),
+});
+export async function POST(request: Request) {
+  if (request.headers.get("origin") !== new URL(request.url).origin)
+    return new Response("Origin rejected", { status: 403 });
+  try {
+    const { room } = await authorizedRoom();
+    const parsed = input.safeParse(await request.json());
+    if (!parsed.success)
+      return Response.json(
+        { error: "Choose a date group and 1 to 100 photos." },
+        { status: 400 },
+      );
+    const run = await captureReviewWorkflow.createRun();
+    const result = await run.start({
+      inputData: { workspaceId: room.workspaceId, ...parsed.data },
+    });
+    if (result.status !== "success") throw new Error("Review failed");
+    return Response.json(
+      { guidance: result.result.guidance },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    reportFailure("generation.failed");
+    return Response.json(
+      { error: "Sign in and create your room before reviewing a capture." },
+      { status: 400 },
+    );
+  }
+}

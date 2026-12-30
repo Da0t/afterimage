@@ -89,3 +89,11 @@ Following the owner's requested order (integrate, then test, then improve), adde
 Added server-only adapters for AssemblyAI transcription submission/polling, workspace-namespaced Supermemory operations, Composio connection discovery, Photon Spectrum signature verification, and sanitized opt-in Sentry events. Missing provider accounts/credentials and application lifecycle wiring are documented in docs/SPONSORS.md. Daytona is package-only; Hedra, Revyl and Entire remain blocked/not configured. These do not expand the verified partner stack. No functional tests or provider calls ran in this phase. No spending, purchases, paid plans or private uploads occurred.
 
 Static TypeScript integration check passes after aligning the adapters with installed SDK types. No reconstruction, provider calls or functional tests were run in this phase.
+
+## 2026-12-30 — Integration setup and account provisioning
+
+Added an authenticated Connections setup screen, authenticated Mastra capture-review form/route, sanitized opt-in Sentry reporting hook and room-authorized Composio discovery route. Credentials never leave server configuration. Supermemory's Afterimage Free workspace and local API key are configured; no memory indexing/search calls ran. Sentry remains pending verification/project creation and AssemblyAI signup returned an authorization error. No other new sponsor is claimed as verified.
+
+The owner now requires the same signed-in browser and integration work before further tests. The browser-control runtime crashes at startup, so account automation in that browser is blocked. This is recorded as a tool blocker, not a permission request. Static TypeScript checks pass; integration-phase functional tests remain deferred.
+
+For an accurate record: before the owner restated the integration-first order, the CPU photo run registered 26 images and exported 1,476 sparse points; browser import succeeded. That test was out of the requested order. Further reconstruction testing has stopped. No paid APIs, billing setup, purchases or media uploads occurred.

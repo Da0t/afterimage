@@ -44,3 +44,15 @@ Adapters alone do not count as shipped app features. No new sponsor belongs in t
 ## Local room reconstruction integration
 
 `scripts/reconstruct_room.py` implements a CPU-only COLMAP pipeline from source JPG/PNG photos through feature extraction, matching and sparse reconstruction into `room.room.json`. The viewer has a validated local point-scene import path. The Python environment is installed and ignored by Git. Neither the reconstruction nor the new import path has been run or tested yet, following the requested integration-first sequence. It produces measured sparse points, not trained Gaussian splats or invented missing surfaces.
+
+## Current account and application wiring status
+
+- Supermemory: Afterimage workspace created on the Free plan. API key and confirmed-free flag saved directly to ignored `.env.local`; no key value printed or committed. No indexing/search calls have run. The data lifecycle and room search UI remain incomplete.
+- Sentry: signup submitted with US data region. Verification email was retrieved through the connected Gmail account. The first link had expired; a fresh link was requested. Final verification/project/DSN remain unconfirmed.
+- AssemblyAI: email signup returned "You are not authorized to perform this action." No account or key confirmed.
+- Existing browser: owner requires using the same signed-in browser. Its browser-control runtime currently crashes before executing commands. Do not substitute a separate browser without a new instruction.
+- Connections screen at `/connections` uses an authenticated endpoint exposing only configuration presence, names and setup status, never values.
+- Mastra capture review is wired through an authenticated same-origin route; Sentry receives sanitized failure codes only when its free project is explicitly configured.
+- Composio connection discovery has a signed-in, room-authorized route returning a count, never raw connection credentials. OAuth/import remains pending.
+
+No additional sponsor is claimed as end-to-end verified. No purchases, payment methods or upgrades were made. Photo/reconstruction testing is paused per the latest owner instruction. New integration work has a static TypeScript check; full validation is deferred until the integration phase is complete.
