@@ -4,7 +4,7 @@ No payment methods, purchases, upgrades or automatic top-ups are authorized. Int
 
 | Provider | Current state | Runtime configuration needed | Setup |
 | --- | --- | --- | --- |
-| Convex / WorkOS | Development configured | Already present | No new account needed |
+| Convex / WorkOS | Development configured; merged functions/schema synchronized | Already present | No new account needed |
 | Mastra | Local workflow wired | None | No paid model used |
 | Supermemory | Afterimage Free workspace/key configured locally and on Convex dev | Already present; room opt-in stays off | No usage tests performed |
 | AssemblyAI | App voice flow wired; signup returned authorization error | `ASSEMBLYAI_API_KEY`, `ASSEMBLYAI_FREE_ACCESS_CONFIRMED=true` on Convex dev | https://www.assemblyai.com/dashboard/signup |
@@ -34,3 +34,7 @@ Use a free Developer project without adding billing. No replay, private media, t
 ## Browser blocker
 
 The same-browser tool still returns `Transport closed` after the app restart. A helper restart did not recover it. The available tool interface cannot reconnect the app-side transport. Do not substitute another browser. Gmail is connected and authorized for verification once a working browser connection is restored; authentication codes may still be withheld by the connector. No new OTP/link is needed until the signup session can be operated.
+
+## Latest setup evidence — 2026-12-30
+
+Convex development synchronization completed successfully; this did not exercise transcription, search, Photon intake, Composio or Sentry. Gmail search confirms existing Supermemory setup mail and expired Sentry verification mail. No new provider accounts/keys were created in this attempt. Browser execution and supported recovery still return `Transport closed`, even though both workspace folders are now accessible to the bundled runtime. See [handoff](HANDOFF.md) for the remaining recovery step.
