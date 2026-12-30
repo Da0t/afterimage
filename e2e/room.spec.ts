@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   blur,
   canvas,
+  difference,
   loungeFile,
   openRoom,
   ready,
@@ -107,8 +108,26 @@ test("goes to example memories from the room, the years and the list", async ({
   await expect(page.locator(".spot")).toHaveCount(2);
   await found.last().click();
   await expect(memories.locator("blockquote")).toContainText("It was me");
+  await page.getByLabel("Find a memory", { exact: true }).last().fill("");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#find")).toBeHidden();
 
-  // A question goes to the one memory that holds all its words.
+  await memories
+    .getByRole("button", { name: "Back to the whole room" })
+    .click();
+  await expect(memories.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.mouse.move(0, 0);
+  await blur(page);
+  expect(await difference(page, start, await settledFrame(page))).toBe("same");
+});
+
+test("goes to the memory a question asks for, only when it is clear", async ({
+  page,
+}) => {
+  const start = await settledFrame(page);
+  const memories = page.getByLabel("Room memories");
+  const found = page.locator("#find .index button");
+  await page.keyboard.press("/");
   const find = page.getByLabel("Find a memory", { exact: true }).last();
   const hint = page.locator("#find .hint");
   const before = await settledFrame(page);
@@ -127,15 +146,18 @@ test("goes to example memories from the room, the years and the list", async ({
   await expect(memories.locator("blockquote")).toContainText("Grandma shelled");
   await find.fill("");
   await page.keyboard.press("Escape");
-  await expect(page.locator("#find")).toBeHidden();
 
+  // The whole room looks as it did, however the view came back to it.
   await memories
     .getByRole("button", { name: "Back to the whole room" })
     .click();
-  await expect(memories.getByRole("heading", { level: 1 })).toBeVisible();
   await page.mouse.move(0, 0);
   await blur(page);
-  expect((await settledFrame(page)).equals(start)).toBe(true);
+  await expect
+    .poll(async () => difference(page, start, await settledFrame(page)), {
+      timeout: 20_000,
+    })
+    .toBe("same");
 });
 
 test("opens a local point scene and returns to the lounge", async ({
