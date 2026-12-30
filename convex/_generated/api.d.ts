@@ -14,6 +14,7 @@ import type * as lib_access from "../lib/access.js";
 import type * as lib_files from "../lib/files.js";
 import type * as invitations from "../invitations.js";
 import type * as lib_people from "../lib/people.js";
+import type * as lib_question from "../lib/question.js";
 import type * as lib_rooms from "../lib/rooms.js";
 import type * as members from "../members.js";
 import type * as memories from "../memories.js";
@@ -39,6 +40,7 @@ declare const fullApi: ApiFromModules<{
   "lib/files": typeof lib_files;
   invitations: typeof invitations;
   "lib/people": typeof lib_people;
+  "lib/question": typeof lib_question;
   "lib/rooms": typeof lib_rooms;
   members: typeof members;
   memories: typeof memories;

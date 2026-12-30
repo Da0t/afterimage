@@ -1,79 +1,95 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
-import type { Doc, Id } from "../../../convex/_generated/dataModel";
+import type { Id } from "../../../convex/_generated/dataModel";
+import type { Found } from "../../../convex/search";
 
 export type RoomIds = {
   workspaceId: Id<"workspaces">;
   versionId: Id<"worldVersions">;
 };
 
+/** What came of a question. "failed" means the service did not answer. */
+type Answer = Found[] | "failed";
+
 /** Search by meaning. It is off until the owner of the room turns it on. */
-export function useMeaningSearch(
-  room: RoomIds | null | undefined,
-  notes: Doc<"memories">[] | undefined,
-) {
+export function useMeaningSearch(room: RoomIds | null) {
+  const workspaceId = room?.workspaceId;
   const state = useQuery(
     api.search.state,
-    room ? { workspaceId: room.workspaceId } : "skip",
+    workspaceId ? { workspaceId } : "skip",
   );
   const enable = useMutation(api.search.setEnabled),
     retry = useMutation(api.search.retry),
     search = useAction(api.searchProvider.search);
-  const [found, setFound] = useState<Doc<"memories">[] | null>(null),
-    [message, setMessage] = useState(""),
-    [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState<Answer | null>(null),
+    [problem, setProblem] = useState(""),
+    [asking, setAsking] = useState(false),
+    [changing, setChanging] = useState(false);
+  /** Changes with every question, so a late answer to an old one is dropped. */
+  const latest = useRef(0);
 
+  // A result that is corrected or deleted meanwhile leaves the screen at once.
+  const current = useQuery(
+    api.search.found,
+    workspaceId && Array.isArray(answer) && answer.length
+      ? {
+          workspaceId,
+          hits: answer.map(({ _id, revision, score }) => ({
+            memoryId: _id,
+            revision,
+            score,
+          })),
+        }
+      : "skip",
+  );
+
+  function clear() {
+    latest.current++;
+    setAnswer(null);
+    setAsking(false);
+  }
   return {
     state,
-    busy,
-    message,
-    /** Null until a search ran. Leaves out notes that changed or left since. */
-    found:
-      found?.filter((note) =>
-        notes?.some(
-          (current) =>
-            current._id === note._id &&
-            (current.revision ?? 0) === (note.revision ?? 0),
-        ),
-      ) ?? null,
-    clear() {
-      setFound(null);
-      setMessage("");
+    asking,
+    changing,
+    problem,
+    /** Null until a question was answered. */
+    answer: Array.isArray(answer) ? (current ?? answer) : answer,
+    clear,
+    /** Resolves to the answer, or null when another question took its place. */
+    async ask(query: string): Promise<Answer | null> {
+      if (!workspaceId) return null;
+      const ticket = ++latest.current;
+      setAsking(true);
+      const result = await search({ workspaceId, query }).catch(
+        () => "failed" as const,
+      );
+      if (ticket !== latest.current) return null;
+      setAnswer(result);
+      setAsking(false);
+      return result;
     },
     async toggle() {
-      if (!room || !state) return;
-      setBusy(true);
-      setMessage("");
+      if (!workspaceId || !state) return;
+      setChanging(true);
+      setProblem("");
       try {
-        await enable({ ...room, enabled: !state.enabled });
-        setFound(null);
+        await enable({ workspaceId, enabled: !state.enabled });
+        clear();
       } catch {
-        setMessage("Could not change search settings.");
+        setProblem("Could not change search settings.");
       } finally {
-        setBusy(false);
+        setChanging(false);
       }
     },
     async retry() {
-      if (room) await retry({ workspaceId: room.workspaceId });
-    },
-    async run(query: string) {
-      if (!room) return;
-      setBusy(true);
-      setMessage("");
-      try {
-        const results = await search({ ...room, query });
-        setFound(results);
-        if (!results.length)
-          setMessage(
-            "Nothing found. Try different words, or wait a moment if you just added a memory.",
-          );
-      } catch {
-        setMessage("Search is unavailable. Your memories are still saved.");
-      } finally {
-        setBusy(false);
-      }
+      if (!workspaceId) return;
+      setProblem("");
+      await retry({ workspaceId }).catch(() =>
+        setProblem("Could not try again. Check your connection."),
+      );
     },
   };
 }
