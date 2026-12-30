@@ -14,3 +14,6 @@ Sentry: signup submitted; Gmail verification link retrieved, first expired and f
 
 ## Next
 After app restart, check browser runtime using its supported tool, restore current-browser access, then confirm sign-in, saving and a second member seeing updates in it. Account provisioning for the remaining sponsors comes after the core product. Do not print credentials or copy them to Git.
+
+## GitHub sync and current working branch
+Pulled origin/main through d181ff2. The old unfinished integration batch is preserved in codex/integration-wip-snapshot. Current port is codex/integrations-current-room. Never restore the old viewer.tsx or memories.tsx over the new room and scene folders. Voice and Photon UI live under the current SceneTools panel through room/integrations.tsx. New contribution fields are optional extensions of the existing table; required legacy fields are populated. Static checks pass; no photo tests or provider calls. Missing credentials and browser transport remain blockers. Supermemory key is the only newly provisioned provider key.

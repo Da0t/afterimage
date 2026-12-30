@@ -109,3 +109,9 @@ The same-browser runtime fails before executing code. Bundled Node itself works;
 Replaced the dotted study with a splat scene of a lounge, made with the scripts in scripts/room-scan from a public recording by Zhou and Koltun (SIGGRAPH 2013), which may be used for any purpose with attribution. The app credits them on screen. The scan was not made by this app's photo reconstruction. Signed-out visitors get five invented, labeled example memories. Picking one moves the view there and dims the rest. Search by meaning moved into the find panel; its opt-in and disclosure are unchanged. Backend code did not change.
 
 Browser tests cover the example memories, finding, local files, reference photos, a room that fails to load and missing WebGL. Writing, correcting, deleting and searching were checked against stand-in data only. The signed-in flow with the real backend, a real Supermemory search, and speed on real graphics hardware and phones remain unverified.
+
+## 2026-12-30 — Synced main before continuing integrations
+
+Pulled the 14-commit update through d181ff2, preserving the unfinished local batch separately. Adapted voice, Photon text intake, Composio OAuth and Sentry hooks to the current room interface and data model. Kept the real-room scene and its new navigation intact. Extended planned contribution fields compatibly and reused shared membership/version checks.
+
+TypeScript and lint pass. No photo tests or live provider tests ran. No spending. Missing free account setup still blocks AssemblyAI, Photon, Composio and Sentry; Gmail search found Sentry verification messages but no API keys. Existing-browser control is still unavailable. These integrations are wired, not verified.
