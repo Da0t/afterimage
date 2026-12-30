@@ -9,8 +9,12 @@
  */
 
 import type * as assets from "../assets.js";
+import type * as captureReviews from "../captureReviews.js";
 import type * as http from "../http.js";
 import type * as lib_access from "../lib/access.js";
+import type * as lib_capture from "../lib/capture.js";
+import type * as lib_captureFields from "../lib/captureFields.js";
+import type * as lib_failures from "../lib/failures.js";
 import type * as lib_files from "../lib/files.js";
 import type * as invitations from "../invitations.js";
 import type * as lib_people from "../lib/people.js";
@@ -34,8 +38,12 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   assets: typeof assets;
+  captureReviews: typeof captureReviews;
   http: typeof http;
   "lib/access": typeof lib_access;
+  "lib/capture": typeof lib_capture;
+  "lib/captureFields": typeof lib_captureFields;
+  "lib/failures": typeof lib_failures;
   "lib/files": typeof lib_files;
   invitations: typeof invitations;
   "lib/people": typeof lib_people;

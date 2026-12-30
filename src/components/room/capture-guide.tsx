@@ -7,7 +7,7 @@ export default function CaptureGuide() {
         <ol>
           <li>Pick one room you have permission to photograph.</li>
           <li>
-            Take 8 to 16 photos from different spots, each overlapping the last.
+            Take 20 to 40 photos from different spots, each overlapping the last.
           </li>
           <li>Leave the furniture and the lights alone until you finish.</li>
           <li>Keep photos from different years in separate folders.</li>

@@ -9,7 +9,7 @@ No payment methods, purchases, upgrades or automatic top-ups are authorized. Int
 | Supermemory | Afterimage Free workspace/key configured locally and on Convex dev | Already present; room opt-in stays off | No usage tests performed |
 | AssemblyAI | App voice flow wired; signup returned authorization error | `ASSEMBLYAI_API_KEY`, `ASSEMBLYAI_FREE_ACCESS_CONFIRMED=true` on Convex dev | https://www.assemblyai.com/dashboard/signup |
 | Photon | Text intake wired; project/agent/webhook not configured | `PHOTON_SIGNING_SECRET`, `PHOTON_WEBHOOK_ID`, `PHOTON_FREE_ACCESS_CONFIRMED=true` on Convex dev | https://app.photon.codes/ |
-| Sentry | Viewer/capture hooks wired; account/project not confirmed | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED=true` in ignored local env | https://sentry.io/signup/?plan=am3_f |
+| Sentry | Failure reports wired and tested locally; account/project not confirmed | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED=true` in ignored local env and on Convex dev | https://sentry.io/signup/?plan=am3_f |
 | Composio | User-scoped connection discovery and OAuth link wired; account not configured | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID`, `COMPOSIO_FREE_ACCESS_CONFIRMED=true` in ignored local env | https://platform.composio.dev/ |
 | Daytona | Not needed for current local CPU reconstruction | None | No sandbox execution or credits needed |
 | Hedra | Optional derivative animation deferred; no confirmed no-cost API allowance | None for current product | Do not enable generation |
@@ -29,7 +29,9 @@ Create a read-only photo-source auth configuration. The app obtains the user ID 
 
 ## Sentry
 
-Use a free Developer project without adding billing. No replay, private media, transcripts, signed URLs, error payloads or identity details are included. The app only sends allow-listed error codes when configured; no telemetry test has been sent.
+Use a free Developer project without adding billing. No replay, private media, transcripts, signed URLs, error payloads or identity details are included. The app only sends the pairs of words listed in `convex/lib/failures.ts`; no telemetry test has been sent.
+
+To check it live: create a Next.js project on the free plan, copy its DSN, set both variables in `.env.local` and restart `pnpm dev`. Under Open a scene, choose a text file renamed to `broken.spz`. One issue named `viewer.failed` with the tag `reason: scene-file` should arrive. For transcription, set both variables on Convex dev with `npx convex env set`.
 
 ## Browser blocker
 
