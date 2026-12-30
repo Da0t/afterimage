@@ -21,11 +21,12 @@ export default function Spots({
 }: {
   overlay: RefObject<HTMLDivElement | null>;
 }) {
-  const { markers, selectedId, select, focus, draft } = useRoomState();
+  const { markers, selectedId, select, focus, draft, photo } = useRoomState();
   return (
     <>
       <SceneView />
-      <div className="spots" ref={overlay}>
+      {/* Spots belong to the 3D view. On a photo they would point at nothing. */}
+      <div className="spots" ref={overlay} hidden={!!photo}>
         {markers.map((marker) => (
           <button
             key={marker.id}

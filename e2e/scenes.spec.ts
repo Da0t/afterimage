@@ -124,14 +124,11 @@ test("levels a scan lying on its side from one click on the floor", async ({
   await expect(page.locator(".leveling")).toHaveCount(0);
   await expect(panel(page)).toBeVisible();
 
-  // The floor now stands upright on the right of the picture.
+  // The floor stands upright here, bare between the chairs and the table.
   await button(page, "Level the floor").click();
-  for (const x of [0.8, 0.75, 0.7, 0.85, 0.65, 0.9, 0.25, 0.2]) {
-    await page.mouse.click(...(await inPicture(page, x, 0.45)));
-    if (!(await page.locator(".leveling").count())) break;
-  }
+  await page.mouse.click(...(await inPicture(page, 0.62)));
   await expect(page.locator(".leveling")).toHaveCount(0);
-  expect(await lean(page, "z", 90)).toBeLessThan(4);
+  expect(await lean(page, "z", 90)).toBeLessThan(2);
   await button(page, "Undo").click();
   expect((await frame(page)).equals(crooked)).toBe(true);
 });

@@ -168,14 +168,17 @@ export function useScene({ hold = false } = {}) {
     [openFile],
   );
 
-  /** Opens what someone picked: a scene, its view.json, or both together. */
+  /**
+   * Opens what someone picked: a scene, its view.json, or both together. Resolves
+   * to the scene file when it opened.
+   */
   const openPicked = useCallback(
-    async (files: File[]) => {
+    async (files: File[]): Promise<File | null> => {
       const views = files.filter(isViewFile),
         scenes = files.filter((file) => !isViewFile(file));
       if (scenes.length > 1 || views.length > 1) {
         setError("Choose one scene at a time.");
-        return;
+        return null;
       }
       let view: Pose | undefined;
       if (views.length)
@@ -183,13 +186,15 @@ export function useScene({ hold = false } = {}) {
           view = poseSchema.parse(JSON.parse(await views[0].text()));
         } catch {
           setError("This view file cannot be read.");
-          return;
+          return null;
         }
-      if (scenes.length) await openFile(scenes[0], {}, view);
-      else if (view && engine.current?.arrangement()) {
+      if (scenes.length)
+        return (await openFile(scenes[0], {}, view)) ? scenes[0] : null;
+      if (view && engine.current?.arrangement()) {
         setError("");
         engine.current.setStartView(view);
       } else if (view) setError("Open the scene first, then its view file.");
+      return null;
     },
     [openFile],
   );
