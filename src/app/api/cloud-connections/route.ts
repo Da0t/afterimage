@@ -1,4 +1,4 @@
-import { authorizedRoom } from "@/server/authorized-room";
+import { authorizedRoom, refusal } from "@/server/authorized-room";
 import { listUserCloudConnections } from "@/server/integrations/cloud-connections";
 export async function GET() {
   try {
@@ -8,7 +8,9 @@ export async function GET() {
       { count: result.items?.length ?? 0 },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    const refused = refusal(error);
+    if (refused) return refused;
     return Response.json(
       { error: "Cloud imports are not configured for this room." },
       { status: 503 },

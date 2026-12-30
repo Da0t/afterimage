@@ -1,4 +1,5 @@
 "use client";
+import "./connections.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { connectionDefinitions } from "@/lib/connections";
@@ -8,13 +9,20 @@ type Connection = (typeof connectionDefinitions)[number] & {
 };
 export default function Connections() {
   const [items, setItems] = useState<Connection[]>([]),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [signedOut, setSignedOut] = useState(false);
   useEffect(() => {
     let active = true;
     void fetch("/api/connections")
       .then(async (response) => {
-        if (!response.ok) throw new Error("Sign in to view your connections.");
-        return response.json();
+        const data = await response.json().catch(() => null);
+        if (response.status === 401) {
+          if (active) setSignedOut(true);
+          throw new Error("Sign in to view your connections.");
+        }
+        if (!response.ok || !data)
+          throw new Error(data?.error ?? "Could not load your connections.");
+        return data;
       })
       .then((data) => {
         if (active) setItems(data);
@@ -33,7 +41,7 @@ export default function Connections() {
       <p>Free accounts only. No purchases, upgrades or automatic top-ups.</p>
       {error && (
         <p role="alert">
-          {error} <a href="/sign-in">Sign in</a>
+          {error} {signedOut && <a href="/sign-in">Sign in</a>}
         </p>
       )}
       <div className="connection-grid">

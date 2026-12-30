@@ -1,5 +1,5 @@
 import { captureReviewWorkflow } from "@/mastra/workflows/capture-review";
-import { authorizedRoom } from "@/server/authorized-room";
+import { authorizedRoom, refusal } from "@/server/authorized-room";
 import { reportFailure } from "@/server/integrations/monitoring";
 import { z } from "zod";
 const input = z.object({
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
     return new Response("Origin rejected", { status: 403 });
   try {
     const { room } = await authorizedRoom();
-    const parsed = input.safeParse(await request.json());
+    const parsed = input.safeParse(await request.json().catch(() => null));
     if (!parsed.success)
       return Response.json(
         { error: "Choose a date group and 1 to 100 photos." },
@@ -26,11 +26,13 @@ export async function POST(request: Request) {
       { guidance: result.result.guidance },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (error) {
+    const refused = refusal(error);
+    if (refused) return refused;
     reportFailure("generation.failed");
     return Response.json(
-      { error: "Sign in and create your room before reviewing a capture." },
-      { status: 400 },
+      { error: "Could not review this capture. Try again." },
+      { status: 500 },
     );
   }
 }
