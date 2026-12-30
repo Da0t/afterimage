@@ -1,23 +1,25 @@
+import Disclosure from "../disclosure";
+
 export default function CaptureGuide() {
   return (
-    <details className="capture-guide">
-      <summary>How to capture a room</summary>
+    <Disclosure title="How to photograph a room" className="capture-guide">
       <div>
-        <p>Choose one room you have permission to photograph.</p>
         <ol>
-          <li>Take 8 to 16 overlapping photos from different positions.</li>
-          <li>Keep furniture and lighting consistent during capture.</li>
+          <li>Pick one room you have permission to photograph.</li>
           <li>
-            Include shared details in neighboring views so they can be matched.
+            Take 8 to 16 photos from different spots, each overlapping the last.
           </li>
-          <li>Keep photos from different years in separate groups.</li>
-          <li>Keep the original files and note an approximate date.</li>
+          <li>Leave the furniture and the lights alone until you finish.</li>
+          <li>Keep photos from different years in separate folders.</li>
+          <li>
+            Save the originals and write down roughly when they were taken.
+          </li>
         </ol>
-        <p>
-          Photos are not reconstructed in this prototype. Generation is disabled
-          under the zero-spending rule.
+        <p className="hint">
+          The app cannot turn photos into a room yet. The README explains how to
+          do it on your own computer.
         </p>
       </div>
-    </details>
+    </Disclosure>
   );
 }

@@ -1,52 +1,74 @@
-.connections-page {
-  max-width: 1040px;
-  margin: auto;
-  padding: 40px 24px;
+.connections {
+  padding: 0 var(--margin) 48px;
 }
-.connections-page h1 {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  margin: 24px 0 8px;
-}
-.connections-page > p {
-  color: var(--muted);
-}
-.connection-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+.connections > header {
+  display: flex;
+  align-items: center;
   gap: 16px;
-  margin-top: 28px;
+  padding-top: 16px;
+  margin-bottom: 40px;
 }
-.connection-grid section {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 10px;
-  padding: 20px;
-}
-.connection-grid h2 {
-  font-size: 15px;
+.connections > header strong {
+  font-size: 1.1875rem;
   font-weight: 600;
-  margin: 0 0 12px;
 }
-.connection-grid p {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin: 10px 0;
-}
-.connection-grid .connection-status {
-  color: #d4dece;
-}
-.connection-grid a {
-  display: inline-block;
+.connections > p {
+  max-width: 68ch;
   margin-top: 12px;
-  color: var(--accent);
+  color: var(--soft);
 }
-.connection-grid summary {
-  padding: 10px 0;
+.connections table {
+  width: 100%;
+  margin-top: 24px;
+  border-collapse: collapse;
+  text-align: left;
 }
-.connection-grid code {
-  font-size: 10px;
+.connections :is(th, td) {
+  padding: 8px 24px 8px 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-weight: 400;
+}
+.connections th {
+  font-weight: 600;
+}
+.connections thead th {
+  border-color: var(--control);
+}
+.connections td:nth-child(3) {
+  width: 27%;
+}
+.connections summary {
+  min-height: 24px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.connections details > :not(summary) {
+  margin-top: 8px;
+}
+.connections code {
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
+}
+@media (max-width: 800px) {
+  .connections thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .connections :is(tr, th, td) {
+    display: block;
+    width: auto !important;
+  }
+  .connections tbody tr {
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .connections tbody :is(th, td) {
+    padding: 0 0 4px;
+    border: 0;
+  }
+  .connections summary {
+    min-height: 48px;
+    line-height: 48px;
+  }
 }

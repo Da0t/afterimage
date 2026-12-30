@@ -2,11 +2,18 @@
 import "./connections.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Disclosure from "@/components/disclosure";
 import { connectionDefinitions } from "@/lib/connections";
 type Connection = (typeof connectionDefinitions)[number] & {
   configured: boolean;
   enabled: boolean;
 };
+function status({ keys, configured, enabled }: Connection) {
+  if (!keys.length) return "No keys needed";
+  if (!configured) return "Keys missing";
+  return enabled ? "Keys added, free plan confirmed" : "Keys added";
+}
+
 export default function Connections() {
   const [items, setItems] = useState<Connection[]>([]),
     [error, setError] = useState(""),
@@ -35,47 +42,65 @@ export default function Connections() {
     };
   }, []);
   return (
-    <main className="connections-page">
-      <Link href="/">Back to room</Link>
+    <main className="connections">
+      <header>
+        <strong>Afterimage</strong>
+        <Link href="/">Back to the room</Link>
+      </header>
       <h1>Connections</h1>
-      <p>Free accounts only. No purchases, upgrades or automatic top-ups.</p>
+      <p>
+        The outside services this copy can use. Every one runs on a free
+        account, and nothing here can buy or upgrade a plan.
+      </p>
       {error && (
-        <p role="alert">
+        <p role="alert" className="problem">
           {error} {signedOut && <a href="/sign-in">Sign in</a>}
         </p>
       )}
-      <div className="connection-grid">
-        {items.map((item) => (
-          <section key={item.name}>
-            <h2>{item.name}</h2>
-            <p>{item.purpose}</p>
-            <p className="connection-status">
-              {item.configured ? "Credentials present" : "Setup incomplete"}
-              {item.enabled ? ". Free-access flag enabled" : ""}
-            </p>
-            <p>{item.stage}</p>
-            {!!item.keys.length && (
-              <details>
-                <summary>Configuration names</summary>
-                <ul>
-                  {item.keys.map((key) => (
-                    <li key={key}>
-                      <code>{key}</code>
-                    </li>
-                  ))}
-                </ul>
-                <p>
-                  Keep values in your local environment file. Do not paste keys
-                  into chat or Git.
-                </p>
-              </details>
-            )}
-            <a href={item.signup} target="_blank" rel="noreferrer">
-              Provider setup
-            </a>
-          </section>
-        ))}
-      </div>
+      {items.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Used for</th>
+              <th scope="col">Setup</th>
+              <th scope="col">What works today</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.name}>
+                <th scope="row">
+                  <a href={item.signup} target="_blank" rel="noreferrer">
+                    {item.name}
+                  </a>
+                </th>
+                <td>{item.purpose}</td>
+                <td>
+                  {item.keys.length ? (
+                    <Disclosure title={status(item)}>
+                      <ul>
+                        {item.keys.map((key) => (
+                          <li key={key}>
+                            <code>{key}</code>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="hint">
+                        Put the values in your local environment file. Never
+                        paste them into chat or Git.
+                      </p>
+                    </Disclosure>
+                  ) : (
+                    status(item)
+                  )}
+                </td>
+                <td>{item.stage}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </main>
   );
 }

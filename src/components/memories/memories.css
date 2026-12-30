@@ -1,182 +1,312 @@
-.memories {
+/* The words of one memory, or what to do next, over the dark floor. */
+.words {
   position: absolute;
-  left: 32px;
-  top: 104px;
-  width: 300px;
-  max-height: calc(100svh - 220px);
-  overflow: auto;
-  scrollbar-width: thin;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: 0 12px 36px #0002;
+  z-index: 2;
+  left: var(--margin);
+  bottom: calc(var(--rail) + 24px);
+  width: min(680px, calc(100% - var(--side) - 2 * var(--margin)));
+  /* The empty part of the box must not block the room. */
+  pointer-events: none;
 }
-.panel-heading {
-  margin-bottom: 18px;
+.words :is(button, a, input, textarea, blockquote, p, h1, .earlier) {
+  pointer-events: auto;
 }
-.panel-heading h2 {
-  font-size: 14px;
+.opening {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.opening h1 {
+  max-width: 20ch;
+}
+.opening p {
+  max-width: 52ch;
+  color: var(--soft);
+}
+.opening .actions {
+  margin-top: 12px;
+}
+
+/* A memory is the largest text on the page. */
+.reading {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.when {
+  color: var(--soft);
+}
+.when strong {
+  margin-right: 8px;
+  color: var(--accent);
   font-weight: 600;
+}
+.reading blockquote {
+  margin: 8px 0 0;
+  max-width: 30ch;
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
   letter-spacing: -0.015em;
-  margin: 0;
+  text-wrap: pretty;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.panel-heading > span {
-  font-size: 11px;
-  color: var(--muted);
+.reading blockquote[data-long="true"] {
+  max-width: 56ch;
+  max-height: 32svh;
+  overflow: auto;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
 }
-.memories p {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin: 10px 0;
+.confirm {
+  display: grid;
+  gap: 12px;
 }
-.memories p:empty {
-  display: none;
+.earlier {
+  display: grid;
+  gap: 8px;
+  max-height: 24svh;
+  overflow: auto;
 }
-.account {
+.earlier li {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 1fr);
+  gap: 16px;
+}
+.earlier span {
+  color: var(--soft);
+}
+
+/* Writing happens where reading does. */
+.fields {
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fields .words-field {
+  color: var(--soft);
+}
+.fields textarea {
+  height: 92px;
+  padding: 10px 14px;
+  resize: none;
+  color: var(--text);
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+.fields .details {
+  display: grid;
+  grid-template-columns: minmax(0, 224px) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px 24px;
+}
+.fields .details label {
+  color: var(--soft);
+}
+.fields .details > p {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+/* Every memory on one line of years. */
+.years {
+  position: absolute;
+  z-index: 2;
+  inset: auto calc(var(--side) + var(--margin)) 0 var(--margin);
+  height: var(--rail);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-bottom: 14px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  color: var(--muted);
+  gap: 16px;
 }
-.account button {
-  min-height: 30px;
-  font-size: 11px;
-  padding: 5px 10px;
+.years:empty {
+  display: none;
 }
-.memories label {
-  display: block;
-  margin: 16px 0;
-  font-size: 12px;
-  font-weight: 500;
-}
-.memories textarea,
-.memories input {
-  display: block;
-  margin-top: 7px;
-  width: 100%;
-  background: #121715;
-  border: 1px solid #ffffff25;
-  border-radius: 6px;
-  padding: 10px 11px;
-  color: #e7e9e5;
-  font-weight: 400;
-}
-.memories textarea {
-  min-height: 104px;
-  resize: vertical;
-}
-.memories input::placeholder,
-.memories textarea::placeholder {
-  color: #7e8a83;
-}
-.memories form > button {
-  width: 100%;
-  background: var(--accent);
-  color: #182119;
-  border-color: var(--accent);
-  font-weight: 500;
-}
-.memories form > button:hover {
-  background: #e4ecdf;
-}
-.memories ul {
-  list-style: none;
-  padding: 0;
-  margin: 20px 0 0;
-  border-top: 1px solid var(--border);
-}
-.memory-item {
-  display: block;
-  width: 100%;
-  text-align: left;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  padding: 14px 0;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-}
-.memory-item:hover {
-  background: #ffffff06;
-}
-.memory-item > span {
-  font-size: 13px;
-  line-height: 1.6;
-}
-.memory-item small {
+.years ol {
+  position: relative;
+  flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.memories > a {
-  display: inline-flex;
-  margin-top: 4px;
-  color: var(--accent);
+.years li {
+  position: relative;
+  flex: 0 0 24px;
 }
-@media (max-width: 700px) {
-  .memories {
-    left: 16px;
-    top: 124px;
-    width: min(300px, calc(100vw - 32px));
-    max-height: calc(100svh - 236px);
-  }
-  .memories:focus-within {
-    z-index: 1;
-  }
+.years li[data-labeled="true"]:not(:last-child) {
+  min-width: 52px;
 }
-.memory-actions {
+/* The line itself. It runs from the first mark to the last. */
+.years li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--control);
+}
+.years li:last-child {
+  flex-basis: 52px;
+}
+.years ol button {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 56px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.years ol button:focus-visible {
+  outline-offset: -2px;
+}
+.years ol button::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: 2px;
+  height: 15px;
+  background: var(--soft);
+  transition: background-color 150ms ease-out;
+}
+.years ol span {
+  position: absolute;
+  top: 32px;
+  left: 0;
+  color: var(--soft);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+}
+.years ol button:is(:hover, :active) {
+  background: none;
+}
+.years ol button:hover::before {
+  background: var(--text);
+}
+.years ol button:hover span {
+  color: var(--text);
+}
+.years ol button[aria-pressed="true"]::before {
+  top: 6px;
+  width: 3px;
+  height: 21px;
+  background: var(--accent);
+}
+.years ol [aria-pressed="true"] span {
+  color: var(--text);
+  font-weight: 600;
+}
+.steps {
+  display: flex;
+}
+.step {
+  width: 40px;
+  padding: 0;
+  color: var(--text);
+}
+
+/* The list, in the panel. Years line up, so it reads as a sequence. */
+.find {
   display: flex;
   gap: 8px;
-  padding: 8px 0;
 }
-.memory-actions button {
-  font-size: 11px;
-  min-height: 30px;
-  padding: 5px 9px;
+.index {
+  margin: 0 -12px;
 }
-.history {
-  font-size: 11px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--border);
+.index li button {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  background: none;
+  border: 0;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
 }
-.history summary {
-  padding: 8px 0;
+.index li button:hover {
+  background: var(--hover);
 }
-.history > div {
-  padding: 8px 0;
-  border-top: 1px solid var(--border);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+.index li button:focus-visible {
+  outline-offset: -2px;
 }
-.delete-confirm {
-  border: 1px solid #c79c8444;
-  border-radius: 6px;
-  padding: 10px;
+.index .year {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
 }
-.delete-confirm button {
-  margin: 4px 4px 4px 0;
+.index .line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
-.memories form button + button {
-  margin-top: 8px;
+.index [aria-pressed="true"] {
+  background: var(--hover);
 }
-.memory-item:focus-visible {
-  outline-offset: 0;
+.index [aria-pressed="true"] .year {
+  color: var(--accent);
+  font-weight: 600;
 }
-.memories li[data-selected="true"] {
-  background: #ffffff08;
-  border-left: 2px solid var(--accent);
-  padding-left: 10px;
+.settings {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
-.memories li {
-  scroll-margin: 12px;
+
+@media (max-height: 760px) and (min-width: 801px) {
+  .opening h1 {
+    font-size: 2.125rem;
+  }
+  .reading blockquote:not([data-long="true"]) {
+    font-size: 1.75rem;
+  }
+}
+@media (max-width: 800px) {
+  .words {
+    bottom: calc(var(--rail) + 12px);
+  }
+  .opening h1 {
+    font-size: 1.875rem;
+  }
+  .reading blockquote:not([data-long="true"]) {
+    font-size: 1.625rem;
+  }
+  .fields textarea {
+    font-size: 1.25rem;
+  }
+  .years {
+    gap: 8px;
+  }
+  .steps .step {
+    width: 44px;
+  }
+  .earlier li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+@media (max-width: 480px) {
+  .years > .primary span {
+    display: none;
+  }
+  .fields .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fields .details > p {
+    grid-row: auto;
+  }
 }

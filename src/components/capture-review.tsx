@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
+import Disclosure from "./disclosure";
 export default function CaptureReview() {
   const [count, setCount] = useState(8),
     [era, setEra] = useState(""),
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   return (
-    <details className="capture-guide">
-      <summary>Prepare a capture</summary>
+    <Disclosure title="Check your photo plan" className="capture-review">
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -27,8 +27,12 @@ export default function CaptureReview() {
           }
         }}
       >
+        <p className="hint">
+          Tells you whether you have enough photos. It looks at the count, not
+          the pictures.
+        </p>
         <label>
-          Photo count
+          How many photos
           <input
             type="number"
             min={1}
@@ -39,7 +43,7 @@ export default function CaptureReview() {
           />
         </label>
         <label>
-          Date group
+          When they were taken
           <input
             required
             maxLength={100}
@@ -48,14 +52,9 @@ export default function CaptureReview() {
             placeholder="For example, December 2026"
           />
         </label>
-        <button disabled={busy}>
-          {busy ? "Reviewing…" : "Review capture plan"}
-        </button>
+        <button disabled={busy}>{busy ? "Checking…" : "Check my plan"}</button>
         <p role="status">{message}</p>
-        <p>
-          This reviews photo count only. Images are not uploaded or analyzed.
-        </p>
       </form>
-    </details>
+    </Disclosure>
   );
 }

@@ -15,6 +15,7 @@
   "dependencies": {
     "@composio/core": "^0.36.0",
     "@daytona/sdk": "^2.22.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
     "@mastra/core": "^1.91.0",
     "@sentry/nextjs": "^11.30.0",
     "@sparkjsdev/spark": "^2.5.0",

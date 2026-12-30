@@ -26,12 +26,15 @@ export default function ReferencePhotos() {
       return;
     }
     setPhotos(
-      files.map((file) => ({ url: URL.createObjectURL(file), name: file.name })),
+      files.map((file) => ({
+        url: URL.createObjectURL(file),
+        name: file.name,
+      })),
     );
     setError("");
   }
   return (
-    <>
+    <section>
       <label className="upload">
         Reference photos
         <input
@@ -45,9 +48,12 @@ export default function ReferencePhotos() {
           }}
         />
       </label>
+      <p className="hint">
+        Up to three, to compare with the room beside them. They stay on this
+        device and do not change the room.
+      </p>
       {photos.length > 0 && (
         <div className="reference-photos">
-          <p>Local references only. These do not change the room.</p>
           {photos.map((photo) => (
             <figure key={photo.url}>
               <Image
@@ -63,6 +69,6 @@ export default function ReferencePhotos() {
           <button onClick={() => setPhotos([])}>Clear reference photos</button>
         </div>
       )}
-    </>
+    </section>
   );
 }
