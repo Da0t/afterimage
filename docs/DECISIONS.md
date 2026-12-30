@@ -10,7 +10,7 @@ The repo is now public. Free account integration work precedes provider/photo te
 
 ## Open decisions
 
-Stable imported-scene identity, private asset storage/lifecycle, useful invitations/revocation, a permitted capture set and real dated scene comparison remain unresolved. Do not claim these from placeholder folders or planned schema tables.
+Imported-scene identity, private asset storage, invitations/revocation and dated scene switching are now implemented through the merged PRs. Their combined live behavior, a permitted capture set and genuine historical comparison still need validation. Do not claim these from placeholder folders or planned schema tables.
 
 ## Interface style
 Chosen by the owner on December 30, 2026, after rejecting a light version with a drawn room.

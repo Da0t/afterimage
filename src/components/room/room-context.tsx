@@ -81,7 +81,10 @@ function useDefaultRoom() {
   const { isAuthenticated } = useConvexAuth();
   const rooms = useRooms();
   const { workspaceId } = choice;
-  const lost = !!workspaceId && !!rooms && !rooms.some((room) => room.workspaceId === workspaceId);
+  const lost =
+    !!workspaceId &&
+    !!rooms &&
+    !rooms.some((room) => room.workspaceId === workspaceId);
   return useQuery(
     api.memories.room,
     isAuthenticated && (rooms || !workspaceId)
@@ -93,5 +96,8 @@ function useDefaultRoom() {
 /** Every version of the open room. Has the same needs as useRoom. */
 export function useVersions() {
   const room = useDefaultRoom();
-  return useQuery(api.worlds.versions, room ? { workspaceId: room.workspaceId } : "skip");
+  return useQuery(
+    api.worlds.versions,
+    room ? { workspaceId: room.workspaceId } : "skip",
+  );
 }

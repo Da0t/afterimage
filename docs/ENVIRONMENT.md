@@ -11,6 +11,7 @@ Copy `.env.example` to `.env.local`, restrict permissions with `chmod 600 .env.l
 | Runtime | Variables | Meaning |
 | --- | --- | --- |
 | Next.js/browser build | `NEXT_PUBLIC_CONVEX_URL` | Public Convex cloud URL; never a credential |
+| Next.js/browser build | `NEXT_PUBLIC_CONVEX_SITE_URL` | Optional explicit HTTP actions origin for private files; falls back from the cloud URL to `.convex.site` |
 | Convex CLI | `CONVEX_DEPLOYMENT` | Deployment selector; configure your own checkout |
 | Next.js server | `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_COOKIE_PASSWORD` | AuthKit development configuration; keep key/cookie secret server-side |
 | Convex runtime | `WORKOS_CLIENT_ID` | Same development client ID, used by `convex/auth.config.ts` to validate JWTs |

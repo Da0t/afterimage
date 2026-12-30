@@ -21,7 +21,7 @@ Week 3 closes January 3, 2027 at 11:59 PM Pacific; Week 4 closes January 10 at 1
 | Build log | Present at [hackathon.md](../hackathon.md); current source evidence separated from historical tests |
 | Live app | No live frontend URL recorded; GitHub homepage is empty |
 | Registration and personal eligibility | Owner must confirm before submission |
-| Authenticated save/reload and collaboration | Owner browser and second-session verification pending |
+| Authenticated save/reload and collaboration | Invitations/roles and dated scene persistence merged; owner browser, real HTTP delivery and second-session verification pending |
 | Additional sponsor accounts | Several pending; see [status](SPONSORS.md) |
 | Photo-to-room demonstration | Not established for owner's room; testing paused by owner |
 | Asset provenance | Lounge attribution retained; ETH3D sample kit has NC-SA restrictions |

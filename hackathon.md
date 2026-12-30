@@ -13,7 +13,7 @@
 - **Auth:** WorkOS development; owner-session verification pending
 - **AI models:** no hosted generative model; AssemblyAI transcription wired but not provider-verified; optional local ALIKED/LightGlue reconstruction
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2026-12-30T10:59:08Z
+- **Last updated:** 2026-12-30T11:02:40Z
 
 ## Partner evidence
 
@@ -33,6 +33,12 @@ Stack includes application wiring, not a claim that all accounts are configured 
 Reconciled README, setup, sponsor status, roadmap, handoff and hackathon requirements against source and organizer references. Public repository verified through GitHub; homepage empty and no live app URL recorded. Kept the original brief as reference. Documented lounge attribution, distinct sample-photo restrictions, environment runtime placement and unresolved acceptance checks. Removed unused Daytona SDK from the active dependencies; no Daytona product use is claimed. Updated stale Connections labels to describe current wiring.
 
 Zero spending. No provider calls, account changes, photo/reconstruction jobs or browser tests during this audit. Static verification: `pnpm typecheck` and `pnpm lint` passed after the dependency removal and status-copy changes. Offline frozen-lockfile validation and local documentation links also passed. This audit commit skips CI to preserve the deferred testing phase; the workflow remains unchanged. Existing secret file remains ignored and its values were not printed. Latest owner order remains integrations first, then tests, then improvements. Browser transport and missing free accounts remain blockers. See `docs/HACKATHON.md` for submission gaps; this prototype is not yet submission-ready.
+
+## 2026-12-30 — Consolidate open pull requests
+
+Merged PRs #6, #5, #4 and #7 in dependency order into local main before publishing the combined result. Resolved overlapping room context, memory permissions, generated API declarations, HTTP routes, viewer monitoring and documentation. Kept private asset delivery alongside Photon intake, preserved dated scene selection and membership-loss fallback, and scoped recording/contribution tools to the scene on screen.
+
+Private stored scenes, dated selection, framing/leveling/picking, single-use invitations and membership controls now have merged source implementations. Prior PR CI was successful for #4/#5/#6; that historical evidence does not verify this combined tree. Current combined static typecheck and lint passed. Provider/photo/reconstruction/browser tests remain deferred; no backend deployment or paid calls occurred. Cleanup preserves original snapshot work in a local archive tag and removes only merged feature branches. CI is skipped for the merge batch to preserve the test pause.
 
 ## Historical archive
 

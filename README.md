@@ -21,8 +21,10 @@ For sign-in and persistence, configure ignored `.env.local` using [.env.example]
 
 | Area | Current capability | Limit |
 | --- | --- | --- |
-| Room | Three.js/Spark viewer, real lounge scan, local scene import, fallback image | Imported scenes lack stable identities and saved notes; no collision geometry |
+| Room | Three.js/Spark viewer, real lounge scan, local scene import, fallback image | Local previews stay on device; kept scenes have durable versions and notes; no furniture collision geometry |
 | Memories | Member-protected notes, dates, viewpoints, corrections, deletion, text/date filtering | Owner-session save/reload and second-session verification pending |
+| Sharing | One-use invitation links, roles, removal, member names and room switching | Live WorkOS return-to-invite and real multi-session checks pending |
+| Saved scenes | Private Convex files, dated versions, source photos, scene/era selection | Live backend file delivery, free transfer usage and physical devices unverified |
 | Voice | Private recording upload/playback, approval, durable AssemblyAI jobs and edited transcript | Free account/key and provider verification pending; 4 MB per recording |
 | Search | Supermemory opt-in, index lifecycle, workspace-scoped search and cleanup | Free key configured; live indexing/search not verified |
 | Contributions | Photon text pairing, deduplication and review inbox | Account/webhook setup pending; no photo/audio intake or outgoing sends |
@@ -31,7 +33,13 @@ For sign-in and persistence, configure ignored `.env.local` using [.env.example]
 | Monitoring | Opt-in sanitized Sentry codes for viewer/capture failures | Free project/DSN pending; no telemetry verification |
 | Reconstruction | Local COLMAP pipeline; optional local Brush splat training | Command-line workflow, no web upload-to-room service; room quality/hardware unproven |
 
-Sharing/invitation controls, scene switching across eras and historical geometry reconstruction are unfinished. Schema tables marked Planned are not features. Notes saved against the old synthetic study keep incompatible coordinates in the lounge. The built-in scene and example stories do not prove reconstruction or family collaboration.
+Sharing and dated scene switching are now implemented in code. Historical geometry reconstruction remains unproven. Schema tables marked Planned are not features. Notes saved against the old synthetic study keep incompatible coordinates in the lounge. The built-in scene and example stories do not prove reconstruction or family collaboration.
+
+## Keep and share a room
+
+Open a scene and choose **Keep it in the room** to save a dated version with up to ten source photos. Kept files use authenticated Convex HTTP actions and per-request membership checks. Current limits are 20 MB per stored scene, 10 MB per photo and 200 MB per room; these app limits do not guarantee staying within provider transfer allowances. Each dated scene has its own memories. The year line selects between them. Opening a file for a local preview is separate from explicitly uploading it.
+
+Under **People in**, the owner can create a single-use invitation link (valid seven days), change editor/viewer roles, cancel unused links and remove members. Names are chosen by members. Share the link yourself; the app sends no invitation email. These merged flows still need live backend and real signed-in browser verification. Do not demonstrate two scene versions as real historical evidence unless their captures support that claim.
 
 ## Tools and costs
 
@@ -51,9 +59,9 @@ These are static checks. **Current owner instruction: finish integrations before
 ## Source map
 
 - `src/scene/`: scene engine, input, labels, local loaders and `use-scene.ts` interface.
-- `src/components/room/`: room page and tools panel; `memories/`: note UI/search. `scenes/`, `sharing/` and `timeline/` contain placeholders.
+- `src/components/room/`: room page and tools panel; `memories/`: note UI/search. `scenes/`, `sharing/` and `timeline/` implement private scene storage, invitations and dated selection.
 - `convex/lib/access.ts`: shared authorization checks. `convex/schema.ts`: active and planned tables.
-- `convex/voice.ts`, `voiceProvider.ts`, `photon.ts`, `http.ts`: recording and contribution workflows.
+- `convex/voice.ts`, `voiceProvider.ts`, `photon.ts`, `http.ts`: recording and contribution workflows; the HTTP router also preserves private asset delivery. `assets.ts`/`worlds.ts` implement files and versions, `invitations.ts`/`members.ts` implement sharing.
 - `src/server/integrations/`: server-only provider adapters. `/connections`: configuration status, never secret values.
 - `scripts/`: [local reconstruction instructions](scripts/README.md) and [built-in scan provenance](scripts/room-scan/README.md).
 
