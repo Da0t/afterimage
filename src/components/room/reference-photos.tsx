@@ -49,8 +49,8 @@ export default function ReferencePhotos() {
         />
       </label>
       <p className="hint">
-        Compare up to three photos with the room. They stay on this device and
-        do not change the room.
+        Up to three, to compare with the room beside them. They stay on this
+        device and do not change the room.
       </p>
       {photos.length > 0 && (
         <div className="reference-photos">

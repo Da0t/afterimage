@@ -10,17 +10,17 @@ test("the Connections page says why it is empty", async ({ page }) => {
   await expect(page.locator("main p[role=alert]")).toContainText(notConfigured);
   // Sign-in cannot work here, so nothing should send people to it.
   await expect(page.getByRole("link", { name: "Sign in" })).toHaveCount(0);
-  await page.getByRole("link", { name: "Back to room" }).click();
+  await page.getByRole("link", { name: "Back to the room" }).click();
   await expect(page.getByLabel(/^Room viewer\./)).toBeVisible();
 });
 
 test("the capture review says why it cannot run", async ({ page }) => {
   await page.goto("/");
-  await page.getByText("Open a scene").click();
-  await page.getByText("Prepare a capture").click();
-  await page.getByLabel("Date group").fill("December 2026");
+  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByText("Check your photo plan").click();
+  await page.getByLabel("When they were taken").fill("December 2026");
   await page.getByRole("button", { name: "Check my plan" }).click();
-  await expect(page.locator(".capture-guide p[role=status]")).toHaveText(
+  await expect(page.locator(".capture-review p[role=status]")).toHaveText(
     notConfigured,
   );
 });

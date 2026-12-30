@@ -4,9 +4,14 @@ export type Viewpoint = {
   camera: number[];
   target: number[];
 };
-export type SceneMarker = Viewpoint & { id: string };
+/** A memory as the room needs it: where it is, and the words on its label. */
+export type SceneMarker = Viewpoint & {
+  id: string;
+  text: string;
+  memoryDate: string;
+};
 
-/** The synthetic study, a sparse point file or a splat file. */
+/** The model room, a sparse point file or a splat file. */
 export type SceneMode = "study" | "points" | "local";
 
 export type SceneListener = {
@@ -14,19 +19,21 @@ export type SceneListener = {
   onStatus: (status: string) => void;
   /** An empty string clears the error. */
   onError: (message: string) => void;
-  onSelectMarker: (id: string) => void;
 };
 
 /** Everything the interface may ask of the scene. Three.js stays behind it. */
 export type SceneEngine = {
   setMarkers: (markers: SceneMarker[]) => void;
-  /** Enlarges one marker. An empty string clears it. */
+  /** Gives one label the first claim on space. An empty string clears it. */
   select: (id: string) => void;
+  /** While placing, one click on the room picks the spot for a new memory. */
+  setPlacing: (placing: boolean) => void;
   showStudy: () => void;
   /** Opens a checked local file. Problems go to the listener, never to the caller. */
   open: (file: File) => Promise<void>;
   /** Null when the open scene cannot hold memories. */
   capture: () => Viewpoint | null;
+  /** Walks to a saved view. Jumps there when the person prefers less motion. */
   focus: (view: Viewpoint) => void;
   reset: () => void;
   dispose: () => void;

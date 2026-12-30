@@ -13,6 +13,8 @@ type RoomState = SceneControls & {
   /** What the person picked. Empty means their default room and its opening version. */
   choice: RoomChoice;
   choose: (choice: RoomChoice) => void;
+  /** The header corner where the memories panel puts signing in and out. */
+  account: HTMLElement | null;
 };
 
 const RoomContext = createContext<RoomState | null>(null);

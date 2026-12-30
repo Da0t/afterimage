@@ -4,12 +4,15 @@ import { createSceneEngine } from "./engine";
 import { validateScene } from "./limits";
 import type { SceneEngine, SceneMarker, SceneMode, Viewpoint } from "./types";
 
-/** Runs the scene inside `host` and exposes it as React state and stable actions. */
+/** Runs the scene in `host`, with labels in `overlay`, as React state and stable actions. */
 export function useScene() {
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<SceneEngine | null>(null);
   // Markers can arrive before the engine exists, so the latest ones are kept.
-  const markers = useRef<SceneMarker[]>([]);
+  const latestMarkers = useRef<SceneMarker[]>([]);
+  const overlay = useRef<HTMLDivElement>(null);
+  const [markers, showMarkers] = useState<SceneMarker[]>([]);
+  const [draft, setDraft] = useState<string | null>(null);
   const [mode, setMode] = useState<SceneMode>("study");
   const [status, setStatus] = useState("No scene file selected");
   const [error, setError] = useState("");
@@ -18,11 +21,10 @@ export function useScene() {
   useEffect(() => {
     let created: SceneEngine;
     try {
-      created = createSceneEngine(host.current!, {
+      created = createSceneEngine(host.current!, overlay.current!, {
         onMode: setMode,
         onStatus: setStatus,
         onError: setError,
-        onSelectMarker: select,
       });
     } catch {
       queueMicrotask(() =>
@@ -32,7 +34,7 @@ export function useScene() {
       );
       return;
     }
-    created.setMarkers(markers.current);
+    created.setMarkers(latestMarkers.current);
     engine.current = created;
     return () => {
       engine.current = null;
@@ -42,8 +44,12 @@ export function useScene() {
 
   useEffect(() => engine.current?.select(selectedId), [selectedId]);
 
+  const placing = draft !== null;
+  useEffect(() => engine.current?.setPlacing(placing), [placing]);
+
   const setMarkers = useCallback((items: SceneMarker[]) => {
-    markers.current = items;
+    latestMarkers.current = items;
+    showMarkers(items);
     engine.current?.setMarkers(items);
   }, []);
   const open = useCallback((file: File) => {
@@ -68,7 +74,11 @@ export function useScene() {
       /** The memory selected in the room or in a list. */
       selectedId,
       select,
+      markers,
       setMarkers,
+      /** The words being written, shown at the spot in view. Null when nobody is writing. */
+      draft,
+      setDraft,
       open,
       showStudy,
       reset,
@@ -80,7 +90,9 @@ export function useScene() {
       status,
       error,
       selectedId,
+      markers,
       setMarkers,
+      draft,
       open,
       showStudy,
       reset,
@@ -88,6 +100,6 @@ export function useScene() {
       capture,
     ],
   );
-  return { host, controls };
+  return { host, overlay, controls };
 }
 export type SceneControls = ReturnType<typeof useScene>["controls"];

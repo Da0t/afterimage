@@ -1,122 +1,221 @@
+/* The band under the picture: the caption, and every memory by year. */
 .memories {
-  grid-area: memories;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 24px;
+  grid-area: band;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 34%);
+  gap: 48px;
+  height: clamp(232px, 28svh, 272px);
+  padding: 16px var(--margin);
+}
+.caption,
+.index {
   min-width: 0;
-  padding: 24px;
+  min-height: 0;
+}
+/* The padding keeps focus outlines inside the scrolling edge. */
+.caption {
   overflow: auto;
-  border-left: 1px solid var(--border);
+  margin: -6px;
+  padding: 6px;
 }
-.memories > * {
-  max-width: 100%;
-}
-.memories p[role="status"]:empty {
-  display: none;
-}
-.memories :is(form, .panel-heading, ul, .find, .history) {
-  width: 100%;
-}
-.panel-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.panel-heading .plain {
-  margin-right: -8px;
-}
-/* The one large title sits low and left, away from the corner of the room. */
-.welcome {
+.opening {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
-  margin-top: auto;
-  padding: 24px 24px 24px 0;
+  gap: 8px;
 }
-.memories form {
+.opening h1 {
+  max-width: 34ch;
+}
+.opening p {
+  max-width: 68ch;
+}
+.opening .actions {
+  margin-top: 8px;
+}
+
+/* A memory is the largest text on the page. */
+.reading {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-height: 100%;
 }
-.memories ul {
-  list-style: none;
-  border-top: 1px solid var(--border);
+.when strong {
+  margin-right: 8px;
+  color: var(--red);
+  font-weight: 600;
 }
-.memories li {
-  border-bottom: 1px solid var(--border);
-  scroll-margin: 16px;
+.when {
+  color: var(--soft);
 }
-.memory-item {
-  display: block;
+.reading blockquote {
+  margin: 4px 0 0;
+  max-width: 48ch;
+  font-size: 1.75rem;
+  line-height: 1.25;
+  text-wrap: pretty;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.reading blockquote[data-long="true"] {
+  max-width: 68ch;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.reading > :is(.actions, .confirm) {
+  margin-top: auto;
+}
+.confirm {
+  display: grid;
+  gap: 8px;
+}
+.apart {
+  flex: 1;
+}
+.earlier {
+  display: grid;
+  gap: 8px;
+}
+.earlier li {
+  display: grid;
+  grid-template-columns: 136px minmax(0, 60ch);
+  gap: 16px;
+}
+.earlier span {
+  color: var(--soft);
+}
+
+/* Writing and correcting. */
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(224px, 288px);
+  gap: 24px;
+  height: 100%;
+}
+.fields .words {
+  display: flex;
+  flex-direction: column;
+}
+.fields textarea {
+  flex: 1;
+  min-height: 96px;
+  resize: none;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.fields .details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fields .actions {
+  margin-top: auto;
+}
+
+/* The list. Years line up, so it reads as a sequence. */
+.index {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.index-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+.find {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+.index ul {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+}
+.index li {
+  border-bottom: 1px solid var(--line);
+}
+.index li button {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 8px;
+  justify-content: start;
   width: 100%;
-  padding: 16px 0;
+  min-height: 32px;
+  padding: 0 8px;
   border: 0;
   border-radius: 0;
   font-weight: 400;
   text-align: left;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
-.memory-item:hover {
-  background: transparent;
+.index li button:focus-visible {
+  outline-offset: -3px;
 }
-.memory-item:focus-visible {
-  outline-offset: 0;
+.index .year {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
-.memory-text {
-  display: block;
-  font-family: var(--serif);
-  font-size: 1.125rem;
-  line-height: 1.5;
-  color: var(--muted);
-  transition: color 150ms ease-out;
+.index .line {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-:is(.memory-item:hover, [data-selected="true"]) .memory-text {
-  color: var(--text);
+.index li [aria-pressed="true"] {
+  background: var(--pressed);
+  font-weight: 600;
 }
-[data-selected="true"] .memory-text {
-  font-size: 1.5rem;
-  line-height: 1.35;
+.index li [aria-pressed="true"] .year {
+  color: var(--red);
 }
-.memory-item small {
-  display: block;
-  margin-top: 8px;
-  font-size: 0.875rem;
-  color: var(--muted);
+.band-problem {
+  grid-area: band;
+  padding: 16px var(--margin);
 }
-.memory-more {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-bottom: 16px;
-}
-.history {
-  font-size: 0.875rem;
-}
-.history > :not(summary) {
-  margin: 8px 0 16px;
-}
-.history blockquote {
-  margin: 0;
-  font-family: var(--serif);
-  font-size: 1rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-@media (max-width: 960px) {
+
+@media (max-width: 1000px) {
   .memories {
-    padding: 24px 16px 48px;
+    gap: 24px;
+  }
+}
+@media (max-width: 800px) {
+  .memories {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 32px;
+    height: auto;
+    padding-bottom: 48px;
+  }
+  .caption {
     overflow: visible;
-    border-left: 0;
   }
-  .welcome {
-    margin-top: 0;
-    padding: 0;
+  .reading {
+    min-height: 224px;
   }
-  /* Keeps a selected memory clear of the room, which stays at the top. */
-  .memories li {
-    scroll-margin-top: calc(48svh + 16px);
+  .opening h1,
+  .reading blockquote {
+    font-size: 1.5rem;
+  }
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    height: auto;
+  }
+  .fields textarea {
+    min-height: 120px;
+  }
+  .index ul {
+    overflow: visible;
+  }
+  .index li button {
+    min-height: 48px;
+  }
+  .earlier li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }

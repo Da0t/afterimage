@@ -1,192 +1,180 @@
 @import "tailwindcss";
 
 /*
- * One background, one border, one accent. The accent marks the main action on a
- * screen and nothing else. Spacing and control heights are multiples of 8px.
+ * The page is a photo print: white paper around one picture. Red marks the main
+ * action and the memory in view. It is the afterimage of the green walls, the
+ * color an eye keeps after looking at them. Spacing is in multiples of 8px.
  */
 :root {
-  color-scheme: dark;
-  --background: #0a0a0a;
-  --hover: #1a1a1a;
-  --border: #3a3a3a;
-  --text: #f2f2f0;
-  --muted: #a6a6a2;
-  --accent: #ffa88c;
-  --sans: "Geist Variable", system-ui, sans-serif;
-  /* Titles, and words a person wrote. */
-  --serif: "Newsreader Variable", Georgia, serif;
-  background: var(--background);
-  color: var(--text);
-  font-family: var(--sans);
+  color-scheme: light;
+  --paper: #fafafa;
+  --pressed: #e9ecea;
+  --line: #c9d0cc;
+  --control: #7d8983;
+  --ink: #171c1a;
+  --soft: #4d5853;
+  --red: #b92e1c;
+  --red-dark: #8f2114;
+  --margin: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  /* Drawn for readers with low vision, and relatives of every age read this. */
+  font-family: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
   font-size: 100%;
-  line-height: 1.6;
+  line-height: 1.5;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  font-size: 0.9375rem;
 }
 h1 {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: 2.5rem;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 h2 {
-  font-size: 1.25rem;
+  font-size: 1rem;
   font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
 }
 a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--muted);
-  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 a:hover {
-  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
 }
 button,
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   min-height: 40px;
   padding: 0 16px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 0.875rem;
+  background: var(--paper);
+  border: 1px solid var(--control);
+  border-radius: 3px;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
 }
-button:hover,
-.button:hover {
-  background: var(--hover);
+:is(button, .button):hover {
+  background: var(--pressed);
+}
+:is(button, .button):active {
+  background: var(--line);
 }
 .primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--background);
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
 }
-.primary:hover {
-  background: var(--text);
-  border-color: var(--text);
+.primary:hover,
+.primary:active {
+  background: var(--red-dark);
+  border-color: var(--red-dark);
 }
-.plain {
-  border-color: transparent;
+/* Tertiary: a word you can press. The underline appears when you can. */
+.quiet {
   padding: 0 8px;
-  color: var(--muted);
+  border-color: transparent;
 }
-.plain:hover {
-  color: var(--text);
+.quiet:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-button:disabled {
-  opacity: 0.5;
+.quiet:is([aria-expanded="true"], [aria-pressed="true"]) {
+  background: var(--pressed);
+}
+.danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+:is(button, .button):disabled {
+  background: var(--pressed);
+  border-color: var(--pressed);
+  color: var(--soft);
   cursor: default;
 }
 label {
   display: block;
-  font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 input:not([type="file"]),
 textarea {
   display: block;
   width: 100%;
   min-height: 40px;
-  margin-top: 8px;
-  padding: 7px 16px;
-  background: transparent;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 1rem;
+  padding: 7px 12px;
+  background: #fff;
+  border: 1px solid var(--control);
+  border-radius: 3px;
   font-weight: 400;
 }
-textarea {
-  min-height: 128px;
-  resize: vertical;
-  font-family: var(--serif);
-  font-size: 1.125rem;
+label > :is(input, textarea) {
+  margin-top: 4px;
+}
+:is(input, textarea):hover {
+  border-color: var(--ink);
 }
 ::placeholder {
-  color: var(--muted);
+  color: var(--soft);
   opacity: 1;
 }
 summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
   min-height: 40px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  list-style: none;
+  line-height: 40px;
+  font-weight: 600;
   cursor: pointer;
 }
-summary::-webkit-details-marker {
-  display: none;
+summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-summary svg {
-  color: var(--muted);
-}
-details[open] > summary svg {
-  rotate: 180deg;
-}
-svg {
-  flex: none;
-}
-:is(button, a, input, textarea, summary, canvas):focus-visible {
-  outline: 2px solid var(--text);
+:is(button, a, input, textarea, summary):focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 :is(button, .button, a, input, textarea, summary) {
-  -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   transition:
     background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    color 150ms ease-out,
-    text-decoration-color 150ms ease-out;
+    border-color 150ms ease-out;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 .hint {
-  font-size: 0.875rem;
-  color: var(--muted);
+  color: var(--soft);
 }
-.alert {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 0.875rem;
+.problem {
+  color: var(--red);
+  font-weight: 600;
 }
-.alert svg {
-  margin-top: 3px;
+[role="status"]:empty {
+  display: none;
 }
 .notice {
-  display: grid;
-  place-items: center;
-  min-height: 100svh;
-  color: var(--muted);
+  padding: 16px;
 }
 @media (pointer: coarse) {
   button,
   .button,
-  summary,
   input:not([type="file"]) {
     min-height: 48px;
+  }
+  summary {
+    min-height: 48px;
+    line-height: 48px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
