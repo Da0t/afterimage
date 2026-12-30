@@ -33,3 +33,7 @@ Recover supported same-browser access, finish only useful no-cost account config
 ## Latest sponsor setup attempt
 
 No new sponsor accounts, keys, billing resources or provider usage tests were created. Connected-tool discovery found no suitable sponsor provisioning tool. Bundled Browser recovery remains unavailable in this chat; do not use an alternate browser, profile, shell-driven browser control or hidden session data. Convex development synchronization succeeded and regenerated API declarations. Keep remaining AssemblyAI/Photon/Composio/Sentry account setup marked pending.
+
+## Bounded browser recovery / review checklist
+
+See [BROWSER-RECOVERY.md](BROWSER-RECOVERY.md). Installation paths exist and plugin is enabled; no verified reconnect procedure for the closed transport was found. Use one documented UI availability check, then the official support route if it still fails. Do not repeat restart/new-chat advice as a guaranteed repair. [SUBMISSION-CHECKLIST.md](SUBMISSION-CHECKLIST.md) maps organizer requirements to source evidence and missing acceptance checks; detailed score weights are not established.

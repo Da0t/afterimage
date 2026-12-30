@@ -33,3 +33,7 @@ This is an implementation/documentation audit, not a guarantee of eligibility, d
 Zero spending. Finish integrations before provider and photo tests. Use the existing signed-in browser and authorized Gmail for account verification; do not substitute a browser profile. Never publish secrets, private media or personal verification details. Label invented recollections, original evidence and inference separately. Obtain owner approval before deployment or submission.
 
 The current [partner reference](https://github.com/waynesutton/buildbreak/blob/main/skills/buildbreak/references/partners.md) includes more than the original eight optional sponsors. There is no requirement to integrate every sponsor. Use useful, source-backed integrations and do not inflate the stack with installed-only dependencies.
+
+## Review evidence
+
+The organizer confirms judges and agents inspect the repo/live app for partner use. No detailed public score weights were found in the sources checked. See [SUBMISSION-CHECKLIST.md](SUBMISSION-CHECKLIST.md) for required evidence, current gaps and our own acceptance gates; these gates are not presented as an official scoring rubric.

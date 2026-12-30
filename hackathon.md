@@ -3,17 +3,17 @@
 - **Project:** Afterimage
 - **Event:** Build Break
 - **What it does:** Room-view prototype with an attributed research scan, private spatial memories and optional voice, search and contribution workflows.
-- **Live app:** no frontend URL recorded
-- **Repo:** https://github.com/Da0t/afterimage (public)
-- **Frontend:** Next.js; no deployed frontend URL verified
+- **Live app:** not deployed
+- **Repo:** https://github.com/Da0t/afterimage
+- **Frontend:** not deployed
 - **Convex deployment:** https://harmless-peacock-116.convex.cloud
-- **Components:** none registered
+- **Components:** none
 - **Partner stack:** convex, workos, photon, composio, mastra, assemblyai, supermemory, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, scheduling, storage, identity and membership checks
-- **Auth:** WorkOS development; owner-session verification pending
-- **AI models:** no hosted generative model; AssemblyAI transcription wired but not provider-verified; optional local ALIKED/LightGlue reconstruction
+- **Auth:** WorkOS
+- **AI models:** assemblyai-stt-3-7 (wired, not provider-verified); local ALIKED/LightGlue reconstruction (optional)
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2026-12-30T11:05:42Z
+- **Last updated:** 2026-12-30T11:12:17Z
 
 ## Partner evidence
 
@@ -45,6 +45,12 @@ Private stored scenes, dated selection, framing/leveling/picking, single-use inv
 Synchronized the consolidated schema/functions to the existing Convex development project with type checking and code generation enabled. Private scene, invitation and sponsor wiring are now deployed to that development backend. AuthKit homepage was configured as localhost. Generated API declarations changed only in ordering. Deployment success is not live workflow verification.
 
 Browser execution, supported reset and bootstrap still fail with a closed transport. Both workspace folders are now accessible to the bundled runtime, so the earlier permission failure is not a current diagnosis. Gmail remains connected; Sentry verification mail found is expired. No new sponsor accounts/keys or paid resources were created. No provider/photo/reconstruction/browser tests ran. Remaining account provisioning is blocked on usable same-browser control. Static typecheck and lint were rerun after regeneration; see handoff for recovery context.
+
+## 2026-12-30 — Review requirements and bounded browser escalation
+
+Added `docs/SUBMISSION-CHECKLIST.md` mapping organizer requirements to evidence and unresolved acceptance checks, with source links. Confirmed the organizer describes repo/live-app review by judges and agents; no detailed public scoring weights were found. Normalized build-log header values to the organizer format and named the transcription model identifier from source, without claiming a model call was verified.
+
+Added `docs/BROWSER-RECOVERY.md` with one documented UI availability check, an explicit stop condition and the official support route/report. Plugin/helper presence is confirmed; the closed transport has no verified repair in the sources checked. No provider signups, keys, paid resources, photo jobs or functional tests occurred. Documentation links and diff formatting are checked separately.
 
 ## Historical archive
 

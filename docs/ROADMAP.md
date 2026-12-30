@@ -1,5 +1,7 @@
 # Build roadmap
 
+Use [SUBMISSION-CHECKLIST.md](SUBMISSION-CHECKLIST.md) for the requirement-to-evidence matrix and review acceptance gates. It distinguishes organizer rules from our engineering checks. Browser recovery has one bounded check and a support escalation in [BROWSER-RECOVERY.md](BROWSER-RECOVERY.md).
+
 ## Current order and constraints
 
 Finish useful sponsor integrations and free account setup first. Then verify providers and photo-to-room behavior, then improve from evidence. The owner's latest instruction pauses photo/reconstruction tests. Zero spending throughout. The built-in room is an attributed research scan, with invented example memories; it does not demonstrate this application's reconstruction.
