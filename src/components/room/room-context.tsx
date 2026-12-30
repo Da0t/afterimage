@@ -13,7 +13,8 @@ export type RoomChoice = {
 /** The room at one time: its scene, its date and what this person may do with it. */
 export type Version = FunctionReturnType<typeof api.worlds.versions>[number];
 /** One panel opens at a time. */
-export type OpenPanel = "find" | "scenes" | "people" | null;
+export type OpenPanel =
+  "find" | "scenes" | "people" | "memory" | "changes" | null;
 /**
  * The version whose scene is on screen. "opening" hides the picture, so a scene
  * is never shown with the memories of another time. "photo" is a photo in place

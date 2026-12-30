@@ -23,6 +23,7 @@ For sign-in and persistence, configure ignored `.env.local` using [.env.example]
 | --- | --- | --- |
 | Room | Three.js/Spark viewer, real lounge scan, local scene import, fallback image | Local previews stay on device; kept scenes have durable versions and notes; no furniture collision geometry |
 | Memories | Member-protected notes, dates, viewpoints, corrections, deletion, text/date filtering | Owner-session save/reload and second-session verification pending |
+| Evidence | Original photos behind memories, corrections suggested by others with review, several accounts of one moment side by side, a record of changes | Checked against a simulated backend only; live check pending |
 | Sharing | One-use invitation links, roles, removal, member names and room switching | Live WorkOS return-to-invite and real multi-session checks pending |
 | Saved scenes | Private Convex files, dated versions, source photos, scene/era selection | Live backend file delivery, free transfer usage and physical devices unverified |
 | Voice | Private recording upload/playback, approval, durable AssemblyAI jobs and edited transcript | Free account/key and provider verification pending; 4 MB per recording |
@@ -61,7 +62,7 @@ These are static checks. **Current owner instruction: finish integrations before
 - `src/scene/`: scene engine, input, labels, local loaders and `use-scene.ts` interface.
 - `src/components/room/`: room page and tools panel; `memories/`: note UI/search. `scenes/`, `sharing/` and `timeline/` implement private scene storage, invitations and dated selection.
 - `convex/lib/access.ts`: shared authorization checks. `convex/schema.ts`: active and planned tables.
-- `convex/voice.ts`, `voiceProvider.ts`, `photon.ts`, `http.ts`: recording and contribution workflows; the HTTP router also preserves private asset delivery. `assets.ts`/`worlds.ts` implement files and versions, `invitations.ts`/`members.ts` implement sharing.
+- `convex/voice.ts`, `voiceProvider.ts`, `photon.ts`, `http.ts`: recording and contribution workflows; the HTTP router also preserves private asset delivery. `corrections.ts`, `evidence.ts` and `activity.ts` implement suggested corrections, photos behind memories and the record of changes. `assets.ts`/`worlds.ts` implement files and versions, `invitations.ts`/`members.ts` implement sharing.
 - `src/server/integrations/`: server-only provider adapters. `/connections`: configuration status, never secret values.
 - `scripts/`: [local reconstruction instructions](scripts/README.md) and [built-in scan provenance](scripts/room-scan/README.md).
 

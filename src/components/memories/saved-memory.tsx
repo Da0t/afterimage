@@ -1,169 +1,262 @@
 "use client";
 import { useState } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
+import { useAccessToken } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../../convex/_generated/api";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { useRoomState } from "../room/room-context";
+import { reasonFor } from "../scenes/keep-scene";
 import MemoryFields, { type Draft } from "./memory-fields";
+import { called, count, type Person } from "./people";
+import { sendPhotos } from "./photos";
 import Reading from "./reading";
 
-/** A correction in progress. It remembers which version it started from. */
-export type Correction = Draft & { id: string; revision: number };
+/**
+ * Words in progress about a saved memory: a correction of one's own, one
+ * suggested to someone else, or another account of the same moment.
+ */
+export type Edit = Draft & {
+  id: Id<"memories">;
+  kind: "correct" | "suggest" | "tell";
+  /** The wording this started from. */
+  revision: number;
+  /** Photos that are in the room already, from a declined suggestion. */
+  keptPhotos?: Id<"assets">[];
+};
 
 export type Note = FunctionReturnType<typeof api.memories.list>[number];
 
-/** A saved memory, with correction and deletion for its author. */
+export const startEdit = (
+  kind: Edit["kind"],
+  note: Note,
+  words: Partial<Draft & Pick<Edit, "keptPhotos">> = kind === "tell"
+    ? {}
+    : { text: note.text, date: note.memoryDate },
+): Edit => ({
+  text: "",
+  date: "",
+  photos: [],
+  ...words,
+  kind,
+  id: note._id,
+  revision: note.revision ?? 0,
+});
+
+function bylineOf(note: Note, own: boolean, latest?: Person) {
+  const author = called({ name: note.authorName, you: own });
+  const line = note.sourceContributionId
+    ? `Sent in a message, added by ${author}`
+    : `Written by ${author}`;
+  // Nobody's name may stand alone over words someone else chose.
+  return note.history?.length && note.history.at(-1)!.changedBy !== note.author
+    ? `${line}, reworded by ${latest ? called(latest) : "someone else"}`
+    : line;
+}
+
+/** A saved memory with the accounts beside it, and writing about it. */
 export default function SavedMemory({
   note,
-  own,
-  canChange,
-  correction,
-  onCorrection,
+  others,
+  userId,
+  edit,
+  onEdit,
+  onOpen,
   onNext,
   onLeave,
 }: {
   note: Note;
-  own: boolean;
-  /** Authors lose this when the owner only lets them look. */
-  canChange: boolean;
-  correction: Correction | null;
-  onCorrection: (correction: Correction | null) => void;
+  /** The same moment, told by other people. */
+  others: Note[];
+  userId?: string;
+  edit: Edit | null;
+  onEdit: (edit: Edit | null) => void;
+  /** Opens another account of this moment. */
+  onOpen: (id: string) => void;
   onNext?: () => void;
-  /** Goes back to the whole room, also after this memory is deleted. */
+  /** Goes back to the whole room. */
   onLeave: () => void;
 }) {
-  const correct = useMutation(api.memories.correct),
-    remove = useMutation(api.memories.remove);
-  const [confirm, setConfirm] = useState(false),
-    [earlier, setEarlier] = useState(false),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const { panel, openPanel } = useRoomState();
+  const detail = useQuery(api.memories.detail, { memoryId: note._id });
+  const [done, setDone] = useState("");
+  const own = note.author === userId;
 
-  if (correction && canChange)
+  if (edit && detail?.can[ability[edit.kind]])
     return (
-      <MemoryFields
-        title="Correct this memory"
-        draft={correction}
-        onDraft={(draft) => onCorrection({ ...correction, ...draft })}
-        busy={busy}
-        submit="Save correction"
-        hint="The earlier wording is kept."
-        problem={error}
-        onCancel={() => {
-          setError("");
-          onCorrection(null);
-        }}
-        onSubmit={async () => {
-          setBusy(true);
-          setError("");
-          try {
-            await correct({
-              memoryId: note._id,
-              text: correction.text,
-              memoryDate: correction.date,
-              expectedRevision: correction.revision,
-            });
-            onCorrection(null);
-          } catch {
-            setError(
-              "Could not update. The memory may have changed. Cancel and reopen to try again.",
+      <EditMemory
+        note={note}
+        author={detail.author}
+        edit={edit}
+        onEdit={onEdit}
+        onDone={(id) => {
+          onEdit(null);
+          if (id) onOpen(id);
+          else if (edit.kind === "suggest")
+            setDone(
+              `Suggested. ${detail.author.name ?? "The author"} or the owner of the room can accept it.`,
             );
-          } finally {
-            setBusy(false);
-          }
         }}
       />
     );
 
-  const history = [...(note.history ?? [])].reverse();
+  const waiting =
+    detail?.suggestions.filter((item) => !item.declinedBy).length ?? 0;
+  const has = [
+    detail?.photos.length ? count(detail.photos.length, "photo") : "",
+    waiting ? count(waiting, "suggestion") : "",
+  ].filter(Boolean);
+  const start = (kind: Edit["kind"]) => {
+    setDone("");
+    onEdit(startEdit(kind, note));
+  };
   return (
     <Reading
       note={note}
-      byline={
-        own
-          ? "Written by you"
-          : `Written by ${note.authorName ?? "someone without a name"}`
-      }
+      byline={bylineOf(note, own, detail?.wordings.at(-1)?.by)}
+      others={others.map((other) => ({
+        id: other._id,
+        text: other.text,
+        memoryDate: other.memoryDate,
+        byline: bylineOf(other, other.author === userId),
+      }))}
+      onOther={onOpen}
     >
-      {confirm && canChange ? (
-        <div className="confirm">
-          <p>
-            Delete this memory and its earlier wordings? This cannot be undone.
-          </p>
-          <div className="actions">
-            <button
-              className="danger"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true);
-                setError("");
-                try {
-                  await remove({ memoryId: note._id });
-                  onLeave();
-                } catch {
-                  setError("Could not delete. Try again.");
-                  setBusy(false);
-                }
-              }}
-            >
-              Delete permanently
-            </button>
-            <button disabled={busy} onClick={() => setConfirm(false)}>
-              Keep memory
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="actions">
-          {onNext && <button onClick={onNext}>Next memory</button>}
-          <button className="quiet" onClick={onLeave}>
-            Back to the whole room
+      <div className="actions">
+        {onNext && <button onClick={onNext}>Next memory</button>}
+        <button className="quiet" onClick={onLeave}>
+          Back to the whole room
+        </button>
+        <button
+          className="quiet"
+          aria-expanded={panel === "memory"}
+          aria-controls="memory"
+          onClick={() => openPanel(panel === "memory" ? null : "memory")}
+        >
+          {has.length ? `Details, ${has.join(", ")}` : "Details"}
+        </button>
+        {detail?.can.correct && (
+          <button className="quiet" onClick={() => start("correct")}>
+            Correct
           </button>
-          {history.length > 0 && (
-            <button
-              className="quiet"
-              aria-expanded={earlier}
-              onClick={() => setEarlier(!earlier)}
-            >
-              Earlier wordings
-            </button>
-          )}
-          {canChange && (
-            <>
-              <button
-                className="quiet"
-                onClick={() =>
-                  onCorrection({
-                    id: note._id,
-                    text: note.text,
-                    date: note.memoryDate,
-                    revision: note.revision ?? 0,
-                  })
-                }
-              >
-                Correct
-              </button>
-              <button className="quiet" onClick={() => setConfirm(true)}>
-                Delete
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {error && (
-        <p role="alert" className="problem">
-          {error}
-        </p>
-      )}
-      {earlier && (
-        <ol className="earlier">
-          {history.map((entry, i) => (
-            <li key={i}>
-              <span>{entry.memoryDate}</span>
-              <q>{entry.text}</q>
-            </li>
-          ))}
-        </ol>
-      )}
+        )}
+        {detail?.can.suggest && (
+          <button className="quiet" onClick={() => start("suggest")}>
+            Suggest a correction
+          </button>
+        )}
+        {detail?.can.tellDifferently && (
+          <button className="quiet" onClick={() => start("tell")}>
+            I remember it differently
+          </button>
+        )}
+      </div>
+      <p role="status" className="hint">
+        {done}
+      </p>
     </Reading>
+  );
+}
+
+const ability = {
+  correct: "correct",
+  suggest: "suggest",
+  tell: "tellDifferently",
+} as const;
+
+function EditMemory({
+  note,
+  author,
+  edit,
+  onEdit,
+  onDone,
+}: {
+  note: Note;
+  author: Person;
+  edit: Edit;
+  onEdit: (edit: Edit | null) => void;
+  /** Gets the ID of a new memory, when one was made. */
+  onDone: (id?: Id<"memories">) => void;
+}) {
+  const { getAccessToken } = useAccessToken();
+  const correct = useMutation(api.memories.correct),
+    suggest = useMutation(api.corrections.suggest),
+    tell = useMutation(api.memories.tellDifferently);
+  const [busy, setBusy] = useState(false),
+    [problem, setProblem] = useState("");
+  const { kind } = edit;
+  const revision = note.revision ?? 0;
+  const changed = kind !== "tell" && revision !== edit.revision;
+  const name = author.name ?? "The author";
+  const words = {
+    correct: {
+      title: "Correct this memory",
+      submit: "Save correction",
+      hint: "The earlier wording is kept.",
+    },
+    suggest: {
+      title: "How should it read?",
+      submit: "Suggest it",
+      hint: `Nothing changes until ${name} or the owner of the room accepts.`,
+    },
+    tell: {
+      title: "How do you remember it?",
+      submit: "Save my account",
+      hint: edit.keptPhotos?.length
+        ? `Both accounts stay, side by side. This one keeps your ${count(edit.keptPhotos.length, "photo")}.`
+        : "Both accounts stay, side by side.",
+    },
+  }[kind];
+
+  async function send() {
+    const { text, date: memoryDate } = edit;
+    const memoryId = note._id;
+    if (kind === "correct") {
+      await correct({ memoryId, text, memoryDate, expectedRevision: revision });
+      return;
+    }
+    const photoAssetIds = [
+      ...(edit.keptPhotos ?? []),
+      ...(await sendPhotos(note.workspaceId, edit.photos, getAccessToken)),
+    ];
+    const answer = { memoryId, text, memoryDate, photoAssetIds };
+    if (kind === "tell") return await tell(answer);
+    await suggest({ ...answer, expectedRevision: revision });
+  }
+  return (
+    <MemoryFields
+      {...words}
+      about={
+        (kind === "tell" || changed) && (
+          <p className="answered">
+            {changed
+              ? "It was reworded while you were writing. It now reads: "
+              : `${author.you ? "You" : name} wrote: `}
+            <q>{note.text}</q>
+          </p>
+        )
+      }
+      draft={edit}
+      onDraft={(draft) => onEdit({ ...edit, ...draft })}
+      photoProblem={kind === "correct" ? undefined : setProblem}
+      busy={busy}
+      problem={problem}
+      onCancel={() => onEdit(null)}
+      onSubmit={async () => {
+        setBusy(true);
+        setProblem("");
+        try {
+          onDone(await send());
+        } catch (error) {
+          setProblem(
+            reasonFor(
+              error,
+              "Could not save. Your words are still here. Try again.",
+            ),
+          );
+          setBusy(false);
+        }
+      }}
+    />
   );
 }

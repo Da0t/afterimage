@@ -3,20 +3,31 @@ import "./memories.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { useAuth } from "@workos-inc/authkit-nextjs/components";
+import { useAccessToken, useAuth } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../../convex/_generated/api";
-import type { Doc } from "../../../convex/_generated/dataModel";
-import { useRoom, useRooms, useRoomState, useVersions } from "../room/room-context";
+import {
+  useRoom,
+  useRooms,
+  useRoomState,
+  useVersions,
+} from "../room/room-context";
+import { reasonFor } from "../scenes/keep-scene";
 import SidePanel from "../room/side-panel";
 import { erasOf } from "../timeline/eras";
+import AboutMemory from "./about-memory";
 import ExampleMemories from "./example-memories";
 import FileCaption from "./file-caption";
 import MemoryFields, { emptyDraft } from "./memory-fields";
 import MemoryIndex from "./memory-index";
+import { nextMoment, onePerMoment, otherAccounts } from "./moments";
 import { byYear, matching } from "./order";
-import SavedMemory, { type Correction, type Note } from "./saved-memory";
+import { count } from "./people";
+import { sendPhotos } from "./photos";
+import SavedMemory, { type Edit, type Note } from "./saved-memory";
 import SearchSettings from "./search-settings";
 import { useMeaningSearch, type RoomIds } from "./use-meaning-search";
+import { useVisit, type Place } from "./use-visit";
+import WhatChanged from "./what-changed";
 import Years from "./years";
 
 /** Memories under the picture, for visitors, new members and members. */
@@ -68,6 +79,7 @@ const none: Note[] = [];
 
 function RoomMemories({ room }: { room: RoomIds | null }) {
   const { user } = useAuth();
+  const { getAccessToken } = useAccessToken();
   const {
     file,
     shown: shownVersion,
@@ -75,10 +87,11 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     setMarkers,
     selectedId,
     select,
-    focus,
     reset,
     capture,
     setDraft,
+    panel,
+    openPanel,
   } = useRoomState();
   const inFile = !!file;
   const versions = useVersions();
@@ -93,13 +106,18 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   const start = useMutation(api.memories.start);
   const save = useMutation(api.memories.save);
   const search = useMeaningSearch(room, notes);
+  const goTo = useVisit(room);
+  const waiting = useQuery(
+    api.corrections.waiting,
+    room ? { workspaceId: room.workspaceId } : "skip",
+  );
 
   const add = useRef<HTMLButtonElement>(null);
   const [view, setView] = useState<"read" | "write">("read");
   const [settings, setSettings] = useState(false);
   // Both drafts live here, so looking at another memory does not lose them.
   const [draft, changeDraft] = useState(emptyDraft);
-  const [correction, setCorrection] = useState<Correction | null>(null);
+  const [edit, setEdit] = useState<Edit | null>(null);
   const [filter, setFilter] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -118,9 +136,16 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   );
   // The picture and the list always show the same memories.
   useEffect(() => {
-    setMarkers(inScene ? shown.map((note) => ({ ...note, id: note._id })) : []);
+    setMarkers(
+      inScene
+        ? onePerMoment(shown, selectedId).map((note) => ({
+            ...note,
+            id: note._id,
+          }))
+        : [],
+    );
     return () => setMarkers([]);
-  }, [shown, inScene, setMarkers]);
+  }, [shown, selectedId, inScene, setMarkers]);
 
   const writing = view === "write" && inScene && canWrite;
   useEffect(() => {
@@ -137,6 +162,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   function leave() {
     select("");
     reset();
+    if (panel === "memory") openPanel(null);
   }
   function stopWriting() {
     setProblem("");
@@ -144,10 +170,9 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     // The button is enabled again after the next paint.
     requestAnimationFrame(() => add.current?.focus());
   }
-  function visit(note: Doc<"memories">) {
+  function visit(note: Place) {
     setView("read");
-    select(note._id);
-    focus(note);
+    goTo(note);
   }
 
   if (inFile)
@@ -192,8 +217,13 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
       </section>
     );
 
-  const at = shown.findIndex((note) => note._id === selectedId);
   const selected = notes?.find((note) => note._id === selectedId);
+  const next = selected && nextMoment(selected, shown);
+  function startEditing(started: Edit | null) {
+    setEdit(started);
+    // On a phone the panel would cover the words.
+    if (started) openPanel(null);
+  }
   const entries = shown.map((note) => ({ ...note, id: note._id }));
   const byMeaning = !!search.state?.enabled;
   const addButton = (
@@ -234,6 +264,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
             submit="Save here"
             hint="Click anywhere in the room to move it."
             problem={problem}
+            photoProblem={setProblem}
             onCancel={stopWriting}
             onSubmit={async () => {
               const spot = capture();
@@ -245,16 +276,24 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
                   ...room,
                   ...spot,
                   text: draft.text,
-                  memoryDate: draft.date.trim() || "Unknown",
+                  memoryDate: draft.date,
+                  photoAssetIds: await sendPhotos(
+                    room.workspaceId,
+                    draft.photos,
+                    getAccessToken,
+                  ),
                 });
-                changeDraft({ ...draft, text: "" });
+                changeDraft({ ...draft, text: "", photos: [] });
                 setFilter("");
                 search.clear();
                 stopWriting();
                 select(id);
-              } catch {
+              } catch (error) {
                 setProblem(
-                  "Could not save. Your words are still here. Check your connection and try again.",
+                  reasonFor(
+                    error,
+                    "Could not save. Your words are still here. Check your connection and try again.",
+                  ),
                 );
               } finally {
                 setBusy(false);
@@ -265,15 +304,12 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
           <SavedMemory
             key={selected._id}
             note={selected}
-            own={selected.author === user?.id}
-            canChange={canWrite && selected.author === user?.id}
-            correction={correction?.id === selected._id ? correction : null}
-            onCorrection={setCorrection}
-            onNext={
-              shown.length > 1
-                ? () => visit(shown[(at + 1) % shown.length])
-                : undefined
-            }
+            others={otherAccounts(selected, notes!)}
+            userId={user?.id}
+            edit={edit?.id === selected._id ? edit : null}
+            onEdit={startEditing}
+            onOpen={select}
+            onNext={next && (() => visit(next))}
             onLeave={leave}
           />
         ) : !notes ? (
@@ -296,6 +332,30 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
                   ? "Write the first memory, then click the spot where it belongs."
                   : "You can look around. New memories appear here as people add them."}
             </p>
+            <div className="actions">
+              {waiting && waiting.length > 0 && (
+                <button
+                  onClick={() => {
+                    visit(waiting[0].memory);
+                    openPanel("memory");
+                  }}
+                >
+                  Answer {count(waiting.length, "suggested correction")}
+                </button>
+              )}
+              {notes.length > 0 && (
+                <button
+                  className="quiet"
+                  aria-expanded={panel === "changes"}
+                  aria-controls="changes"
+                  onClick={() =>
+                    openPanel(panel === "changes" ? null : "changes")
+                  }
+                >
+                  What changed
+                </button>
+              )}
+            </div>
           </div>
         )}
       </section>
@@ -315,6 +375,28 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
       >
         {notes && canWrite && !writing && addButton}
       </Years>
+      <SidePanel name="memory" title="About this memory">
+        {/* Photos are fetched when they are drawn, so not before it opens. */}
+        {panel === "memory" &&
+          (selected ? (
+            <AboutMemory
+              key={selected._id}
+              note={selected}
+              onEdit={startEditing}
+              onDeleted={leave}
+            />
+          ) : (
+            <p className="hint">Pick a memory to see where it comes from.</p>
+          ))}
+      </SidePanel>
+      <SidePanel name="changes" title="What changed">
+        {panel === "changes" && (
+          <WhatChanged
+            workspaceId={room.workspaceId}
+            onVisit={(place) => visit(place)}
+          />
+        )}
+      </SidePanel>
       <SidePanel name="find" title="Memories in this room">
         <form
           className="find"

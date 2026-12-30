@@ -8,7 +8,7 @@
   /* The empty part of the box must not block the room. */
   pointer-events: none;
 }
-.words :is(button, a, input, textarea, blockquote, p, h1, .earlier) {
+.words :is(button, a, input, textarea, blockquote, p, h1, label, ul) {
   pointer-events: auto;
 }
 .opening {
@@ -66,19 +66,158 @@
   display: grid;
   gap: 12px;
 }
-.earlier {
+
+/* The same moment, told by others. Beside the open account, or under it. */
+.words:has([data-shared="true"]) {
+  width: min(1080px, calc(100% - var(--side) - 2 * var(--margin)));
+}
+[data-shared="true"] .accounts {
+  display: grid;
+  grid-template-columns: minmax(0, 30fr) minmax(0, 24fr);
+  align-items: end;
+  gap: 24px 40px;
+}
+.accounts ul {
   display: grid;
   gap: 8px;
-  max-height: 24svh;
+  max-height: 36svh;
   overflow: auto;
 }
-.earlier li {
-  display: grid;
-  grid-template-columns: 136px minmax(0, 1fr);
-  gap: 16px;
+.accounts li button {
+  display: block;
+  width: 100%;
+  padding: 0 0 0 20px;
+  background: none;
+  border: 0;
+  border-left: 1px solid var(--control);
+  border-radius: 0;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
 }
-.earlier span {
+.accounts li button:hover {
+  border-color: var(--text);
+}
+.accounts li button:focus-visible {
+  outline-offset: -2px;
+}
+.accounts li strong {
+  color: var(--text);
+}
+.told {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: 1.25rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+/* Where a memory comes from, in the panel. */
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 16px;
+  overflow-wrap: anywhere;
+}
+.facts dt {
   color: var(--soft);
+}
+.panel :is(.wordings, .suggestions, .changes, ul.reference-photos) {
+  width: 100%;
+}
+.panel :is(.wordings, .suggestions, .changes) > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.panel .suggestions > li {
+  gap: 8px;
+}
+.panel blockquote {
+  margin: 0;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.panel .suggestions blockquote {
+  font-size: 1.125rem;
+}
+.panel s {
+  margin-right: 8px;
+  color: var(--soft);
+}
+.suggestions .reference-photos {
+  width: 100%;
+}
+.suggestions .reference-photos figure {
+  margin: 0;
+}
+ul.reference-photos figure {
+  margin-bottom: 0;
+}
+ul.reference-photos .actions {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.changes .quiet {
+  max-width: calc(100% + 24px);
+  margin: 0 -12px;
+}
+.changes .quiet span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.panel section > .quiet {
+  margin-left: -12px;
+}
+
+/* A button that is really a file field. */
+.panel .choose-photos,
+.choose-photos {
+  position: relative;
+  width: auto;
+}
+.choose-photos input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.choose-photos:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.choose-photos[data-disabled="true"] {
+  opacity: 0.6;
+}
+.chosen li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chosen span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.answered {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--soft);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.answered q {
+  color: var(--text);
 }
 
 /* Writing happens where reading does. */
@@ -101,7 +240,7 @@
 }
 .fields .details {
   display: grid;
-  grid-template-columns: minmax(0, 224px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 192px) minmax(0, 1fr);
   align-items: end;
   gap: 16px 24px;
 }
@@ -336,9 +475,16 @@
   .steps .step {
     width: 44px;
   }
-  .earlier li {
+  [data-shared="true"] .accounts {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+    gap: 16px;
+  }
+  .accounts ul {
+    max-height: 24svh;
+  }
+  .told {
+    font-size: 1.0625rem;
+    -webkit-line-clamp: 3;
   }
 }
 @media (max-width: 480px) {

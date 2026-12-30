@@ -15,6 +15,7 @@ import {
 } from "./lib/access";
 import { MAX_PHOTOS_PER_SCENE, MAX_SCENES_PER_ROOM } from "./lib/files";
 import { firstWorld, openingVersion } from "./lib/rooms";
+import { releasePhotos } from "./lib/evidence";
 import { deleteAsset, keepAsset } from "./assets";
 
 /**
@@ -272,15 +273,6 @@ export const removeVersion = mutation({
 
     const scene = await ctx.db.get("assets", version.sceneAssetId);
     await deleteAsset(ctx, version.sceneAssetId);
-    // The same photo can belong to two scenes. Anything else that starts using
-    // photos, such as memories, must be checked here too.
-    const inUse = new Set<Id<"assets">>();
-    for (const other of others) {
-      const asset =
-        other.sceneAssetId && (await ctx.db.get("assets", other.sceneAssetId));
-      for (const id of (asset && asset.parentAssetIds) || []) inUse.add(id);
-    }
-    for (const id of scene?.parentAssetIds ?? [])
-      if (!inUse.has(id)) await deleteAsset(ctx, id);
+    await releasePhotos(ctx, workspaceId, scene?.parentAssetIds ?? []);
   },
 });

@@ -3,6 +3,7 @@ import { mutation, query, internalMutation, env } from "./_generated/server";
 import type { QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { v, ConvexError } from "convex/values";
+import { record } from "./lib/activity";
 import { queueSearch } from "./searchQueue";
 export async function digest(value: string) {
   const bytes = await crypto.subtle.digest(
@@ -202,6 +203,11 @@ export const review = mutation({
         target: args.target,
       });
       await queueSearch(ctx, item.workspaceId, memoryId);
+      await record(ctx, user.subject, "added", {
+        _id: memoryId,
+        workspaceId: item.workspaceId,
+        versionId: item.versionId,
+      });
     }
     await ctx.db.patch("contributions", item._id, {
       status: args.approve ? "approved" : "rejected",

@@ -5,7 +5,10 @@ import type { SceneMarker } from "@/scene/types";
  * calls them examples. The two about the poster disagree on purpose: the app
  * keeps both sides of a family argument.
  */
-export const examples: SceneMarker[] = [
+export const examples: (SceneMarker & {
+  /** The other example about the same moment. */
+  toldBy?: string;
+})[] = [
   {
     id: "example-chair",
     text: "Grandma shelled peas in this chair with the radio on. Nobody else was allowed to sit in it.",
@@ -25,6 +28,7 @@ export const examples: SceneMarker[] = [
   {
     id: "example-poster",
     text: "The yellow poster covers a hole in the wall. My brother did it with a broom handle.",
+    toldBy: "example-poster-other",
     memoryDate: "Summer 2001",
     position: [-0.38, 1.18, -1.66],
     camera: [0.55, 1.45, 1.35],
@@ -33,6 +37,7 @@ export const examples: SceneMarker[] = [
   {
     id: "example-poster-other",
     text: "It was me with the broom. He took the blame and never told anyone.",
+    toldBy: "example-poster",
     memoryDate: "Summer 2001",
     position: [-0.12, 0.98, -1.66],
     camera: [-1.0, 1.4, 1.2],
