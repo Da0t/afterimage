@@ -18,7 +18,7 @@ export function reportFailure(
       maxBreadcrumbs: 0,
       tracesSampleRate: 0,
       beforeSend: (event) => ({
-        type: "error",
+        type: undefined,
         message: [
           "viewer.failed",
           "generation.failed",
