@@ -18,8 +18,19 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm build
+pnpm test:e2e
 pnpm start
 ```
+
+`pnpm test:e2e` makes its own production build with every key blanked, then runs signed-out browser checks on it. Run `pnpm build` again before `pnpm start` if you want your own settings back. Install its browser once with `pnpm exec playwright install chromium`, or point `PLAYWRIGHT_CHROMIUM_PATH` at an existing one. GitHub runs all of these checks on every pull request.
+
+## Where things live
+
+- `src/scene/`: the Three.js scene. `use-scene.ts` is the only way in for the interface.
+- `src/components/room/`: the page around the scene, with one slot per feature.
+- `src/components/memories/`, `timeline/`, `scenes/`, `sharing/`: one folder and style file per feature. The last three are empty slots.
+- `convex/lib/access.ts`: every membership, role and version check. Use it in each new backend function.
+- `convex/schema.ts`: the full data model. Parts marked "Planned" have no code behind them yet.
 
 ## Backend setup
 
@@ -29,7 +40,7 @@ See [sponsor setup](docs/SPONSORS.md) for verification limits. The owner require
 
 ## Current limits
 
-The initial scene is synthetic point geometry, not a reconstruction. Real SPZ decoding, WebGL fallback and touch behavior still require browser verification with an authorized asset. Local scene picking has no collision proxy and is disabled. Arrow movement is bounded to a local coordinate box, not room collision geometry. Private text memories with dates and saved viewpoints are implemented for the synthetic study. Local SPZ memories, sharing controls, timeline switching and generation are not implemented. No paid calls or private media uploads have occurred.
+The initial scene is synthetic point geometry, not a reconstruction. Opening SPZ and point files and the WebGL fallback message are covered by browser tests that use small generated files. Touch behavior and a scan of a real, authorized room are still unverified. Real scenes can open tilted or badly framed. Local scene picking has no collision proxy and is disabled. Arrow movement is bounded to a local coordinate box, not room collision geometry. Private text memories with dates and saved viewpoints are implemented for the synthetic study. Local SPZ memories, sharing controls, timeline switching and generation are not implemented. No paid calls or private media uploads have occurred.
 
 ## Planning
 
@@ -39,18 +50,18 @@ The initial scene is synthetic point geometry, not a reconstruction. Real SPZ de
 
 Start `pnpm dev`, open `/sign-in`, and complete WorkOS email sign-in. Choose **Start my private room** once. Move the camera or double click the synthetic floor, write a memory, optionally enter its approximate date, and choose **Save here**. Reload to retrieve the note; select it in the list to return to its saved viewpoint.
 
-Text notes and viewpoints are stored in the development Convex database. They are labeled personal recollections, not source-verified facts. No photos or audio are uploaded. Notes are limited to the synthetic scene until local scene files have durable version identities. The list shows the most recent 100 memories. Family invitation controls are not implemented yet.
+Text notes and viewpoints are stored in the development Convex database. They are labeled personal recollections, not source-verified facts. No photos or audio are uploaded. Notes are limited to the synthetic scene until local scene files have durable version identities. The list shows the most recent 100 memories. An invited member can open a shared room, but there are no invitation controls yet, so memberships cannot be created from the app.
 
-Verification: hosted WorkOS login page loads after fixing the SDK redirect variable (`NEXT_PUBLIC_WORKOS_REDIRECT_URI`). Completing an email sign-in, saving through the authenticated UI and seeing a live update in a second browser still require end-to-end verification. Backend tests cover persistence, cross-room isolation, viewer write restrictions and revoked access.
+Verification: hosted WorkOS login page loads after fixing the SDK redirect variable (`NEXT_PUBLIC_WORKOS_REDIRECT_URI`). Completing an email sign-in, saving through the authenticated UI and seeing a live update in a second browser still require end-to-end verification. Tests in a simulated backend cover persistence, shared rooms, cross-room isolation, viewer write restrictions and revoked access.
 
 ## Memory tools
-Saved memories appear as room markers and in an accessible list. Click either to return to the saved viewpoint. Search matches the most recent 100 notes and dates. Authors can correct their notes with revision checks and view prior wording; deletion requires confirmation and removes correction history too. Correction history currently allows up to 50 revisions per note. These operations never alter scene geometry. A capture guide is available under Open a scene. Real reconstruction is disabled.
+Saved memories appear as room markers and in an accessible list. Click either to return to the saved viewpoint. Search matches the most recent 100 notes and dates. Authors can correct their notes with revision checks and view prior wording; deletion requires confirmation and removes correction history too. Correction history currently allows up to 50 revisions per note. These operations never alter scene geometry. A capture guide is available under Open a scene. Reconstruction runs only on your own computer, as described below.
 
 Automated tests cover correction history, conflicting edits, unauthorized modification and deletion. Marker interaction and the signed-in save/reload flow still need verification in the owner's browser.
 
 Under **Open a scene**, **Reference photos** accepts up to three JPG/PNG files below 10 MB each. Images are decoded locally, do not upload, and do not change room geometry. Clear them with **Clear reference photos**. This is a reference preview, not reconstruction or durable evidence storage.
 
-## Local reconstruction (integration phase, not verified)
+## Local reconstruction
 
 No cloud API is used. Install the local CPU tools:
 
@@ -59,10 +70,10 @@ python3 -m venv .venv-reconstruction
 .venv-reconstruction/bin/pip install -r scripts/reconstruction-requirements.txt
 ```
 
-After the integration phase, run:
+Then run:
 
 ```sh
 .venv-reconstruction/bin/python scripts/reconstruct_room.py /path/to/photos /path/to/new-output-folder
 ```
 
-Then choose the generated `room.room.json` under Open a scene. The pipeline is currently untested. It makes a sparse measured point scene, not a dense mesh or Gaussian splat. Local CPU processing can take several minutes. Originals are preserved; intermediate images are downscaled locally. No reconstruction has been run on the Desktop photo kit yet.
+Then choose the generated `room.room.json` under Open a scene. The pipeline has run on two public photo sets: 26 office photos gave 1,476 points, and 11 photos of a building gave 8,309. Both opened in the viewer. It has not run on a room of our own. It makes a sparse measured point scene, not a dense mesh or Gaussian splat. Local CPU processing can take several minutes. Originals are preserved; intermediate images are downscaled locally.

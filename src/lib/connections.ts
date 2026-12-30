@@ -22,7 +22,7 @@ export const connectionDefinitions = [
     purpose: "Photo matching and measured room points",
     keys: [],
     flag: "",
-    stage: "CLI and viewer import wired; first reconstruction not run",
+    stage: "Command-line tool and viewer import work; quality on a real room is unproven",
     signup: "https://colmap.github.io/",
   },
   {
@@ -54,7 +54,7 @@ export const connectionDefinitions = [
     purpose: "Sanitized failure reports without memory content",
     keys: ["SENTRY_DSN"],
     flag: "SENTRY_FREE_ACCESS_CONFIRMED",
-    stage: "Wired to capture review errors; free project setup pending",
+    stage: "Wired to unexpected capture review failures; free project setup pending",
     signup: "https://sentry.io/signup/?plan=am3_f",
   },
   {
