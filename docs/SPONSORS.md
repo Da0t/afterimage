@@ -56,3 +56,9 @@ Adapters alone do not count as shipped app features. No new sponsor belongs in t
 - Composio connection discovery has a signed-in, room-authorized route returning a count, never raw connection credentials. OAuth/import remains pending.
 
 No additional sponsor is claimed as end-to-end verified. No purchases, payment methods or upgrades were made. Photo/reconstruction testing is paused per the latest owner instruction. New integration work has a static TypeScript check; full validation is deferred until the integration phase is complete.
+
+## Supermemory application integration update
+
+Supermemory credentials and the confirmed-free flag are configured locally and on the Convex development backend without printing values. `convex/search.ts`, `searchQueue.ts` and `searchProvider.ts` wire explicit owner opt-in, workspace/version-scoped search, transactional index work and correction/deletion cleanup. The room has a semantic-search panel. Results map only to current authorized Convex records and matching revisions; provider excerpts are not treated as source truth. Failed work is blocked for explicit retry rather than blind repeated calls. Disabling queues removal of tracked documents. No workspace was opted in and no indexing/search API calls have run. Functional verification remains pending.
+
+Browser recovery: the bundled Node executable runs; the browser tool crashes before executing even a basic command. Restarting the isolated `node_repl` helper closed its MCP transport, which did not reconnect in this session. Browser skill folders are empty despite packaged diagnostic docs being present. An app restart is the next recovery attempt; do not substitute a separate browser. No photo tests are authorized until integrations are finished.

@@ -1,3 +1,4 @@
+import { queueSearch } from "./searchQueue";
 import { mutation, query, type QueryCtx } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import type { Id } from "./_generated/dataModel";
@@ -131,12 +132,14 @@ export const save = mutation({
         vector.some((n) => !Number.isFinite(n) || Math.abs(n) > 100)
       )
         throw new ConvexError("Invalid viewpoint");
-    return await ctx.db.insert("memories", {
+    const memoryId = await ctx.db.insert("memories", {
       ...args,
       text,
       author: user.subject,
       evidenceType: "recollection",
     });
+    await queueSearch(ctx, args.workspaceId, memoryId);
+    return memoryId;
   },
 });
 
@@ -164,6 +167,7 @@ export const correct = mutation({
       throw new ConvexError("Check the note and date lengths");
     const history = note.history ?? [];
     if (history.length >= 50) throw new ConvexError("Revision limit reached");
+    await queueSearch(ctx, note.workspaceId, note._id);
     await ctx.db.patch("memories", note._id, {
       text,
       memoryDate,
@@ -191,6 +195,7 @@ export const remove = mutation({
       (note.author !== user.subject && membership.role !== "owner")
     )
       throw new ConvexError("Editing permission required");
+    await queueSearch(ctx, note.workspaceId, note._id);
     await ctx.db.delete("memories", memoryId);
   },
 });

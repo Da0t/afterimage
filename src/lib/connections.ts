@@ -38,7 +38,7 @@ export const connectionDefinitions = [
     purpose: "Search approved memories",
     keys: ["SUPERMEMORY_API_KEY"],
     flag: "SUPERMEMORY_FREE_ACCESS_CONFIRMED",
-    stage: "Adapter only; index lifecycle and search UI pending",
+    stage: "Opt-in UI, workspace search and durable index cleanup wired. Provider verification pending",
     signup: "https://console.supermemory.ai/",
   },
   {

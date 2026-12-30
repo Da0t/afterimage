@@ -2,6 +2,24 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
+  searchJobs: defineTable({
+    workspaceId: v.id("workspaces"),
+    memoryId: v.id("memories"),
+    status: v.union(
+      v.literal("queued"),
+      v.literal("running"),
+      v.literal("done"),
+      v.literal("blocked"),
+    ),
+    startedAt: v.optional(v.number()),
+  }).index("by_workspace_status", ["workspaceId", "status"]),
+  searchDocs: defineTable({
+    workspaceId: v.id("workspaces"),
+    memoryId: v.id("memories"),
+  })
+    .index("by_workspace", ["workspaceId"])
+    .index("by_memory", ["memoryId"]),
+
   memories: defineTable({
     workspaceId: v.id("workspaces"),
     versionId: v.id("worldVersions"),
@@ -25,10 +43,11 @@ export default defineSchema({
     target: v.array(v.number()),
   }).index("by_workspace_version", ["workspaceId", "versionId"]),
 
-  workspaces: defineTable({ name: v.string(), ownerSubject: v.string() }).index(
-    "by_owner",
-    ["ownerSubject"],
-  ),
+  workspaces: defineTable({
+    name: v.string(),
+    ownerSubject: v.string(),
+    searchEnabled: v.optional(v.boolean()),
+  }).index("by_owner", ["ownerSubject"]),
   memberships: defineTable({
     workspaceId: v.id("workspaces"),
     subject: v.string(),

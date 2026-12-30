@@ -9,6 +9,9 @@
  */
 
 import type * as memories from "../memories.js";
+import type * as search from "../search.js";
+import type * as searchProvider from "../searchProvider.js";
+import type * as searchQueue from "../searchQueue.js";
 import type * as workspaces from "../workspaces.js";
 
 import type {
@@ -19,6 +22,9 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   memories: typeof memories;
+  search: typeof search;
+  searchProvider: typeof searchProvider;
+  searchQueue: typeof searchQueue;
   workspaces: typeof workspaces;
 }>;
 

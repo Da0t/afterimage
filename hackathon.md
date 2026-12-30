@@ -97,3 +97,9 @@ Added an authenticated Connections setup screen, authenticated Mastra capture-re
 The owner now requires the same signed-in browser and integration work before further tests. The browser-control runtime crashes at startup, so account automation in that browser is blocked. This is recorded as a tool blocker, not a permission request. Static TypeScript checks pass; integration-phase functional tests remain deferred.
 
 For an accurate record: before the owner restated the integration-first order, the CPU photo run registered 26 images and exported 1,476 sparse points; browser import succeeded. That test was out of the requested order. Further reconstruction testing has stopped. No paid APIs, billing setup, purchases or media uploads occurred.
+
+## 2026-12-30 — Supermemory application wiring and browser recovery
+
+Wired opt-in room search to Supermemory through authenticated Convex actions, including a durable index queue, updates/deletions and revision-checked source mapping. Free credentials are configured; opt-in remains off. Static TypeScript compilation passes. No provider calls, functional tests or photo tests ran in this phase.
+
+The same-browser runtime fails before executing code. Bundled Node itself works; the failed helper was stopped and its transport did not reconnect. Saved integration work before an app restart recovery attempt. No new paid services or billing were activated. Sentry verification and the remaining free account setups are still incomplete.

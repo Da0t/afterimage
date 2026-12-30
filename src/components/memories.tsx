@@ -1,4 +1,5 @@
 "use client";
+import SemanticSearch from "./semantic-search";
 import { useEffect, useRef, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
@@ -138,6 +139,13 @@ export default function Memories({
                   {busy ? "Saving…" : "Save here"}
                 </button>
               </form>
+              <SemanticSearch
+                room={room}
+                focus={(note) => {
+                  onSelect(note._id);
+                  focus(note);
+                }}
+              />
               <label>
                 Find a memory
                 <input
