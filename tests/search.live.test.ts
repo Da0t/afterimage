@@ -150,9 +150,9 @@ const report: string[] = [];
     await owner.mutation(api.memories.remove, { memoryId: brief });
     await owner.mutation(api.memories.remove, { memoryId: ids.presents1998 });
     await settled(3);
-    expect((await ask("Where did we open presents in 1998?")).ids).not.toContain(
-      ids.presents1998,
-    );
+    const gone = await ask("Where did we open presents in 1998?");
+    expect(gone.ids).not.toContain(ids.presents1998);
+    expect(gone.clear).toBe(false);
     expect((await ask("Who fixed watches?")).ids[0]).toBe(ids.grandma);
 
     const { Supermemory } = await import("supermemory");

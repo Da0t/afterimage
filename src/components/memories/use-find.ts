@@ -43,10 +43,16 @@ export function useFind(
   const { list, note } = useMemo(() => {
     if (!question) return { list: all, note: "" };
     if (Array.isArray(answer) && answer.length) {
-      const { notes: list, clear } = byMeaning(answer, question);
+      const {
+        notes: list,
+        clear,
+        missingYear,
+      } = byMeaning(answer, question);
       return {
         list,
-        note: clear
+        note: missingYear
+          ? `Nothing close in meaning is dated ${missingYear}. These are from other times.`
+          : clear
           ? "Closest in meaning first."
           : list.length > 1
             ? "More than one could be what you mean. Pick one."

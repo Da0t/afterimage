@@ -29,6 +29,11 @@ test("lets a year in the question decide between two close memories", () => {
   const answer = byMeaning(presents, "Where did we open presents in 1998?");
   expect(texts(answer)).toEqual(["a", "b"]);
   expect(answer.clear).toBe(true);
+  // The wrong year is offered, but never gone to.
+  expect(byMeaning([presents[0]], "presents in 1998")).toMatchObject({
+    clear: false,
+    missingYear: 1998,
+  });
 });
 
 const room = [

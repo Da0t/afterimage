@@ -10,11 +10,14 @@ const LEAST_SIMILAR = 0.3;
 type Dated = { text: string; memoryDate: string };
 type Ranked<T> = { notes: T[]; clear: boolean };
 
-/** Orders results by meaning. A year in the question goes before closeness. */
+/**
+ * Orders results by meaning. A year in the question goes before closeness, and
+ * a memory of another year is never the clear answer to it.
+ */
 export function byMeaning<T extends Dated & { score: number }>(
   hits: readonly T[],
   question: string,
-): Ranked<T> {
+): Ranked<T> & { missingYear?: number } {
   const year = yearOf({ memoryDate: question });
   const inYear = (hit: T) => year !== null && yearOf(hit) === year;
   const notes = [...hits].sort(
@@ -22,6 +25,8 @@ export function byMeaning<T extends Dated & { score: number }>(
   );
   const [first, second] = notes;
   if (!first) return { notes, clear: false };
+  if (year !== null && !inYear(first))
+    return { notes, clear: false, missingYear: year };
   const rival =
     second && inYear(second) === inYear(first) ? second.score : LEAST_SIMILAR;
   return { notes, clear: first.score - rival >= CLEAR_LEAD };
