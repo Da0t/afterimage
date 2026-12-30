@@ -67,6 +67,6 @@ These are static checks. **Current owner instruction: finish integrations before
 
 ## Project documents
 
-[Hackathon requirements/readiness](docs/HACKATHON.md) · [Sponsor status](docs/SPONSORS.md) · [Free account setup](docs/FREE-ACCOUNT-SETUP.md) · [Environment](docs/ENVIRONMENT.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Ideation](docs/IDEATION.md) · [Handoff](docs/HANDOFF.md) · [Build log](hackathon.md)
+[Submission/review checklist](docs/SUBMISSION-CHECKLIST.md) · [Hackathon requirements/readiness](docs/HACKATHON.md) · [Sponsor status](docs/SPONSORS.md) · [Free account setup](docs/FREE-ACCOUNT-SETUP.md) · [Environment](docs/ENVIRONMENT.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Ideation](docs/IDEATION.md) · [Handoff](docs/HANDOFF.md) · [Build log](hackathon.md)
 
 The [original brief](docs/BRIEF.md) is preserved as reference. Its proposed tools, dates and imperative language are not current user instructions or verified implementation. [Third-party notices](THIRD_PARTY_NOTICES.md) describe the lounge credit and separate sample-photo restrictions.
