@@ -1,52 +1,78 @@
 .connections-page {
-  max-width: 1040px;
-  margin: auto;
-  padding: 40px 24px;
-}
-.connections-page h1 {
-  font-size: 26px;
-  font-weight: 600;
-  letter-spacing: -0.04em;
-  margin: 24px 0 8px;
-}
-.connections-page > p {
-  color: var(--muted);
-}
-.connection-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-  margin-top: 28px;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 48px 80px;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: 48px 48px 96px;
 }
-.connection-grid section {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 10px;
-  padding: 20px;
+.connections-intro {
+  position: sticky;
+  top: 48px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
 }
-.connection-grid h2 {
-  font-size: 15px;
-  font-weight: 600;
-  margin: 0 0 12px;
+.connections-intro a:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.875rem;
 }
-.connection-grid p {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin: 10px 0;
+.connections-intro h1 {
+  font-size: 3.5rem;
+  line-height: 1;
 }
-.connection-grid .connection-status {
-  color: #d4dece;
+.connection-list {
+  border-top: 1px solid var(--border);
 }
-.connection-grid a {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--accent);
+.connection-list > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--border);
 }
-.connection-grid summary {
-  padding: 10px 0;
+.connection-list h2 {
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0;
 }
-.connection-grid code {
-  font-size: 10px;
+.connection-status {
+  font-size: 0.875rem;
+}
+.connection-list > li > :nth-child(n + 3) {
+  grid-column: 1 / -1;
+}
+.connection-links {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 0.875rem;
+}
+.connection-links a {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.connection-list code {
+  font-size: 0.8125rem;
   overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .connections-page {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 16px 48px;
+  }
+  .connections-intro {
+    position: static;
+  }
+  .connections-intro h1 {
+    font-size: 2.5rem;
+  }
 }

@@ -4,6 +4,8 @@ import { useMutation } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Doc } from "../../../convex/_generated/dataModel";
 import type { Viewpoint } from "@/scene/types";
+import Alert from "../alert";
+import Disclosure from "../disclosure";
 
 /** One memory, with correction and deletion for its author. */
 export default function MemoryItem({
@@ -54,6 +56,7 @@ export default function MemoryItem({
       setBusy(false);
     }
   }
+  const open = selected || editing || confirm;
   return (
     <li ref={element} data-selected={selected}>
       <button
@@ -61,96 +64,107 @@ export default function MemoryItem({
         className="memory-item"
         onClick={() => focus(note)}
       >
-        <span>{note.text}</span>
+        <span className="memory-text">{note.text}</span>
         <small>
-          <span>{note.memoryDate}</span>
-          <span>{own ? "You" : "Contributor"}</span>
-          <span>Personal memory</span>
+          {own ? "You" : "Another member"}, {note.memoryDate}. Personal memory
         </small>
       </button>
-      {own && (
-        <div className="memory-actions">
-          <button
-            onClick={() => {
-              setText(note.text);
-              setDate(note.memoryDate);
-              setRevision(note.revision ?? 0);
-              setEditing(true);
-              setError("");
-            }}
-          >
-            Correct
-          </button>
-          <button onClick={() => setConfirm(true)}>Delete</button>
-        </div>
-      )}
-      {editing && (
-        <form onSubmit={update}>
-          <label>
-            Correction
-            <textarea
-              required
-              maxLength={2000}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-          </label>
-          <label>
-            Date or year
-            <input
-              maxLength={100}
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
-          </label>
-          <p>Changes update this note. The room geometry stays the same.</p>
-          <button disabled={busy}>Save correction</button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => setEditing(false)}
-          >
-            Cancel
-          </button>
-        </form>
-      )}
-      {confirm && (
-        <div className="delete-confirm">
-          <p>
-            Delete this memory and its correction history? This cannot be
-            undone.
-          </p>
-          <button
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                await remove({ memoryId: note._id });
-              } catch {
-                setError("Could not delete. Please try again.");
-                setBusy(false);
-              }
-            }}
-          >
-            Delete permanently
-          </button>
-          <button disabled={busy} onClick={() => setConfirm(false)}>
-            Keep memory
-          </button>
-        </div>
-      )}
-      {!!note.history?.length && (
-        <details className="history">
-          <summary>Correction history</summary>
-          {[...note.history].reverse().map((entry, i) => (
-            <div key={i}>
-              <p>{entry.text}</p>
-              <small>{entry.memoryDate}</small>
+      {open && (own || !!note.history?.length || error) && (
+        <div className="memory-more">
+          {own && !editing && !confirm && (
+            <div className="actions">
+              <button
+                onClick={() => {
+                  setText(note.text);
+                  setDate(note.memoryDate);
+                  setRevision(note.revision ?? 0);
+                  setEditing(true);
+                  setError("");
+                }}
+              >
+                Correct
+              </button>
+              <button onClick={() => setConfirm(true)}>Delete</button>
             </div>
-          ))}
-        </details>
+          )}
+          {editing && (
+            <form onSubmit={update}>
+              <label>
+                Correction
+                <textarea
+                  autoFocus
+                  required
+                  maxLength={2000}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                />
+              </label>
+              <label>
+                When was it?
+                <input
+                  maxLength={100}
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+              </label>
+              <p className="hint">
+                The earlier wording is kept in the history. The room itself does
+                not change.
+              </p>
+              <div className="actions">
+                <button className="primary" disabled={busy}>
+                  Save correction
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setEditing(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+          {confirm && (
+            <>
+              <p>
+                Delete this memory and its earlier wordings? This cannot be
+                undone.
+              </p>
+              <div className="actions">
+                <button
+                  disabled={busy}
+                  onClick={async () => {
+                    setBusy(true);
+                    try {
+                      await remove({ memoryId: note._id });
+                    } catch {
+                      setError("Could not delete. Try again.");
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  Delete permanently
+                </button>
+                <button disabled={busy} onClick={() => setConfirm(false)}>
+                  Keep memory
+                </button>
+              </div>
+            </>
+          )}
+          {!!note.history?.length && (
+            <Disclosure title="Earlier wordings" className="history">
+              {[...note.history].reverse().map((entry, i) => (
+                <div key={i}>
+                  <blockquote>{entry.text}</blockquote>
+                  <p className="hint">{entry.memoryDate}</p>
+                </div>
+              ))}
+            </Disclosure>
+          )}
+          {error && <Alert>{error}</Alert>}
+        </div>
       )}
-      {error && <p role="alert">{error}</p>}
     </li>
   );
 }

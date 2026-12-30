@@ -1,6 +1,7 @@
 "use client";
 import "./memories.css";
-import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../../convex/_generated/api";
@@ -28,60 +29,101 @@ export default function Memories() {
     return () => setMarkers([]);
   }, [notes, local, isAuthenticated, setMarkers]);
   const start = useMutation(api.memories.start);
+  const add = useRef<HTMLButtonElement>(null);
   const [draft, setDraft] = useState(emptyDraft);
+  const [writing, setWriting] = useState(false);
   const [filter, setFilter] = useState("");
   const [message, setMessage] = useState("");
   const [starting, setStarting] = useState(false);
+
+  function stopWriting() {
+    setWriting(false);
+    // The button is back in the page after the next paint.
+    requestAnimationFrame(() => add.current?.focus());
+  }
+
   return (
     <section className="memories" aria-label="Room memories">
-      <div className="panel-heading">
-        <h2>Memories</h2>
-        <span>Private room</span>
-      </div>
       {isLoading ? (
-        <p>Connecting…</p>
+        <p className="hint">Connecting…</p>
       ) : !isAuthenticated ? (
-        <>
-          <p>Sign in to keep memories in your private room.</p>
-          <a href="/sign-in">Sign in</a>
-        </>
+        <div className="welcome">
+          <h1>Revisit places that time took away.</h1>
+          <p>
+            Move through a remembered room and leave a note on the exact spot
+            where something happened. Only members of your room can read it.
+          </p>
+          <a className="button primary" href="/sign-in">
+            Sign in
+          </a>
+          <p className="hint">Or drag the room to look around first.</p>
+        </div>
       ) : (
         <>
-          <div className="account">
-            <span>Signed in</span>
-            <button onClick={() => void signOut()}>Sign out</button>
+          <div className="panel-heading">
+            <h2>Memories</h2>
+            <button className="plain" onClick={() => void signOut()}>
+              Sign out
+            </button>
           </div>
           {local ? (
-            <p>
-              Open the room study to save memories. Saving to local files is not
-              available yet.
+            <p className="hint">
+              Memories can only be saved in the room study for now, not in files
+              you open.
             </p>
           ) : room === undefined ? (
-            <p>Opening your room…</p>
+            <p className="hint">Opening your room…</p>
           ) : !room ? (
-            <button
-              disabled={starting}
-              onClick={async () => {
-                setStarting(true);
-                try {
-                  await start();
-                } catch {
-                  setMessage("Could not create your room.");
-                } finally {
-                  setStarting(false);
-                }
-              }}
-            >
-              Create private room
-            </button>
+            <div className="welcome">
+              <h1>Start with an empty room.</h1>
+              <p>
+                It belongs to you, and nobody else can open it. Walk to a spot
+                and write down what happened there.
+              </p>
+              <button
+                className="primary"
+                disabled={starting}
+                onClick={async () => {
+                  setStarting(true);
+                  try {
+                    await start();
+                  } catch {
+                    setMessage("Could not create your room. Try again.");
+                  } finally {
+                    setStarting(false);
+                  }
+                }}
+              >
+                Create my room
+              </button>
+            </div>
           ) : (
             <>
-              <MemoryForm
-                room={room}
-                draft={draft}
-                onDraft={setDraft}
-                onMessage={setMessage}
-              />
+              {writing ? (
+                <MemoryForm
+                  room={room}
+                  draft={draft}
+                  onDraft={setDraft}
+                  onMessage={setMessage}
+                  onClose={stopWriting}
+                />
+              ) : (
+                <button
+                  ref={add}
+                  className="primary"
+                  onClick={() => {
+                    setMessage("");
+                    setWriting(true);
+                  }}
+                >
+                  <Plus size={16} strokeWidth={1.5} aria-hidden />
+                  Add a memory
+                </button>
+              )}
+              <p role="status" className="hint">
+                {message}
+              </p>
+              <MemoryList notes={notes} filter={filter} onFilter={setFilter} />
               <SemanticSearch
                 room={room}
                 focus={(note) => {
@@ -89,12 +131,15 @@ export default function Memories() {
                   focus(note);
                 }}
               />
-              <MemoryList notes={notes} filter={filter} onFilter={setFilter} />
             </>
           )}
         </>
       )}
-      <p role="status">{message}</p>
+      {!room && (
+        <p role="status" className="hint">
+          {message}
+        </p>
+      )}
     </section>
   );
 }

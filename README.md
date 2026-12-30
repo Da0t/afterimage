@@ -48,7 +48,7 @@ The initial scene is synthetic point geometry, not a reconstruction. Opening SPZ
 
 ## Save a memory
 
-Start `pnpm dev`, open `/sign-in`, and complete WorkOS email sign-in. Choose **Start my private room** once. Move the camera or double click the synthetic floor, write a memory, optionally enter its approximate date, and choose **Save here**. Reload to retrieve the note; select it in the list to return to its saved viewpoint.
+Start `pnpm dev`, open `/sign-in`, and complete WorkOS email sign-in. Choose **Create my room** once. Move the camera or double click the synthetic floor, choose **Add a memory**, write it, optionally enter its approximate date, and choose **Save here**. Reload to retrieve the note; select it in the list to return to its saved viewpoint.
 
 Text notes and viewpoints are stored in the development Convex database. They are labeled personal recollections, not source-verified facts. No photos or audio are uploaded. Notes are limited to the synthetic scene until local scene files have durable version identities. The list shows the most recent 100 memories. An invited member can open a shared room, but there are no invitation controls yet, so memberships cannot be created from the app.
 

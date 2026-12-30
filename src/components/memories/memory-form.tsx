@@ -14,11 +14,13 @@ export default function MemoryForm({
   draft,
   onDraft,
   onMessage,
+  onClose,
 }: {
   room: { workspaceId: Id<"workspaces">; versionId: Id<"worldVersions"> };
   draft: Draft;
   onDraft: (draft: Draft) => void;
   onMessage: (message: string) => void;
+  onClose: () => void;
 }) {
   const { capture } = useRoomState();
   const save = useMutation(api.memories.save);
@@ -38,9 +40,10 @@ export default function MemoryForm({
       });
       onDraft({ ...draft, text: "" });
       onMessage("Memory saved.");
+      onClose();
     } catch {
       onMessage(
-        "Could not save. Check your connection and access, then try again.",
+        "Could not save. Your words are still here. Check your connection and try again.",
       );
     } finally {
       setBusy(false);
@@ -49,28 +52,36 @@ export default function MemoryForm({
   return (
     <form onSubmit={submit}>
       <label>
-        Your memory
+        What happened here?
         <textarea
+          autoFocus
           required
           maxLength={2000}
           value={draft.text}
           onChange={(e) => onDraft({ ...draft, text: e.target.value })}
-          placeholder="What happened here?"
         />
       </label>
       <label>
-        Date or year{" "}
+        When was it?
         <input
           maxLength={100}
           value={draft.date}
           onChange={(e) => onDraft({ ...draft, date: e.target.value })}
-          placeholder="For example, summer 1998"
+          placeholder="Summer 1998, or a guess"
         />
       </label>
-      <p>Move to a spot, then save your memory here.</p>
-      <button disabled={busy || !draft.text.trim()}>
-        {busy ? "Saving…" : "Save here"}
-      </button>
+      <p className="hint">
+        This saves the view you have now. Move the room first if you want a
+        different spot.
+      </p>
+      <div className="actions">
+        <button className="primary" disabled={busy || !draft.text.trim()}>
+          {busy ? "Saving…" : "Save here"}
+        </button>
+        <button type="button" disabled={busy} onClick={onClose}>
+          Cancel
+        </button>
+      </div>
     </form>
   );
 }

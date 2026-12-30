@@ -26,8 +26,8 @@ export function createSceneEngine(
   );
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#131617");
-  scene.fog = new THREE.FogExp2("#131617", 0.055);
+  scene.background = new THREE.Color("#0a0a0a");
+  scene.fog = new THREE.FogExp2("#0a0a0a", 0.055);
   const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 100);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = !matchMedia("(prefers-reduced-motion: reduce)")
@@ -99,6 +99,7 @@ export function createSceneEngine(
     reset,
     focus,
     setMarkers: study.setMarkers,
+    select: study.select,
     showStudy() {
       latest++;
       closeLocal();

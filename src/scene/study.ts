@@ -42,10 +42,20 @@ export function createStudy() {
   const markers = new THREE.Group();
   group.add(markers);
   const markerGeometry = new THREE.SphereGeometry(0.075, 12, 8);
-  const markerMaterial = new THREE.MeshBasicMaterial({ color: 0xd4dece });
+  const markerMaterial = new THREE.MeshBasicMaterial({ color: 0xf2f2f0 });
+
+  let selected = "";
+  const showSelected = () => {
+    for (const mesh of markers.children)
+      mesh.scale.setScalar(mesh.userData.marker.id === selected ? 1.75 : 1);
+  };
 
   return {
     group,
+    select(id: string) {
+      selected = id;
+      showSelected();
+    },
     setMarkers(items: SceneMarker[]) {
       markers.clear();
       for (const item of items) {
@@ -54,6 +64,7 @@ export function createStudy() {
         mesh.userData.marker = item;
         markers.add(mesh);
       }
+      showSelected();
     },
     markerAt(ray: THREE.Raycaster) {
       const hit = ray.intersectObjects(markers.children)[0];

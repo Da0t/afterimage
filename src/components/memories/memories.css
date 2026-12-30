@@ -1,182 +1,122 @@
 .memories {
-  position: absolute;
-  left: 32px;
-  top: 104px;
-  width: 300px;
-  max-height: calc(100svh - 220px);
+  grid-area: memories;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  min-width: 0;
+  padding: 24px;
   overflow: auto;
-  scrollbar-width: thin;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: 0 12px 36px #0002;
+  border-left: 1px solid var(--border);
 }
-.panel-heading {
-  margin-bottom: 18px;
+.memories > * {
+  max-width: 100%;
 }
-.panel-heading h2 {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  margin: 0;
-}
-.panel-heading > span {
-  font-size: 11px;
-  color: var(--muted);
-}
-.memories p {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin: 10px 0;
-}
-.memories p:empty {
+.memories p[role="status"]:empty {
   display: none;
 }
-.account {
+.memories :is(form, .panel-heading, ul, .find, .history) {
+  width: 100%;
+}
+.panel-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 14px;
-  margin-bottom: 16px;
-  border-bottom: 1px solid var(--border);
-  font-size: 11px;
-  color: var(--muted);
 }
-.account button {
-  min-height: 30px;
-  font-size: 11px;
-  padding: 5px 10px;
+.panel-heading .plain {
+  margin-right: -8px;
 }
-.memories label {
-  display: block;
-  margin: 16px 0;
-  font-size: 12px;
-  font-weight: 500;
+/* The one large title sits low and left, away from the corner of the room. */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: auto;
+  padding: 24px 24px 24px 0;
 }
-.memories textarea,
-.memories input {
-  display: block;
-  margin-top: 7px;
-  width: 100%;
-  background: #121715;
-  border: 1px solid #ffffff25;
-  border-radius: 6px;
-  padding: 10px 11px;
-  color: #e7e9e5;
-  font-weight: 400;
-}
-.memories textarea {
-  min-height: 104px;
-  resize: vertical;
-}
-.memories input::placeholder,
-.memories textarea::placeholder {
-  color: #7e8a83;
-}
-.memories form > button {
-  width: 100%;
-  background: var(--accent);
-  color: #182119;
-  border-color: var(--accent);
-  font-weight: 500;
-}
-.memories form > button:hover {
-  background: #e4ecdf;
+.memories form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 .memories ul {
   list-style: none;
-  padding: 0;
-  margin: 20px 0 0;
   border-top: 1px solid var(--border);
+}
+.memories li {
+  border-bottom: 1px solid var(--border);
+  scroll-margin: 16px;
 }
 .memory-item {
   display: block;
   width: 100%;
+  padding: 16px 0;
+  border: 0;
+  border-radius: 0;
+  font-weight: 400;
   text-align: left;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  padding: 14px 0;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
 }
 .memory-item:hover {
-  background: #ffffff06;
-}
-.memory-item > span {
-  font-size: 13px;
-  line-height: 1.6;
-}
-.memory-item small {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 8px;
-}
-.memories > a {
-  display: inline-flex;
-  margin-top: 4px;
-  color: var(--accent);
-}
-@media (max-width: 700px) {
-  .memories {
-    left: 16px;
-    top: 124px;
-    width: min(300px, calc(100vw - 32px));
-    max-height: calc(100svh - 236px);
-  }
-  .memories:focus-within {
-    z-index: 1;
-  }
-}
-.memory-actions {
-  display: flex;
-  gap: 8px;
-  padding: 8px 0;
-}
-.memory-actions button {
-  font-size: 11px;
-  min-height: 30px;
-  padding: 5px 9px;
-}
-.history {
-  font-size: 11px;
-  color: var(--muted);
-  border-bottom: 1px solid var(--border);
-}
-.history summary {
-  padding: 8px 0;
-}
-.history > div {
-  padding: 8px 0;
-  border-top: 1px solid var(--border);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.delete-confirm {
-  border: 1px solid #c79c8444;
-  border-radius: 6px;
-  padding: 10px;
-}
-.delete-confirm button {
-  margin: 4px 4px 4px 0;
-}
-.memories form button + button {
-  margin-top: 8px;
+  background: transparent;
 }
 .memory-item:focus-visible {
   outline-offset: 0;
 }
-.memories li[data-selected="true"] {
-  background: #ffffff08;
-  border-left: 2px solid var(--accent);
-  padding-left: 10px;
+.memory-text {
+  display: block;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  color: var(--muted);
+  transition: color 150ms ease-out;
 }
-.memories li {
-  scroll-margin: 12px;
+:is(.memory-item:hover, [data-selected="true"]) .memory-text {
+  color: var(--text);
+}
+[data-selected="true"] .memory-text {
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+.memory-item small {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.memory-more {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 16px;
+}
+.history {
+  font-size: 0.875rem;
+}
+.history > :not(summary) {
+  margin: 8px 0 16px;
+}
+.history blockquote {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+  .memories {
+    padding: 24px 16px 48px;
+    overflow: visible;
+    border-left: 0;
+  }
+  .welcome {
+    margin-top: 0;
+    padding: 0;
+  }
+  /* Keeps a selected memory clear of the room, which stays at the top. */
+  .memories li {
+    scroll-margin-top: calc(48svh + 16px);
+  }
 }

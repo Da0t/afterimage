@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Providers } from "@/components/providers";
 import { isAuthConfigured } from "@/lib/auth-config";
 import type { Metadata } from "next";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/newsreader/opsz.css";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "Afterimage",

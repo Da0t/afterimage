@@ -2,12 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createSceneEngine } from "./engine";
 import { validateScene } from "./limits";
-import type {
-  SceneEngine,
-  SceneMarker,
-  SceneMode,
-  Viewpoint,
-} from "./types";
+import type { SceneEngine, SceneMarker, SceneMode, Viewpoint } from "./types";
 
 /** Runs the scene inside `host` and exposes it as React state and stable actions. */
 export function useScene() {
@@ -44,6 +39,8 @@ export function useScene() {
       created.dispose();
     };
   }, []);
+
+  useEffect(() => engine.current?.select(selectedId), [selectedId]);
 
   const setMarkers = useCallback((items: SceneMarker[]) => {
     markers.current = items;

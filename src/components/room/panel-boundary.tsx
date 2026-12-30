@@ -15,7 +15,9 @@ export default class PanelBoundary extends Component<
       return (
         <section className={this.props.className}>
           <h2>{this.props.title} unavailable</h2>
-          <p>Your connection or room access may have changed.</p>
+          <p className="hint">
+            Your connection dropped, or you no longer have access to this room.
+          </p>
           <button onClick={() => window.location.reload()}>Reconnect</button>
         </section>
       );

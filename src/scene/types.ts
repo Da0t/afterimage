@@ -20,6 +20,8 @@ export type SceneListener = {
 /** Everything the interface may ask of the scene. Three.js stays behind it. */
 export type SceneEngine = {
   setMarkers: (markers: SceneMarker[]) => void;
+  /** Enlarges one marker. An empty string clears it. */
+  select: (id: string) => void;
   showStudy: () => void;
   /** Opens a checked local file. Problems go to the listener, never to the caller. */
   open: (file: File) => Promise<void>;

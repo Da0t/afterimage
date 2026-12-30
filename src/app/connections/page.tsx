@@ -1,12 +1,21 @@
 "use client";
 import "./connections.css";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Alert from "@/components/alert";
+import Disclosure from "@/components/disclosure";
 import { connectionDefinitions } from "@/lib/connections";
 type Connection = (typeof connectionDefinitions)[number] & {
   configured: boolean;
   enabled: boolean;
 };
+function status({ keys, configured, enabled }: Connection) {
+  if (!keys.length) return "No keys needed";
+  if (!configured) return "Keys missing";
+  return enabled ? "Keys added, free plan confirmed" : "Keys added";
+}
+
 export default function Connections() {
   const [items, setItems] = useState<Connection[]>([]),
     [error, setError] = useState(""),
@@ -36,46 +45,56 @@ export default function Connections() {
   }, []);
   return (
     <main className="connections-page">
-      <Link href="/">Back to room</Link>
-      <h1>Connections</h1>
-      <p>Free accounts only. No purchases, upgrades or automatic top-ups.</p>
-      {error && (
-        <p role="alert">
-          {error} {signedOut && <a href="/sign-in">Sign in</a>}
+      <div className="connections-intro">
+        <Link href="/">
+          <ArrowLeft size={16} strokeWidth={1.5} aria-hidden />
+          Back to room
+        </Link>
+        <h1>Connections</h1>
+        <p>
+          The outside services Afterimage can use, and which ones are set up on
+          this copy. Every one runs on a free account. Nothing here can buy or
+          upgrade a plan.
         </p>
-      )}
-      <div className="connection-grid">
-        {items.map((item) => (
-          <section key={item.name}>
-            <h2>{item.name}</h2>
-            <p>{item.purpose}</p>
-            <p className="connection-status">
-              {item.configured ? "Credentials present" : "Setup incomplete"}
-              {item.enabled ? ". Free-access flag enabled" : ""}
-            </p>
-            <p>{item.stage}</p>
-            {!!item.keys.length && (
-              <details>
-                <summary>Configuration names</summary>
-                <ul>
-                  {item.keys.map((key) => (
-                    <li key={key}>
-                      <code>{key}</code>
-                    </li>
-                  ))}
-                </ul>
-                <p>
-                  Keep values in your local environment file. Do not paste keys
-                  into chat or Git.
-                </p>
-              </details>
-            )}
-            <a href={item.signup} target="_blank" rel="noreferrer">
-              Provider setup
-            </a>
-          </section>
-        ))}
+        {error && (
+          <Alert>
+            {error} {signedOut && <a href="/sign-in">Sign in</a>}
+          </Alert>
+        )}
       </div>
+      {items.length > 0 && (
+        <ul className="connection-list">
+          {items.map((item) => (
+            <li key={item.name}>
+              <h2>{item.name}</h2>
+              <p className="connection-status">{status(item)}</p>
+              <p>{item.purpose}</p>
+              <p className="hint">{item.stage}</p>
+              <div className="connection-links">
+                {item.keys.length > 0 && (
+                  <Disclosure title="Key names">
+                    <ul>
+                      {item.keys.map((key) => (
+                        <li key={key}>
+                          <code>{key}</code>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="hint">
+                      Put the values in your local environment file. Never paste
+                      them into chat or Git.
+                    </p>
+                  </Disclosure>
+                )}
+                <a href={item.signup} target="_blank" rel="noreferrer">
+                  Open setup page
+                  <ArrowUpRight size={16} strokeWidth={1.5} aria-hidden />
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

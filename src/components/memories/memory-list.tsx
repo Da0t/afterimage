@@ -21,18 +21,25 @@ export default function MemoryList({
       .toLowerCase()
       .includes(filter.toLowerCase()),
   );
+  if (!notes) return <p className="hint">Loading memories…</p>;
+  if (!notes.length)
+    return (
+      <p className="hint">
+        Nothing here yet. The first memory you add will show up in this list and
+        as a light in the room.
+      </p>
+    );
   return (
     <>
-      <label>
+      <label className="find">
         Find a memory
         <input
           type="search"
           value={filter}
           onChange={(e) => onFilter(e.target.value)}
-          placeholder="Search notes or dates"
+          placeholder="A word or a year"
         />
       </label>
-      <p>Showing up to 100 recent memories.</p>
       <ul>
         {matches?.map((note) => (
           <MemoryItem
@@ -47,9 +54,11 @@ export default function MemoryList({
           />
         ))}
       </ul>
-      {notes?.length === 0 && <p>No memories yet.</p>}
-      {!!notes?.length && !matches?.length && (
-        <p>No memories match your search.</p>
+      {!matches?.length && (
+        <p className="hint">Nothing matches. Try another word or year.</p>
+      )}
+      {notes.length >= 100 && (
+        <p className="hint">Showing the 100 most recent memories.</p>
       )}
     </>
   );

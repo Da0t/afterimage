@@ -1,110 +1,196 @@
 @import "tailwindcss";
+
+/*
+ * One background, one border, one accent. The accent marks the main action on a
+ * screen and nothing else. Spacing and control heights are multiples of 8px.
+ */
 :root {
   color-scheme: dark;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 13px;
-  line-height: 1.5;
-  font-weight: 400;
-  background: #131617;
-  color: #e7e9e5;
-  --surface: #1b201feb;
-  --border: #ffffff1c;
-  --muted: #a6afa9;
-  --accent: #d4dece;
+  --background: #0a0a0a;
+  --hover: #1a1a1a;
+  --border: #3a3a3a;
+  --text: #f2f2f0;
+  --muted: #a6a6a2;
+  --accent: #ffa88c;
+  --sans: "Geist Variable", system-ui, sans-serif;
+  /* Titles, and words a person wrote. */
+  --serif: "Newsreader Variable", Georgia, serif;
+  background: var(--background);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 100%;
+  line-height: 1.6;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
+  font-size: 0.9375rem;
 }
-button,
-input,
-textarea,
-summary {
-  font: inherit;
+h1 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
-button,
-a,
-input,
-textarea,
-summary {
-  -webkit-tap-highlight-color: transparent;
-}
-button,
-a,
-summary {
-  touch-action: manipulation;
-}
-main {
-  min-height: 100svh;
-}
-.sign-in {
-  margin-left: auto;
+h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
 }
 a {
   color: inherit;
-  text-decoration: none;
+  text-decoration: underline;
+  text-decoration-color: var(--muted);
+  text-underline-offset: 4px;
 }
 a:hover {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 button,
-.sign-in {
+.button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 8px 13px;
-  background: #202624d9;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  background: transparent;
   border: 1px solid var(--border);
-  border-radius: 7px;
-  color: inherit;
-  font-size: 12px;
-  cursor: pointer;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 button:hover,
-.sign-in:hover {
-  background: #303835;
-  text-decoration: none;
+.button:hover {
+  background: var(--hover);
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--background);
+}
+.primary:hover {
+  background: var(--text);
+  border-color: var(--text);
+}
+.plain {
+  border-color: transparent;
+  padding: 0 8px;
+  color: var(--muted);
+}
+.plain:hover {
+  color: var(--text);
 }
 button:disabled {
   opacity: 0.5;
   cursor: default;
 }
-:is(button, a, input, textarea, summary):focus-visible {
-  outline: 2px solid #d2deca;
-  outline-offset: 3px;
+label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+input:not([type="file"]),
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 7px 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 400;
+}
+textarea {
+  min-height: 128px;
+  resize: vertical;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+}
+::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 12px 15px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
 }
 summary::-webkit-details-marker {
   display: none;
 }
-summary::after {
-  content: "+";
-  font-size: 16px;
-  line-height: 1;
-  font-weight: 400;
+summary svg {
   color: var(--muted);
 }
-details[open] > summary::after {
-  content: "×";
+details[open] > summary svg {
+  rotate: 180deg;
+}
+svg {
+  flex: none;
+}
+:is(button, a, input, textarea, summary, canvas):focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+:is(button, .button, a, input, textarea, summary) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    text-decoration-color 150ms ease-out;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hint {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.875rem;
+}
+.alert svg {
+  margin-top: 3px;
 }
 .notice {
   display: grid;
   place-items: center;
+  min-height: 100svh;
+  color: var(--muted);
+}
+@media (pointer: coarse) {
+  button,
+  .button,
+  summary,
+  input:not([type="file"]) {
+    min-height: 48px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   * {
-    scroll-behavior: auto;
+    transition: none !important;
   }
 }

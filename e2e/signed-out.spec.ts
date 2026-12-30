@@ -19,7 +19,7 @@ test("the capture review says why it cannot run", async ({ page }) => {
   await page.getByText("Open a scene").click();
   await page.getByText("Prepare a capture").click();
   await page.getByLabel("Date group").fill("December 2026");
-  await page.getByRole("button", { name: "Review capture plan" }).click();
+  await page.getByRole("button", { name: "Check my plan" }).click();
   await expect(page.locator(".capture-guide p[role=status]")).toHaveText(
     notConfigured,
   );

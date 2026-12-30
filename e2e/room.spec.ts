@@ -3,7 +3,7 @@ import { photoFile, pointSceneFile, splatFile } from "./scene-files";
 
 const canvas = (page: Page) => page.getByLabel(/^Room viewer\./);
 const sceneInput = (page: Page) => page.getByLabel("Choose a scene file");
-const status = (page: Page) => page.locator(".tools p[role=status]").last();
+const status = (page: Page) => page.locator(".tools p[role=status]").first();
 
 /** Remove the focus outline, which would otherwise show up in comparisons. */
 const blur = (page: Page) =>

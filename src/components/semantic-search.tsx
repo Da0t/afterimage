@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Disclosure from "./disclosure";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import type { Id, Doc } from "../../convex/_generated/dataModel";
@@ -20,11 +21,11 @@ export default function SemanticSearch({
     [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false);
   return (
-    <details className="history">
-      <summary>Search by meaning</summary>
-      <p>
-        Optional. Enabling sends the latest 100 notes in this room to
-        Supermemory. Turning it off queues removal of indexed notes.
+    <Disclosure title="Search by meaning" className="history">
+      <p className="hint">
+        Ask in your own words instead of matching exact ones. Turning this on
+        sends the latest 100 notes in this room to Supermemory, an outside
+        service. Turning it off asks Supermemory to remove them.
       </p>
       {state?.owner && (
         <button
@@ -42,27 +43,27 @@ export default function SemanticSearch({
             }
           }}
         >
-          {state.enabled
-            ? "Disable and remove index"
-            : "Enable with Supermemory"}
+          {state.enabled ? "Turn off and remove notes" : "Turn on"}
         </button>
       )}
       {state?.blocked && (
         <>
           <p>
-            Indexing is blocked. Check the free account configuration before
-            retrying.
+            Search has stopped updating. Check the Supermemory account under
+            Connections, then try again.
           </p>
           {state.owner && (
             <button
               onClick={() => void retry({ workspaceId: room.workspaceId })}
             >
-              Retry indexing
+              Try again
             </button>
           )}
         </>
       )}
-      {state?.pending && <p>Updating the search index.</p>}
+      {state?.pending && (
+        <p className="hint">Updating search with your latest notes…</p>
+      )}
       {state?.enabled && (
         <form
           onSubmit={async (e) => {
@@ -74,7 +75,7 @@ export default function SemanticSearch({
               setResults(found);
               if (!found.length)
                 setMessage(
-                  "No current memories found. Try different words or wait for indexing.",
+                  "Nothing found. Try different words, or wait a moment if you just added a note.",
                 );
             } catch {
               setMessage(
@@ -95,7 +96,9 @@ export default function SemanticSearch({
               placeholder="Where did we gather?"
             />
           </label>
-          <button disabled={busy}>Find memories</button>
+          <div className="actions">
+            <button disabled={busy}>Find memories</button>
+          </div>
         </form>
       )}
       <p role="status">{message}</p>
@@ -111,11 +114,11 @@ export default function SemanticSearch({
           .map((note) => (
             <li key={note._id}>
               <button className="memory-item" onClick={() => focus(note)}>
-                {note.text}
+                <span className="memory-text">{note.text}</span>
               </button>
             </li>
           ))}
       </ul>
-    </details>
+    </Disclosure>
   );
 }
