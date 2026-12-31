@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../convex/_generated/api";
+import { reportFailure } from "@/lib/report-failure";
 import type { Viewpoint } from "@/scene/types";
 import type { Id } from "../../convex/_generated/dataModel";
 export default function VoiceNotes({
@@ -57,7 +59,9 @@ export default function VoiceNotes({
                 name: file.name,
               });
               setMessage("Original recording saved.");
-            } catch {
+            } catch (error) {
+              if (!(error instanceof ConvexError))
+                reportFailure("upload.failed", "save");
               setMessage(
                 "Could not save this recording. Check file type and room access.",
               );

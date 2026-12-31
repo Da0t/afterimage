@@ -1,37 +1,47 @@
-import { captureReviewWorkflow } from "@/mastra/workflows/capture-review";
-import { authorizedRoom, refusal } from "@/server/authorized-room";
-import { reportFailure } from "@/server/integrations/monitoring";
+import { fetchMutation } from "convex/nextjs";
 import { z } from "zod";
+import { reviewCapture } from "@/mastra";
+import { captureSchema } from "@/mastra/workflows/capture-review";
+import { authorizedRoom, refusal, signedInUser } from "@/server/authorized-room";
+import { reportFailure } from "@/server/integrations/monitoring";
+import { api } from "../../../../convex/_generated/api";
+
 const input = z.object({
-  sourceCount: z.number().int().min(1).max(100),
-  era: z.string().trim().min(1).max(100),
+  workspaceId: z.string().max(100).optional(),
+  capture: captureSchema,
 });
+
+/** Checks a set of measured photos and keeps a usable one for the owner to decide. */
 export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin)
     return new Response("Origin rejected", { status: 403 });
   try {
-    const { room } = await authorizedRoom();
+    await signedInUser();
     const parsed = input.safeParse(await request.json().catch(() => null));
     if (!parsed.success)
       return Response.json(
-        { error: "Choose a date group and 1 to 100 photos." },
+        { error: "Choose 1 to 100 photos and say when they were taken." },
         { status: 400 },
       );
-    const run = await captureReviewWorkflow.createRun();
-    const result = await run.start({
-      inputData: { workspaceId: room.workspaceId, ...parsed.data },
-    });
-    if (result.status !== "success") throw new Error("Review failed");
+    const { workspaceId, capture } = parsed.data;
+    const { room, accessToken } = await authorizedRoom(workspaceId);
+    const { findings, waiting } = await reviewCapture(capture);
+    if (waiting)
+      await fetchMutation(
+        api.captureReviews.request,
+        { workspaceId: room.workspaceId, capture },
+        { token: accessToken },
+      );
     return Response.json(
-      { guidance: result.result.guidance },
+      { findings, waiting },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
     const refused = refusal(error);
     if (refused) return refused;
-    await reportFailure("generation.failed");
+    await reportFailure("capture-review.failed", "check");
     return Response.json(
-      { error: "Could not review this capture. Try again." },
+      { error: "Could not check these photos. Try again." },
       { status: 500 },
     );
   }
