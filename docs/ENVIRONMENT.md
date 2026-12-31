@@ -18,13 +18,19 @@ Copy `.env.example` to `.env.local`, restrict permissions with `chmod 600 .env.l
 | Next.js auth | `WORKOS_REDIRECT_URI`, `NEXT_PUBLIC_WORKOS_REDIRECT_URI` | Matching callback URL, e.g. `http://localhost:3000/auth/callback`; public variable is used by AuthKit SDK, server variable by app readiness check |
 | Convex runtime | `ASSEMBLYAI_API_KEY`, `ASSEMBLYAI_FREE_ACCESS_CONFIRMED` | Optional approved transcription |
 | Convex runtime | `SUPERMEMORY_API_KEY`, `SUPERMEMORY_FREE_ACCESS_CONFIRMED` | Optional approved indexing/search |
-| Convex runtime | `PHOTON_SIGNING_SECRET`, `PHOTON_WEBHOOK_ID`, `PHOTON_FREE_ACCESS_CONFIRMED` | Optional incoming text webhook and expected project webhook ID |
+| Convex runtime | `PHOTON_SIGNING_SECRET`, `PHOTON_PROJECT_ID`, `PHOTON_WEBHOOK_PROTOCOL`, `PHOTON_WEBHOOK_ID`, `PHOTON_FREE_ACCESS_CONFIRMED` | v2 Standard Webhooks secret, expected project and explicit protocol; webhook ID is setup metadata in v2 and expected legacy header ID only in spectrum-v0 |
 | Next.js server | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID`, `COMPOSIO_FREE_ACCESS_CONFIRMED` | Optional user-scoped read-only source connection |
 | Next.js server | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED` | Optional sanitized monitoring |
 
 Set a free-access flag to literal `true` only after confirming a no-spend account/allowance. Leave it unset otherwise. A flag is not a provider-side spending limit. Never prefix secret keys with `NEXT_PUBLIC_`.
 
 The Photon webhook URL is the deployment's HTTP actions URL ending in `/photon`, generally `https://<deployment>.convex.site/photon`, **not** its `.convex.cloud` API URL. Get the exact URL from the deployment dashboard. WorkOS/Convex auth configuration is also required; a set of environment names alone does not establish a valid login integration.
+
+## Private teammate export and setup-only credentials
+
+`node scripts/export-team-env.mjs` generates ignored `.env.teammate` with mode 600 from the public template and current local values, without printing secrets. Share it privately and copy it to `.env.local` in the teammate checkout. Missing variables remain blank and provider gates stay as configured. See [TEAMMATE-SETUP.md](TEAMMATE-SETUP.md).
+
+`.env.composio-connect` is personal developer MCP authentication, not the app SDK key. `.env.photon-setup-auth` and `.env.photon-setup-context` hold private setup authorization/context. They are ignored and excluded from the app export, as are Sentry CLI login state and handoff codes.
 
 ## Planned and local-only settings
 

@@ -30,7 +30,7 @@ export const connectionDefinitions = [
     purpose: "Transcription of approved voice recordings",
     keys: ["ASSEMBLYAI_API_KEY"],
     flag: "ASSEMBLYAI_FREE_ACCESS_CONFIRMED",
-    stage: "Recording, approval and durable transcription jobs wired; free account/key and provider verification pending",
+    stage: "Recording, approval and durable transcription jobs wired; key configured on local and Convex development; free allowance confirmation and provider verification pending",
     signup: "https://www.assemblyai.com/dashboard/signup",
   },
   {
@@ -44,26 +44,26 @@ export const connectionDefinitions = [
   {
     name: "Photon",
     purpose: "Paired family contributions through iMessage",
-    keys: ["PHOTON_SIGNING_SECRET"],
+    keys: ["PHOTON_SIGNING_SECRET", "PHOTON_PROJECT_ID"],
     flag: "PHOTON_FREE_ACCESS_CONFIRMED",
-    stage: "Text pairing, deduplication and review inbox wired; account/webhook and provider verification pending",
-    signup: "https://app.photon.codes/",
+    stage: "Free project and disabled v2 webhook configured; no live delivery or message verification",
+    signup: "https://app.beta.photon.codes/",
   },
   {
     name: "Sentry",
     purpose: "Sanitized failure reports without memory content",
     keys: ["SENTRY_DSN"],
     flag: "SENTRY_FREE_ACCESS_CONFIRMED",
-    stage: "Sanitized viewer and capture failure hooks wired; free project setup and provider verification pending",
+    stage: "Next.js project and DSN configured; limited reporting held off pending integration completion and verification",
     signup: "https://sentry.io/signup/?plan=am3_f",
   },
   {
     name: "Composio",
     purpose: "Optional cloud photo connections",
-    keys: ["COMPOSIO_API_KEY"],
+    keys: ["COMPOSIO_AUTH_CONFIG_ID"],
     flag: "COMPOSIO_FREE_ACCESS_CONFIRMED",
     stage:
-      "User-scoped OAuth link and read-only discovery wired; account/config pending; media import not built",
+      "Developer SDK and read-only auth config configured on Convex; per-user connection linking wired; media import not built",
     signup: "https://platform.composio.dev/",
   },
   {

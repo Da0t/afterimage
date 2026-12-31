@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** assemblyai-stt-3-7 (wired, not provider-verified); local ALIKED/LightGlue reconstruction (optional)
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2026-12-30T20:43:39Z
+- **Last updated:** 2026-12-31T00:51:16Z
 
 ## Partner evidence
 
@@ -21,12 +21,12 @@ Stack includes application wiring, not a claim that all accounts are configured 
 
 - **Convex:** `convex/schema.ts`, `lib/access.ts`, memory functions, voice actions/storage/scheduler; development deployment configured. Historical simulated-backend checks do not verify the owner's current browser.
 - **WorkOS:** `src/proxy.ts`, `src/app/auth/callback/route.ts`, providers and `convex/auth.config.ts`; development provisioned, hosted login reached; authenticated owner-session save/reload pending.
-- **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; account/webhook missing, current free v2 protocol requires adapter alignment, live intake unverified.
-- **Composio:** `src/server/integrations/cloud-connections.ts`, cloud connection routes; user-scoped OAuth/discovery wired; account/config missing, import absent, provider unverified.
+- **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; Free project and disabled v2 webhook configured; additive Standard Webhooks/project/date validation deployed; live intake unverified.
+- **Composio:** `src/server/integrations/cloud-connections.ts`, cloud connection routes; user-scoped OAuth/discovery wired; consumer MCP initialized and tools listed as build tooling (`scripts/composio-connect.mjs`); product project key/auth config missing, import absent.
 - **Mastra:** `src/mastra/workflows/capture-review.ts`, authenticated capture-review route; local advisory workflow with no hosted model call.
-- **AssemblyAI:** `convex/voice.ts`, `voiceProvider.ts`, voice UI and private recordings route; approval/durable jobs/playback wired; free key missing, provider unverified.
+- **AssemblyAI:** `convex/voice.ts`, `voiceProvider.ts`, voice UI and private recordings route; approval/durable jobs/playback wired; key configured locally and on Convex dev; transcription gate false, provider behavior unverified.
 - **Supermemory:** `convex/search.ts` and memory index lifecycle; free key configured locally/development backend, owner opt-in defaults off; live indexing/search unverified.
-- **Sentry:** `src/server/integrations/monitoring.ts`, monitoring route and viewer hook; sanitized code-only reporting wired; project/DSN missing, no provider verification.
+- **Sentry:** `src/server/integrations/monitoring.ts`, monitoring route and viewer hook; sanitized code-only reporting wired; Next.js project created via authorized CLI handoff, DSN configured locally, reporting false; no event verification.
 
 ## Current state — 2026-12-30 documentation audit
 
@@ -57,6 +57,14 @@ Added `docs/BROWSER-RECOVERY.md` with one documented UI availability check, an e
 Replaced the account setup guide with current source-linked steps for AssemblyAI, Sentry, Composio and Photon, plus runtime placement and later private environment assembly. No new credential file/export was created. Primary Photon docs/pricing reveal a v2 free-platform versus legacy Spectrum handler mismatch; Photon stays disabled pending adapter alignment. Composio's default full-Drive scope is not approved; the guide narrows discovery permissions and keeps selected-file import explicitly pending.
 
 No new accounts, keys, billing changes, provider calls or photo tests occurred. This is setup documentation and a compatibility finding, not integration completion or live verification.
+
+## 2026-12-30 — Sponsor credentials, v2 webhook setup and teammate handoff
+
+Stored the owner-provided AssemblyAI key locally/on Convex development. Authorized Sentry handoff installed/authenticated its CLI, created the Next.js project and saved its DSN. Photon sign-in was approved by the owner; created a Free project, checked its free messaging subscription, and created the specifically proposed disabled message.received webhook after the owner instructed continuation. Its one-time secret went directly through the official storage script into ignored env and then Convex dev; no secret values were printed or committed.
+
+Added and deployed a v2 Standard Webhooks receiver for API date 2026-07-01, with expected project/header-ID checks, human iMessage text filtering and existing transaction-based deduplication/review. Preserved legacy Spectrum under an explicit protocol setting. Composio consumer MCP initialization/tool listing succeeded; its consumer credential does not authorize the app's project SDK, so it remains isolated as developer tooling and app project credentials are still pending.
+
+Added a private environment export script and teammate setup instructions separating repository, backend and room access. Static typecheck, lint, script syntax, documentation links, ignored-file permissions, exact current-credential checks on changed files, and Convex dev synchronization passed. The private environment snapshot reports only the two Composio product fields unset. No transcription, indexing, telemetry events, message sends, media/reconstruction tests, line assignments, purchases or billing changes occurred. Usage gates and the Photon destination remain disabled; no end-to-end provider behavior is claimed.
 
 ## Historical archive
 

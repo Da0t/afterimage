@@ -31,11 +31,11 @@ These are our engineering acceptance gates, not additional organizer rules.
 | Persistence | Memory functions, version-scoped data and historical simulated-backend tests | Create, reload, edit/delete and revisit a note using a real signed-in account |
 | Collaboration | Invitation/member functions, role checks and sharing UI | Verify invite return after WorkOS login, second-session updates and revoked access |
 | Stored scenes / eras | Assets/worlds HTTP actions, dated scene selection and private fetch | Verify real tokens, reload, isolation and deletion behavior; dated scenes need genuine provenance |
-| AssemblyAI | Approval UI and durable transcription jobs | Free account/key pending; verify original/transcript separation and failed/unknown job handling later |
+| AssemblyAI | Approval UI and durable transcription jobs | Key configured locally/on Convex dev, usage held off; confirm allowance and verify transcript/failure handling later |
 | Supermemory | Opt-in queue, namespace/version/revision checks and cleanup | Free credentials configured; verify indexing/search and correction/deletion cleanup later |
-| Photon | Signed text intake, one-use pairing and review | Free project/webhook and v2 protocol alignment pending; verify paired text and duplicates later; attachments are absent |
-| Composio | User-scoped OAuth and read-only discovery | Free account/auth config pending; verify scope later; selected-file import is absent |
-| Sentry | Allow-listed code-only failure reports | Free project/DSN pending; verify sanitized event later |
+| Photon | Signed text intake, one-use pairing and review | Free project and disabled v2 webhook configured; person-run channel assignment and live verification later; attachments absent |
+| Composio | User-scoped OAuth and read-only discovery | Consumer MCP works as developer tooling; product project key/auth config still pending; selected-file import absent |
+| Sentry | Allow-listed code-only failure reports | Next.js project/DSN configured, reporting off; verify sanitized event later |
 | Photo-to-room | Local COLMAP/optional Brush pipeline | Integration phase must finish before any photo job; then prove permitted input produces a useful scene |
 
 For each future check, record the commit, environment, actual result and limits. Keep source-only, simulated, real-provider and real-browser evidence separate. Never use the built-in lounge as proof the app reconstructed a room.

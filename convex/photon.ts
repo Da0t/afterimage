@@ -4,6 +4,7 @@ import type { QueryCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { v, ConvexError } from "convex/values";
 import { queueSearch } from "./searchQueue";
+import { photonConfigured } from "./lib/photonWebhook";
 export async function digest(value: string) {
   const bytes = await crypto.subtle.digest(
     "SHA-256",
@@ -29,11 +30,7 @@ export const pairCode = mutation({
   args: { workspaceId: v.id("workspaces"), versionId: v.id("worldVersions") },
   handler: async (ctx, args) => {
     const { user } = await access(ctx, args.workspaceId, args.versionId, true);
-    if (
-      env.PHOTON_FREE_ACCESS_CONFIRMED !== "true" ||
-      !env.PHOTON_SIGNING_SECRET ||
-      !env.PHOTON_WEBHOOK_ID
-    )
+    if (!photonConfigured(env))
       throw new ConvexError("Free Photon project is not configured");
     const code = crypto.randomUUID().replace(/-/g, "");
     await ctx.db.insert("photonCodes", {

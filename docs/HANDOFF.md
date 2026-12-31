@@ -12,7 +12,7 @@ Preserve `src/scene/`, `src/components/room/` and `src/components/memories/`. Ne
 
 ## Current status
 
-Convex/WorkOS dev configured; owner-session save/reload not verified. Mastra local advisory route wired. Supermemory Free account/key configured locally and on Convex dev, with opt-in indexing/search/cleanup wiring; no live search verification. Voice/AssemblyAI, Photon text intake, Composio OAuth/discovery and Sentry sanitized hooks are wired but need free accounts/credentials and provider verification. See [SPONSORS.md](SPONSORS.md) and [FREE-ACCOUNT-SETUP.md](FREE-ACCOUNT-SETUP.md).
+Convex/WorkOS development is configured and synchronized; owner-session save/reload remains unverified. Mastra local advisory route is wired. Supermemory's Free workspace/key is configured with opt-in lifecycle wiring, with no new live indexing/search check. AssemblyAI's supplied key is local/on Convex dev. Sentry's authorized handoff created its Next.js project/DSN. Photon has a confirmed Free project, a disabled v2 webhook and deployed Standard Webhooks receiver. These provider usage gates remain false. Composio consumer MCP connects as developer tooling, but its consumer key is rejected by app SDK project-management endpoints; COMPOSIO_API_KEY and COMPOSIO_AUTH_CONFIG_ID remain blank. See SPONSORS.md for precise verification boundaries.
 
 The repository is public. No live frontend URL is recorded. Existing `.env.local` is ignored, owner-only readable/writable; see [ENVIRONMENT.md](ENVIRONMENT.md). Documentation audit did not print its values. Keep the brief unchanged as original reference. The merged development schema/functions were synchronized successfully in the subsequent sponsor setup turn with `pnpm exec convex dev --once --typecheck enable --tail-logs disable`. AuthKit homepage remains `http://localhost:3000`. This was configuration/deployment only; live workflow verification is still pending.
 
@@ -30,7 +30,7 @@ Static typecheck and lint passed after conflict resolution. Private `/assets` ro
 
 Recover supported same-browser access, finish only useful no-cost account configuration, and keep this handoff plus the build log updated. Do not claim integration completion, photo-to-room success or submission readiness while blockers remain. Static lint/type checks are allowed; deferred provider/photo tests require the next testing phase. Historical checks in `hackathon.md` must not be reported as new runs.
 
-## Latest sponsor setup attempt
+## Earlier sponsor setup attempt (superseded by the configured resources below)
 
 No new sponsor accounts, keys, billing resources or provider usage tests were created. Connected-tool discovery found no suitable sponsor provisioning tool. Bundled Browser recovery remains unavailable in this chat; do not use an alternate browser, profile, shell-driven browser control or hidden session data. Convex development synchronization succeeded and regenerated API declarations. Keep remaining AssemblyAI/Photon/Composio/Sentry account setup marked pending.
 
@@ -40,4 +40,14 @@ See [BROWSER-RECOVERY.md](BROWSER-RECOVERY.md). Installation paths exist and plu
 
 ## Manual account setup and Photon compatibility
 
-Owner now requests step-by-step setup instructions, followed by environment assembly for private sharing. See FREE-ACCOUNT-SETUP.md. No new env file or secrets export has been created. Current primary docs show Photon Free points to v2 beta, while our handler expects legacy Spectrum. Do not enable a beta webhook or mark Photon ready until the adapter matches its protocol. Composio Drive defaults include full Drive access; use a narrowed read-only config rather than approving defaults.
+Owner now requests step-by-step setup instructions, followed by environment assembly for private sharing. See FREE-ACCOUNT-SETUP.md. A private app export is now generated as ignored .env.teammate. The previously identified Photon protocol mismatch is resolved by an additive v2 receiver; the destination and gate remain disabled pending the agreed verification phase. Composio Drive defaults include full Drive access; use a narrowed read-only config rather than approving defaults.
+
+## Latest authorized setup — account resources and private export
+
+AssemblyAI key supplied by the owner was stored in ignored `.env.local` and Convex development. Sentry handoff succeeded, installed/authenticated the Sentry CLI, and created the Next.js `afterimage` project under its existing organization; DSN is local. No test event or expanded telemetry was sent.
+
+Owner approved Photon device sign-in, and a Free Afterimage project was created. Messaging subscription reported `messaging_free`, shared mode, 25 available assignment slots. Owner then said to continue after a concrete disabled-webhook proposal: one `afterimage-memory-inbox` destination was created, API date 2026-07-01, event message.received, URL ending /photon, status disabled. Secret stored through Photon's official store-secret script directly into ignored env, then transferred only to Convex dev. The additive v2 handler is deployed; legacy uses explicit spectrum-v0. No line/number/assignment/API key was created, no message was sent. Channel assignment remains person-run when messaging is authorized.
+
+Composio consumer key worked for direct MCP initialization/tools/list. It was rejected with HTTP 401 by SDK auth-config management, so it is isolated in ignored `.env.composio-connect` instead of app COMPOSIO_API_KEY. Product project key/auth config remain missing. Never substitute the personal consumer key into the multi-user app. `scripts/composio-connect.mjs` performs read-only MCP connection inspection.
+
+New private `.env.teammate` is generated by `scripts/export-team-env.mjs` from only app template variables; it excludes consumer MCP auth, Photon OAuth sessions and Sentry CLI tokens. See TEAMMATE-SETUP.md for separate GitHub, Convex and room permissions. The owner asked for invite instructions, not for invitations to be sent. Keep gates false and no photo tests.

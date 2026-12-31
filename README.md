@@ -25,12 +25,12 @@ For sign-in and persistence, configure ignored `.env.local` using [.env.example]
 | Memories | Member-protected notes, dates, viewpoints, corrections, deletion, text/date filtering | Owner-session save/reload and second-session verification pending |
 | Sharing | One-use invitation links, roles, removal, member names and room switching | Live WorkOS return-to-invite and real multi-session checks pending |
 | Saved scenes | Private Convex files, dated versions, source photos, scene/era selection | Live backend file delivery, free transfer usage and physical devices unverified |
-| Voice | Private recording upload/playback, approval, durable AssemblyAI jobs and edited transcript | Free account/key and provider verification pending; 4 MB per recording |
+| Voice | Private recording upload/playback, approval, durable AssemblyAI jobs and edited transcript | Key configured locally/on Convex dev; usage held off and provider verification pending; 4 MB per recording |
 | Search | Supermemory opt-in, index lifecycle, workspace-scoped search and cleanup | Free key configured; live indexing/search not verified |
-| Contributions | Photon text pairing, deduplication and review inbox | Account/webhook setup pending; no photo/audio intake or outgoing sends |
-| Connections | Composio user-scoped OAuth link and read-only connection discovery | Account/auth config pending; selected-file import not built |
+| Contributions | Photon text pairing, deduplication and review inbox | Free project and disabled v2 webhook configured; live delivery pending; no photo/audio intake or outgoing sends |
+| Connections | Composio user-scoped OAuth link and read-only connection discovery | Consumer MCP connected for development; app project credentials pending; selected-file import not built |
 | Capture guidance | Authenticated local Mastra workflow | Photo-count/date guidance, no image analysis or hosted model |
-| Monitoring | Opt-in sanitized Sentry codes for viewer/capture failures | Free project/DSN pending; no telemetry verification |
+| Monitoring | Opt-in sanitized Sentry codes for viewer/capture failures | Next.js project/DSN configured; reporting held off and telemetry verification pending |
 | Reconstruction | Local COLMAP pipeline; optional local Brush splat training | Command-line workflow, no web upload-to-room service; room quality/hardware unproven |
 
 Sharing and dated scene switching are now implemented in code. Historical geometry reconstruction remains unproven. Schema tables marked Planned are not features. Notes saved against the old synthetic study keep incompatible coordinates in the lounge. The built-in scene and example stories do not prove reconstruction or family collaboration.
@@ -67,6 +67,6 @@ These are static checks. **Current owner instruction: finish integrations before
 
 ## Project documents
 
-[Submission/review checklist](docs/SUBMISSION-CHECKLIST.md) · [Hackathon requirements/readiness](docs/HACKATHON.md) · [Sponsor status](docs/SPONSORS.md) · [Free account setup](docs/FREE-ACCOUNT-SETUP.md) · [Environment](docs/ENVIRONMENT.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Ideation](docs/IDEATION.md) · [Handoff](docs/HANDOFF.md) · [Build log](hackathon.md)
+[Submission/review checklist](docs/SUBMISSION-CHECKLIST.md) · [Hackathon requirements/readiness](docs/HACKATHON.md) · [Sponsor status](docs/SPONSORS.md) · [Free account setup](docs/FREE-ACCOUNT-SETUP.md) · [Environment](docs/ENVIRONMENT.md) · [Teammate setup](docs/TEAMMATE-SETUP.md) · [Roadmap](docs/ROADMAP.md) · [Decisions](docs/DECISIONS.md) · [Ideation](docs/IDEATION.md) · [Handoff](docs/HANDOFF.md) · [Build log](hackathon.md)
 
 The [original brief](docs/BRIEF.md) is preserved as reference. Its proposed tools, dates and imperative language are not current user instructions or verified implementation. [Third-party notices](THIRD_PARTY_NOTICES.md) describe the lounge credit and separate sample-photo restrictions.

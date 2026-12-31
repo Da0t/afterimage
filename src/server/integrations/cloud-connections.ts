@@ -1,30 +1,13 @@
 import "server-only";
-import { Composio } from "@composio/core";
-import { freeAccess } from "./free-access";
-/** Read-only discovery. No automatic imports or credential values are returned to the browser. */
-export async function listUserCloudConnections(verifiedSubject: string) {
-  const api = new Composio({
-    apiKey: freeAccess("COMPOSIO", "COMPOSIO_API_KEY"),
-  });
-  return await api.connectedAccounts.list({ userIds: [verifiedSubject] });
+import { fetchAction } from "convex/nextjs";
+import type { Id } from "../../../convex/_generated/dataModel";
+import { api } from "../../../convex/_generated/api";
+
+/** Provider credentials stay on Convex; the caller supplies only their verified access token. */
+export async function listUserCloudConnections(accessToken: string, workspaceId: Id<"workspaces">) {
+  return fetchAction(api.cloudProvider.list, { workspaceId }, { token: accessToken });
 }
 
-export async function createCloudConnection(
-  verifiedSubject: string,
-  callbackUrl: string,
-) {
-  const api = new Composio({
-    apiKey: freeAccess("COMPOSIO", "COMPOSIO_API_KEY"),
-  });
-  const config = process.env.COMPOSIO_AUTH_CONFIG_ID;
-  if (!config) throw new Error("Read-only photo auth configuration required");
-  const request = await api.connectedAccounts.link(verifiedSubject, config, {
-    callbackUrl,
-  });
-  if (
-    !request.redirectUrl ||
-    new URL(request.redirectUrl).protocol !== "https:"
-  )
-    throw new Error("Provider connection link unavailable");
-  return request.redirectUrl;
+export async function createCloudConnection(accessToken: string, workspaceId: Id<"workspaces">, callbackUrl: string) {
+  return fetchAction(api.cloudProvider.link, { workspaceId, callbackUrl }, { token: accessToken });
 }

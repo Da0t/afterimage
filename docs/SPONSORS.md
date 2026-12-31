@@ -7,11 +7,11 @@ Source audit: 2026-12-30. Wired means application code exists; configured means 
 | Convex | `convex/schema.ts`, `lib/access.ts`, `memories.ts`, voice/actions/scheduler/storage | Development deployment configured; historical simulated-backend checks; current owner-session acceptance pending |
 | WorkOS | `src/proxy.ts`, auth callback, providers and `convex/auth.config.ts` | Development configured; hosted login previously reached; owner save/reload not independently verified |
 | Mastra | `src/mastra/workflows/capture-review.ts`, `/api/capture-review` | Local workflow, no model key; advisory photo-count/date guidance only |
-| AssemblyAI | `convex/voice.ts`, `voiceProvider.ts`, `src/components/voice-notes.tsx`, `/api/recordings/[id]` | Recording, playback, approval, durable submission/polling wired; free account/key pending; provider unverified |
+| AssemblyAI | `convex/voice.ts`, `voiceProvider.ts`, `src/components/voice-notes.tsx`, `/api/recordings/[id]` | Recording, playback, approval, durable submission/polling wired; key configured locally and on Convex dev; usage gate false; free allowance confirmation and transcription verification pending |
 | Supermemory | `convex/search.ts`, memory index lifecycle and search UI | Free workspace/key configured locally and on Convex dev; opt-in defaults off; live search/indexing unverified |
-| Photon | `convex/photon.ts`, `http.ts`, `src/components/contribution-inbox.tsx` | Signed text webhook, pairing, sender hash, deduplication and review wired; account/webhook pending; current free v2 offering requires an adapter update from legacy Spectrum; provider unverified |
-| Composio | `src/server/integrations/cloud-connections.ts`, `/api/cloud-connections` and `/connect` | User-scoped OAuth link and read-only discovery wired; account/key/auth config pending; file import absent |
-| Sentry | `src/server/integrations/monitoring.ts`, `/api/monitoring`, viewer error hook | Sanitized allow-listed codes wired; free project/DSN pending; provider unverified |
+| Photon | `convex/photon.ts`, `http.ts`, `src/components/contribution-inbox.tsx` | Signed text webhook, pairing, sender hash, deduplication and review wired; Free project and disabled webhook configured; v2 Standard Webhooks/date/project checks deployed alongside explicit legacy mode; live delivery unverified |
+| Composio | `src/server/integrations/cloud-connections.ts`, `/api/cloud-connections` and `/connect` | User-scoped OAuth link and read-only discovery wired; consumer MCP initialized and tools listed using a separate private key; app SDK rejected that consumer key; project API key/auth config pending; file import absent |
+| Sentry | `src/server/integrations/monitoring.ts`, `/api/monitoring`, viewer error hook | Sanitized allow-listed codes wired; Next.js project created through the authorized CLI handoff and DSN stored locally; reporting gate false; event verification pending |
 
 ## Optional partners without an active integration
 
@@ -25,10 +25,14 @@ See [free account setup](FREE-ACCOUNT-SETUP.md) and [environment locations](ENVI
 
 Voice requires explicit transcription approval; preserve original and edited transcripts. Unknown submission results block automatic resubmission. Photon is text-only, with signed events, one-use ten-minute pairing codes and a review inbox; it sends no messages. Supermemory is opt-in and must clean indexed copies on edits/deletion. Composio does not import private media automatically. Sentry omits media, transcripts, identity, signed URLs, stack traces and breadcrumbs; the monitoring route limits reports per authenticated user per minute.
 
-## Photon compatibility finding — 2026-12-30
+## Current Photon setup
 
-The current free Photon offering points to v2 beta, while this repo implements the legacy Spectrum signature/payload protocol. Keep Photon disabled and align the adapter before registering a new-platform webhook. Legacy credentials and v2 secrets are not interchangeable. See the [manual setup checklist](FREE-ACCOUNT-SETUP.md).
+The v2 receiver now uses `standardwebhooks`, date `2026-07-01`, matching event/header IDs, project checks, human sender/text-only iMessage validation and the existing transactional deduplication/review flow. Legacy Spectrum is available only with explicit `PHOTON_WEBHOOK_PROTOCOL=spectrum-v0`; v2 is the default. A Free project and one **disabled** `message.received` destination were created. Its secret is stored in ignored local configuration and Convex development. No line was assigned, no message was sent, and live receipt is not verified. Incoming payloads never choose a workspace; approved pairing remains required.
+
+## Consumer MCP versus product SDK
+
+The supplied Composio consumer credential works with `https://connect.composio.dev/mcp` through the `x-consumer-api-key` header. Read-only MCP initialization/tool listing succeeded. `scripts/composio-connect.mjs` reproduces that connection inspection without executing app tools. This is developer tooling, not Afterimage's multi-user cloud-photo integration. Its key is kept in `.env.composio-connect`, excluded from the teammate app export. The app still requires a project API key and read-only auth config; do not place the personal consumer key into `COMPOSIO_API_KEY`.
 
 ## Current blocker
 
-The existing browser's `node_repl` transport is closed; account automation is unavailable in this chat. Existing authorization to use Gmail remains valid, but connected mail does not by itself restore browser control or guarantee access to authentication codes. Preserve the same browser session. Complete missing free account configuration first, then obtain clearance for the deferred provider/photo verification phase.
+The existing browser's `node_repl` transport is closed; account automation is unavailable in this chat. Existing authorization to use Gmail remains valid, but connected mail does not by itself restore browser control or guarantee access to authentication codes. Preserve the same browser session. Sentry CLI and Photon approval/API setup worked independently of browser control. Finish remaining app credentials first, then obtain clearance for the deferred verification phase.

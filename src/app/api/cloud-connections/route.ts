@@ -2,10 +2,10 @@ import { authorizedRoom, refusal } from "@/server/authorized-room";
 import { listUserCloudConnections } from "@/server/integrations/cloud-connections";
 export async function GET() {
   try {
-    const { user } = await authorizedRoom();
-    const result = await listUserCloudConnections(user.id);
+    const { accessToken, room } = await authorizedRoom();
+    const result = await listUserCloudConnections(accessToken, room.workspaceId);
     return Response.json(
-      { count: result.items?.length ?? 0 },
+      result,
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

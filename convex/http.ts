@@ -4,6 +4,7 @@ import { httpAction, env } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { digest } from "./photon";
 import { z } from "zod";
+import { photonConfigured, readPhotonV2 } from "./lib/photonWebhook";
 const router = httpRouter();
 router.route({ path: "/assets", method: "POST", handler: receive });
 router.route({ path: "/assets", method: "OPTIONS", handler: preflight });
@@ -27,24 +28,8 @@ router.route({
   path: "/photon",
   method: "POST",
   handler: httpAction(async (ctx, request) => {
-    if (
-      env.PHOTON_FREE_ACCESS_CONFIRMED !== "true" ||
-      !env.PHOTON_SIGNING_SECRET ||
-      !env.PHOTON_WEBHOOK_ID
-    )
+    if (!photonConfigured(env))
       return new Response("Not configured", { status: 503 });
-    const timestamp = request.headers.get("x-spectrum-timestamp"),
-      signature = request.headers.get("x-spectrum-signature"),
-      webhook = request.headers.get("x-spectrum-webhook-id");
-    if (
-      webhook !== env.PHOTON_WEBHOOK_ID ||
-      !timestamp ||
-      !signature ||
-      !/^[0-9]+$/.test(timestamp) ||
-      Math.abs(Date.now() / 1000 - Number(timestamp)) > 300 ||
-      !/^v0=[a-f0-9]{64}$/.test(signature)
-    )
-      return new Response("Unauthorized", { status: 401 });
     const reader = request.body?.getReader();
     if (!reader) return new Response("Body required", { status: 400 });
     const chunks: Uint8Array[] = [];
@@ -71,9 +56,42 @@ router.route({
     } catch {
       return new Response("Invalid text encoding", { status: 400 });
     }
+    if ((env.PHOTON_WEBHOOK_PROTOCOL ?? "v2") === "v2") {
+      let item;
+      try {
+        item = readPhotonV2(
+          raw,
+          request.headers,
+          env.PHOTON_SIGNING_SECRET!,
+          env.PHOTON_PROJECT_ID!,
+        );
+      } catch {
+        return new Response("Invalid webhook", { status: 400 });
+      }
+      if (!item) return new Response(null, { status: 204 });
+      await ctx.runMutation(internal.photon.receive, {
+        eventHash: await digest(env.PHOTON_PROJECT_ID + ":" + item.eventId),
+        senderHash: await digest(item.sender),
+        text: item.text,
+        sentAt: item.sentAt,
+      });
+      return new Response(null, { status: 204 });
+    }
+    const timestamp = request.headers.get("x-spectrum-timestamp"),
+      signature = request.headers.get("x-spectrum-signature"),
+      webhook = request.headers.get("x-spectrum-webhook-id");
+    if (
+      webhook !== env.PHOTON_WEBHOOK_ID ||
+      !timestamp ||
+      !signature ||
+      !/^[0-9]+$/.test(timestamp) ||
+      Math.abs(Date.now() / 1000 - Number(timestamp)) > 300 ||
+      !/^v0=[a-f0-9]{64}$/.test(signature)
+    )
+      return new Response("Unauthorized", { status: 401 });
     const key = await crypto.subtle.importKey(
       "raw",
-      new TextEncoder().encode(env.PHOTON_SIGNING_SECRET),
+      new TextEncoder().encode(env.PHOTON_SIGNING_SECRET!),
       { name: "HMAC", hash: "SHA-256" },
       false,
       ["verify"],

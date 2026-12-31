@@ -6,6 +6,8 @@ No payment cards, paid upgrades, credit purchases, automatic top-ups or paid res
 
 ## Already configured
 
+AssemblyAI key, Sentry project/DSN and Photon Free project/disabled v2 webhook are now configured. Their usage gates remain off; the detailed steps below are reference, not instructions to recreate them. Composio MCP is connected as developer tooling; product SDK credentials remain pending.
+
 Convex development, WorkOS development and the Supermemory Free workspace/key are already configured. Mastra is a local workflow and needs no separate hosted model account. Keep Supermemory indexing off. No Daytona, Hedra, Revyl, Entire, R2 or Atlas account is needed for the active app. Missing source-import and webhook work is stated below rather than hidden by account setup.
 
 ## 1. AssemblyAI
@@ -44,16 +46,13 @@ Use the [official Drive setup instructions](https://docs.composio.dev/toolkits/g
 
 A testing app's authorization may expire after seven days. Public restricted-scope access may require Google verification; that is a later release requirement, not something this free setup bypasses.
 
-## 4. Photon: current free account first, protocol alignment second
+## 4. Photon: configured, held disabled
 
-**Known integration mismatch:** our current `convex/http.ts` expects legacy Spectrum `X-Spectrum-*` headers and `{event, space, message}` payloads. The current free offering points to Photon's v2 beta platform, whose webhooks use Standard Webhooks headers/event types. These cannot be treated as interchangeable credentials. The existing Photon integration is not ready for a new free account until its adapter is aligned.
+The account has an `Afterimage` project whose messaging subscription reports `messaging_free` and shared iMessage mode. The new v2 receiver is deployed with `standardwebhooks`, API date `2026-07-01`, expected project checks and text-only review intake. The old Spectrum path remains available only through an explicit protocol choice.
 
-1. Open the [current Photon dashboard](https://app.beta.photon.codes/) and sign up with Gmail. Create/select project `Afterimage`. Choose the **Free** shared-line offering; the [pricing page](https://photon.codes/pricing) distinguishes it from paid dedicated lines. Do not buy a number, activate Pro/Business, add billing or enable paid scaling.
-2. Save the project ID privately. If creating a project API key is available without billing, retain a minimally scoped setup key privately; it is not needed by the current receive-only app at runtime. Do not send messages or use a demo template.
-3. **Stop before registering/enabling a webhook against the legacy handler.** The adapter must first match the account's API version, event shape and signature format. The current v2 [webhook guide](https://photon.codes/docs/beta/get-started/receive-messages) and [destination configuration](https://photon.codes/docs/beta/cli/projects/webhooks) describe that separate protocol.
-4. After the code is aligned, the intended destination is `https://harmless-peacock-116.convex.site/photon`. Use a disabled destination while collecting its identifier and one-time signing secret if supported. Store the secret immediately; do not substitute a project API key for a webhook secret. API date/subscriptions must match the updated adapter.
+One destination named `afterimage-memory-inbox` was created at `https://harmless-peacock-116.convex.site/photon`, subscribed to `message.received`, with status **disabled**. Its one-time signing secret and IDs are stored privately and on Convex dev. No message was sent and no shared-line assignment, API key, purchase or paid resource was created. Live receipt is not verified.
 
-Keep `PHOTON_FREE_ACCESS_CONFIRMED` unset until both actual no-spend account access and matching webhook configuration are confirmed. If only legacy Spectrum setup is offered, record that fact before choosing credentials; a legacy account's free allowance is not established by the new beta pricing page.
+Before future messaging, the person must add their own sender assignment in the project's iMessage dashboard and choose when to enable the destination. Neither a saved webhook nor account setup proves the contribution flow works. Keep `PHOTON_FREE_ACCESS_CONFIRMED=false` until the agreed verification phase. [Photon setup skill](https://photon.codes/.well-known/agent-skills/photon/SKILL.md) requires person-run sign-in approval and explicit approval for webhook creation.
 
 ## Where values will go later
 
@@ -62,12 +61,18 @@ Keep `PHOTON_FREE_ACCESS_CONFIRMED` unset until both actual no-spend account acc
 | AssemblyAI | `ASSEMBLYAI_API_KEY` | Convex development environment |
 | Sentry | `SENTRY_DSN` | Next.js `.env.local` |
 | Composio | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID` | Next.js `.env.local` |
-| Photon | Project ID; matching webhook ID and signing secret after protocol alignment | Convex development environment; final names depend on the adapter update |
+| Photon | Project ID, webhook ID and signing secret already stored privately | Convex dev: PHOTON_PROJECT_ID, PHOTON_WEBHOOK_ID, PHOTON_SIGNING_SECRET, PHOTON_WEBHOOK_PROTOCOL=v2 |
 
 Do not enable the free-access flags just because a key exists. A flag is an app gate, not a provider billing cap. See [runtime placement](ENVIRONMENT.md).
 
 ## Environment file and review roadmap
 
-After account setup and the Photon correction, assemble credentials into the existing ignored local configuration without overwriting WorkOS/Convex settings. Prepare a separate secret-free `.env.example` for public sharing. Any populated environment file intended for a collaborator must be transferred privately and must not be attached to the public repository or public PR.
+After the remaining app credentials are supplied, assemble credentials into the existing ignored local configuration without overwriting WorkOS/Convex settings. Prepare a separate secret-free `.env.example` for public sharing. Any populated environment file intended for a collaborator must be transferred privately and must not be attached to the public repository or public PR.
 
 The [submission/review checklist](SUBMISSION-CHECKLIST.md) maps organizer requirements to source evidence and outstanding gates. Setup comes first; verification, permitted photo-to-room testing and deployment approval remain later phases.
+
+## Current account evidence
+
+AssemblyAI key is stored locally and on Convex development; transcription remains off. Sentry's authorized handoff installed/authenticated its CLI and created a Next.js `afterimage` project; DSN is local and reporting remains off. The supplied Composio **consumer** key authenticated its MCP endpoint and listed tools, but the SDK project-management API rejected it. It is now separate in ignored `.env.composio-connect`; the app's COMPOSIO_API_KEY and COMPOSIO_AUTH_CONFIG_ID remain blank. Obtain the project key under Settings → Project Settings → API Keys, rather than AI Clients' consumer key.
+
+No signup credentials or secret values belong in public documentation. The remaining instructions above are reference for missing product setup; do not recreate configured resources.

@@ -4,9 +4,10 @@ export async function POST(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin)
     return new Response("Origin rejected", { status: 403 });
   try {
-    const { user } = await authorizedRoom();
+    const { accessToken, room } = await authorizedRoom();
     const url = await createCloudConnection(
-      user.id,
+      accessToken,
+      room.workspaceId,
       new URL("/connections", request.url).toString(),
     );
     return Response.json({ url }, { headers: { "Cache-Control": "no-store" } });
