@@ -1,5 +1,5 @@
 "use client";
-import { reportViewerFailure } from "@/lib/report-viewer-error";
+import { reportFailure } from "@/lib/report-failure";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createSceneEngine } from "./engine";
 import { isViewFile, validateScene } from "./limits";
@@ -58,12 +58,16 @@ export function useScene({ hold = false } = {}) {
         host.current!,
         overlay.current!,
         {
-          onRoom: setRoom,
+          onRoom(next) {
+            setRoom(next);
+            if (next === "failed")
+              reportFailure("viewer.failed", "built-in-room");
+          },
           onMode: setMode,
           onStatus: setStatus,
           onError: (message) => {
             setError(message);
-            if (message) reportViewerFailure();
+            if (message) reportFailure("viewer.failed", "scene-file");
           },
           onPhoto: setPhoto,
           onLeveled(problem) {
@@ -85,12 +89,14 @@ export function useScene({ hold = false } = {}) {
               setRoom("failed");
               setPhoto(opened.current?.options.photo ?? "");
               setError("The 3D view stopped. Reload the page to try again.");
+              reportFailure("viewer.failed", "graphics-lost");
             }
           },
         },
         holding.current || !!opened.current,
       );
     } catch {
+      reportFailure("viewer.failed", "no-graphics");
       queueMicrotask(() => {
         setRoom("failed");
         setPhoto(opened.current?.options.photo ?? "");

@@ -158,6 +158,11 @@ test("opens a local SPZ splat", async ({ page }) => {
 test("rejects unusable scene files and keeps the current view", async ({
   page,
 }) => {
+  const reports: unknown[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/monitoring"))
+      reports.push(request.postDataJSON());
+  });
   await page.getByRole("button", { name: "Open a scene" }).click();
   const alert = page.locator("#scenes p[role=alert]");
   await sceneInput(page).setInputFiles(photoFile("room.png"));
@@ -175,6 +180,10 @@ test("rejects unusable scene files and keeps the current view", async ({
     );
     await inLounge(page);
   }
+  // A photo is refused, which is no failure. The two broken scenes are, and
+  // the reports say only that.
+  const report = { code: "viewer.failed", reason: "scene-file" };
+  expect(reports).toEqual([report, report]);
 
   await sceneInput(page).setInputFiles(pointSceneFile());
   await inFile(page);
