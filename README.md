@@ -48,6 +48,10 @@ Next.js App Router, strict TypeScript, Tailwind and bundled Instrument Sans form
 
 **Zero spending:** no payment methods, paid plans, credits, top-ups or paid API calls. A `*_FREE_ACCESS_CONFIRMED=true` flag is a manual gate, not proof of pricing or an enforceable billing cap. Reconfirm the provider's actual allowance before enabling it. R2, Atlas, Daytona and Hedra are not part of the active room pipeline. No hosted generative model is required.
 
+## Local photo-to-room results
+
+The local pipeline has reconstructed an existing 26-photo office set into sparse points and a real Gaussian-splat scene, then opened both in the viewer. The result is partial and the short training pass is blurry. Reconstruction currently runs as a local command, followed by opening the scene file; the browser's photo-check form does not start it. See [validation evidence and limits](docs/RECONSTRUCTION-VALIDATION.md) and [run instructions](scripts/README.md).
+
 ## Verification
 
 ```sh
@@ -55,7 +59,7 @@ pnpm lint
 pnpm typecheck
 ```
 
-These are static checks. **Current owner instruction: finish integrations before provider/photo/reconstruction tests.** No such tests were run for the documentation audit. After that pause is explicitly lifted, available commands are `pnpm test`, `pnpm build`, and `pnpm test:e2e`. The last builds with selected provider configuration cleared and exercises signed-out desktop/mobile layouts with generated fixtures; it does not verify the owner's login or live providers. Existing CI runs checks on pull requests and main pushes. See [historical evidence](hackathon.md) for prior results; they are not new verification of every integration.
+The owner has authorized local photo-to-room tests and fixes, with zero spending. Available checks are `pnpm test`, `pnpm build`, and `pnpm test:e2e`. The last builds with selected provider configuration cleared and exercises signed-out desktop/mobile layouts with generated fixtures; it does not verify the owner's login or live providers. Existing CI runs checks on pull requests and main pushes. See [historical evidence](hackathon.md) for prior results; they are not new verification of every integration.
 
 ## Source map
 
@@ -64,7 +68,7 @@ These are static checks. **Current owner instruction: finish integrations before
 - `convex/lib/access.ts`: shared authorization checks. `convex/schema.ts`: active and planned tables.
 - `convex/voice.ts`, `voiceProvider.ts`, `photon.ts`, `http.ts`: recording and contribution workflows; the HTTP router also preserves private asset delivery. `corrections.ts`, `evidence.ts` and `activity.ts` implement suggested corrections, photos behind memories and the record of changes. `assets.ts`/`worlds.ts` implement files and versions, `invitations.ts`/`members.ts` implement sharing.
 - `src/server/integrations/`: server-only provider adapters. `/connections`: configuration status, never secret values.
-- `scripts/`: [local reconstruction instructions](scripts/README.md) and [built-in scan provenance](scripts/room-scan/README.md).
+- `scripts/`: [local reconstruction instructions](scripts/README.md), [real-photo validation and limits](docs/RECONSTRUCTION-VALIDATION.md), and [built-in scan provenance](scripts/room-scan/README.md).
 
 ## Project documents
 

@@ -241,7 +241,7 @@ export function createSceneEngine(
   let latest = 0;
   let loungeAsked = false;
   /** Since when a scene is awaited, until it is first drawn. */
-  let awaited: { since: number; lounge: boolean } | undefined;
+  let awaited: { since: number; lounge: boolean; rendered: boolean } | undefined;
   let loadMs: number | null = null;
 
   const closeFile = () => {
@@ -279,8 +279,10 @@ export function createSceneEngine(
       lounge.object.visible = !file;
       scene.add(lounge.object);
       light();
-      if (!file) awaited = { since, lounge: true };
-      else listener.onRoom("ready");
+      if (!file) {
+        awaited = { since, lounge: true, rendered: false };
+        canvas.dataset.scene = "loading";
+      } else listener.onRoom("ready");
       redraw();
     } catch {
       loungeAsked = false;
@@ -413,11 +415,13 @@ export function createSceneEngine(
     if (!drawn.equals(camera.matrixWorldInverse)) redraw();
     if (splats.waiting()) redraw();
     if (
-      awaited &&
+      awaited?.rendered &&
       (file?.scene.mode === "points" ? !framesLeft : splats.settled())
     ) {
       loadMs = now - awaited.since;
       if (awaited.lounge) listener.onRoom("ready");
+      else if (file) listener.onStatus(file.scene.status);
+      canvas.dataset.scene = "ready";
       awaited = undefined;
     }
     if (!framesLeft) {
@@ -433,6 +437,7 @@ export function createSceneEngine(
     drewBefore = true;
     drawn.copy(camera.matrixWorldInverse);
     renderer.render(scene, camera);
+    if (awaited) awaited.rendered = true;
   });
 
   return {
@@ -540,10 +545,11 @@ export function createSceneEngine(
         stand(arrangement);
         loadMs = null;
         paces = [];
-        awaited = { since, lounge: false };
+        awaited = { since, lounge: false, rendered: false };
+        canvas.dataset.scene = "loading";
         listener.onPhoto("");
         listener.onMode(options.saved ? "saved" : next.mode);
-        listener.onStatus(next.status);
+        // Success is reported only after this scene has actually been drawn.
         reset(true);
         return true;
       } catch {

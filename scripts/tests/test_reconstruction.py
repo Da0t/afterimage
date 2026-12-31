@@ -140,6 +140,16 @@ class OrientationTests(unittest.TestCase):
         self.assertTrue(keep[:-1].all())
 
 
+class CoverageTests(unittest.TestCase):
+    def test_many_photos_of_one_side_do_not_claim_good_room_coverage(self):
+        rows = [{'photo': f'{i}.jpg', 'used': True} for i in range(26)]
+        directions = np.array([True]*4 + [False]*8)
+        summary = report.summarize(rows, directions)
+        self.assertEqual(summary['verdict'], 'weak')
+        self.assertEqual(summary['directionsPhotographedPercent'], 33)
+        self.assertIn('opposite side', summary['advice'][0])
+
+
 class MatchingTests(TempFolder):
     def test_compares_neighbors_and_lookalikes_only(self):
         rng = np.random.default_rng(1)
@@ -157,6 +167,21 @@ class MatchingTests(TempFolder):
         with self.assertRaisesRegex(RuntimeError, 'Checksum'):
             matching.download(source.as_uri(), '0'*64, target)
         self.assertFalse(target.exists())
+
+    def test_resized_learned_features_keep_the_original_photo_coordinates(self):
+        image = self.tmp / 'wide.jpg'
+        Image.new('RGB', (1600, 800), 'gray').save(image)
+        model = matching.LearnedMatcher.__new__(matching.LearnedMatcher)
+        model.features, model.min_score = 1000, .05
+        model.extractor = mock.Mock()
+        model.extractor.run.return_value = (
+            np.array([[[0, 0]]], np.float32),
+            np.ones((1, 1, 128), np.float32), np.ones((1, 1), np.float32))
+        points, descriptors, size = model.extract(image)
+        self.assertEqual(size, (1600, 800))
+        self.assertEqual(model.extractor.run.call_args.args[1]['image'].shape, (1, 3, 512, 1024))
+        np.testing.assert_allclose(points, [[800, 400]])
+        self.assertEqual(descriptors.shape, (1, 128))
 
     def test_falls_back_when_the_models_cannot_be_fetched(self):
         with mock.patch.object(matching, 'LearnedMatcher', side_effect=OSError('offline')):

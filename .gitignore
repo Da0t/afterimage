@@ -16,3 +16,6 @@ __pycache__/
 # Browser test output
 test-results/
 playwright-report/
+
+# Brush/Burn local GPU autotune cache
+/target/

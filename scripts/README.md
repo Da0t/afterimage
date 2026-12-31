@@ -2,7 +2,7 @@
 
 The local command-line pipeline attempts to reconstruct overlapping photos into a scene the app can open. It uses local compute and no paid provider API. Initial model/binary downloads need network access; input photos are not uploaded by the pipeline. Reconstruction can fail or produce incomplete geometry.
 
-**Current owner instruction: no photo/reconstruction tests until integrations are finished.** These commands document the later workflow; do not run a photo job during the integration phase.
+**Current owner instruction: photo-to-room testing and fixes are authorized, with zero spending.** Use local compute and keep source photos and generated scenes outside the repository.
 
 ## Set up once
 
@@ -52,6 +52,8 @@ Limits: up is an estimate and can be a few degrees off. Size is not to scale. He
 
 ## Downloads
 
+The learned matcher runs one photo/pair at a time and bounds feature extraction to a 1024-pixel long edge to fit smaller Macs. Features are mapped back to the prepared photo coordinates before geometric solving. Progress includes photo/pair counts.
+
 The first run fetches about 50 MB of models from COLMAP's GitHub releases. `--splats` fetches Brush v0.3.0 from its own. Both are checked against fixed checksums and kept in `~/.cache/afterimage`. Set `AFTERIMAGE_CACHE` to move that folder, or `AFTERIMAGE_BRUSH` to use your own copy of Brush.
 
 | Tool | License |
@@ -61,10 +63,20 @@ The first run fetches about 50 MB of models from COLMAP's GitHub releases. `--sp
 
 ## Tests
 
-These offline unit tests use a made-up room. Running them does not establish reconstruction quality; photo jobs remain paused.
+These offline unit tests use a made-up room. Running them does not establish reconstruction quality; real photo jobs must be reported separately.
 
 ```sh
 .venv-reconstruction/bin/python -m unittest discover scripts/tests
 ```
 
 They run offline on a made-up room.
+
+## Open a real reconstruction in the browser test
+
+Keep the output outside the repository, then run this opt-in acceptance check:
+
+```sh
+AFTERIMAGE_RECONSTRUCTION_OUTPUT="/absolute/path/to/scene-output" pnpm exec playwright test e2e/reconstruction.spec.ts --project=desktop --workers=1
+```
+
+It opens the generated point and SPZ files in an isolated signed-out test browser, captures viewer screenshots beside the scene files and checks for import/runtime failures. It does not log in, upload the scene, use provider APIs or establish visual completeness. Without the environment variable these two checks are skipped. If only the point stage succeeded, select it with `--grep room.room.json` and report the splat stage separately.

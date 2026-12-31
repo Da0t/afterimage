@@ -16,9 +16,14 @@ export default function CaptureGuide() {
           </li>
         </ol>
         <p className="hint">
-          The app cannot turn photos into a room yet. The README explains how to
-          do it on your own computer.
+          Build the scene with Afterimage’s free local reconstruction tool, then
+          open the resulting room.spz or room.room.json here. Photo checks
+          alone do not build a scene.
         </p>
+        <a href="https://github.com/Da0t/afterimage/blob/main/scripts/README.md"
+          target="_blank" rel="noreferrer">
+          Build a room from your photos
+        </a>
       </div>
     </Disclosure>
   );

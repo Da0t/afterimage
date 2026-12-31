@@ -89,6 +89,11 @@ def summarize(rows, covered=None):
     if covered is not None:
         percent = round(100*float(covered.mean()))
         result['directionsPhotographedPercent'] = percent
+        # Registering many similar views does not mean the room is well covered.
+        if percent < 40:
+            result['verdict'] = 'weak'
+        elif percent < 75 and result['verdict'] == 'good':
+            result['verdict'] = 'partial'
         if percent < 75:
             advice.append(f'The placed photos look into {percent}% of the directions around the '
                           'room. The rest will be empty. Photograph from the opposite side too.')

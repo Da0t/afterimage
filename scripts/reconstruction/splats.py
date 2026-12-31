@@ -40,7 +40,7 @@ def find_brush():
     if chosen:
         if not Path(chosen).is_file():
             raise SplatsUnavailable(f'AFTERIMAGE_BRUSH does not point to a file: {chosen}')
-        return chosen
+        return str(Path(chosen).resolve())
     system = platform.system(), platform.machine()
     if system not in BUILDS:
         raise SplatsUnavailable(f'Brush has no ready-made program for {" ".join(system)}.')
@@ -65,6 +65,7 @@ def find_brush():
 
 def train(brush, dataset: Path, output: Path, steps, resolution, minutes, progress):
     """Run Brush and return its newest export. A timeout keeps what was exported."""
+    dataset, output = dataset.resolve(), output.resolve()
     output.mkdir()
     command = [brush, str(dataset), '--total-steps', str(steps), '--sh-degree', '0',
                '--max-resolution', str(resolution), '--max-splats', str(MAX_SPLATS),
@@ -73,7 +74,7 @@ def train(brush, dataset: Path, output: Path, steps, resolution, minutes, progre
                '--export-name', 'splat_{iter}.ply']
     log, started, reported = output / 'brush.log', time.time(), 0
     with open(log, 'wb') as sink:
-        process = subprocess.Popen(command, stdout=sink, stderr=subprocess.STDOUT)
+        process = subprocess.Popen(command, cwd=output, stdout=sink, stderr=subprocess.STDOUT)
         try:
             while process.poll() is None and time.time()-started < minutes*60:
                 time.sleep(1)

@@ -36,7 +36,7 @@ These are our engineering acceptance gates, not additional organizer rules.
 | Photon | Signed text intake, one-use pairing and review | Free project and disabled v2 webhook configured; person-run channel assignment and live verification later; attachments absent |
 | Composio | User-scoped OAuth and read-only discovery | Consumer MCP works as developer tooling; product project key/auth config still pending; selected-file import absent |
 | Sentry | Allow-listed code-only failure reports | Next.js project/DSN configured, reporting off; verify sanitized event later |
-| Photo-to-room | Local COLMAP/optional Brush pipeline | Integration phase must finish before any photo job; then prove permitted input produces a useful scene |
+| Photo-to-room | Local COLMAP/optional Brush pipeline | Local photo validation authorized; distinguish sparse points, trained splats, visual quality and actual app import |
 
 For each future check, record the commit, environment, actual result and limits. Keep source-only, simulated, real-provider and real-browser evidence separate. Never use the built-in lounge as proof the app reconstructed a room.
 
@@ -52,4 +52,4 @@ Before publication, retain attribution, exclude secrets/private media, and resol
 
 ## Current work order
 
-Finish free integration accounts first. Then the authorized verification phase, then improvements and deployment/submission approval. No spending, payment methods, paid plans, credits/top-ups or paid API calls. No photo/reconstruction tests during the integration phase. Current account blockers are in [SPONSORS.md](SPONSORS.md); browser recovery evidence is in [BROWSER-RECOVERY.md](BROWSER-RECOVERY.md).
+Finish free integration accounts first. Then the authorized verification phase, then improvements and deployment/submission approval. No spending, payment methods, paid plans, credits/top-ups or paid API calls. Local photo/reconstruction tests are now authorized; no paid APIs. Current account blockers are in [SPONSORS.md](SPONSORS.md); browser recovery evidence is in [BROWSER-RECOVERY.md](BROWSER-RECOVERY.md).

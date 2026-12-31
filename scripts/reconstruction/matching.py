@@ -8,9 +8,11 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import itertools
 import os
+import ssl
 from pathlib import Path
 import urllib.request
 
+import certifi
 import numpy as np
 from PIL import Image
 
@@ -33,7 +35,11 @@ def download(url: str, sha256: str, target: Path):
     if target.exists() and hashlib.sha256(target.read_bytes()).hexdigest() == sha256:
         return target
     target.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(url, timeout=60) as response:
+    context = ssl.create_default_context()
+    # Python.org macOS installs may have no root bundle. Add Mozilla roots while
+    # preserving system/custom roots and normal certificate/hostname validation.
+    context.load_verify_locations(cafile=certifi.where())
+    with urllib.request.urlopen(url, timeout=60, context=context) as response:
         data = response.read()
     if hashlib.sha256(data).hexdigest() != sha256:
         raise RuntimeError(f'Checksum mismatch for {url}')
@@ -53,7 +59,7 @@ class LearnedMatcher:
     def __init__(self, features=1000, min_score=.05):
         import onnxruntime
         options = onnxruntime.SessionOptions()
-        options.intra_op_num_threads = 1  # work is spread over photos and pairs instead
+        options.intra_op_num_threads = 1  # bound CPU and working memory on smaller machines
         paths = [download(MODEL_URL + name, sha, cache_dir() / name) for name, sha in MODELS.items()]
         self.extractor, self.matcher = (onnxruntime.InferenceSession(
             str(path), options, providers=['CPUExecutionProvider']) for path in paths)
@@ -61,7 +67,10 @@ class LearnedMatcher:
 
     def extract(self, path: Path):
         with Image.open(path) as image:
-            pixels = np.asarray(image.convert('RGB'), np.float32) / 255
+            original_size = image.size
+            image = image.convert('RGB')
+            image.thumbnail((1024, 1024))
+            pixels = np.asarray(image, np.float32) / 255
         h, w = pixels.shape[:2]
         ph, pw = -(-h//32)*32, -(-w//32)*32
         padded = np.pad(pixels, ((0, ph-h), (0, pw-w), (0, 0)), mode='edge')
@@ -72,7 +81,9 @@ class LearnedMatcher:
         # The model uses -1..1 across pixel centers. COLMAP counts from the corner.
         points = (points[0]+1)*np.array([pw-1, ph-1], np.float32)/2 + .5
         keep = (scores[0] >= self.min_score) & (points[:, 0] < w) & (points[:, 1] < h)
-        return points[keep].astype(np.float32), descriptors[0][keep], (w, h)
+        # Keep coordinates in the prepared photo's pixel space for COLMAP/SIFT.
+        scale = np.array(original_size, np.float32) / np.array([w, h], np.float32)
+        return (points[keep]*scale).astype(np.float32), descriptors[0][keep], original_size
 
     def match(self, a, b):
         if min(len(a[0]), len(b[0])) < MIN_MATCHES:
@@ -158,8 +169,12 @@ def build_database(path: Path, images: Path, photos, matcher, progress):
                               device=pycolmap.Device.cpu)
     matching.skip_geometric_verification = True
     pycolmap.match_exhaustive(sift_path, matching_options=matching, device=pycolmap.Device.cpu)
-    with ThreadPoolExecutor(threads()) as pool:
-        features = list(pool.map(lambda photo: matcher.extract(images / photo.working), photos))
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        features = []
+        for index, feature in enumerate(pool.map(
+                lambda photo: matcher.extract(images / photo.working), photos), 1):
+            features.append(feature)
+            progress('finding details', photosDone=index, photosTotal=len(photos))
     pairs = likely_pairs([f[1] for f in features])
 
     pycolmap.Database.open(path).close()
@@ -174,10 +189,10 @@ def build_database(path: Path, images: Path, photos, matcher, progress):
             counts[photo.working] = len(points) + len(extra)
             database.write_keypoints(ids[photo.working], np.concatenate([points, extra]))
         learned = {}
-        with ThreadPoolExecutor(threads()) as pool:
+        with ThreadPoolExecutor(max_workers=1) as pool:
             results = pool.map(lambda pair: matcher.match(features[pair[0]], features[pair[1]]), pairs)
-            for done, (pair, found) in enumerate(zip(pairs, results)):
-                if done % 50 == 0:
+            for done, (pair, found) in enumerate(zip(pairs, results), 1):
+                if done == 1 or done % 10 == 0 or done == len(pairs):
                     progress('comparing photos', pairsDone=done, pairsTotal=len(pairs))
                 learned[pair] = found
         used = []

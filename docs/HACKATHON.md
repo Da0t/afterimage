@@ -23,14 +23,14 @@ Week 3 closes January 3, 2027 at 11:59 PM Pacific; Week 4 closes January 10 at 1
 | Registration and personal eligibility | Owner must confirm before submission |
 | Authenticated save/reload and collaboration | Invitations/roles and dated scene persistence merged; owner browser, real HTTP delivery and second-session verification pending |
 | Additional sponsor accounts | Several pending; see [status](SPONSORS.md) |
-| Photo-to-room demonstration | Not established for owner's room; testing paused by owner |
+| Photo-to-room demonstration | Local ETH3D Office points/splats generated and opened; partial geometry, private test assets; owner's own room remains unverified |
 | Asset provenance | Lounge attribution retained; ETH3D sample kit has NC-SA restrictions |
 
 This is an implementation/documentation audit, not a guarantee of eligibility, deployment, billing allowances or end-to-end behavior. Do not claim submission readiness until the open checks are resolved.
 
 ## Project constraints
 
-Zero spending. Finish integrations before provider and photo tests. Use the existing signed-in browser and authorized Gmail for account verification; do not substitute a browser profile. Never publish secrets, private media or personal verification details. Label invented recollections, original evidence and inference separately. Obtain owner approval before deployment or submission.
+Zero spending. Local photo-to-room testing and fixes are now authorized. Use the existing signed-in browser and authorized Gmail for account verification; do not substitute a browser profile. Never publish secrets, private media or personal verification details. Label invented recollections, original evidence and inference separately. Obtain owner approval before deployment or submission.
 
 The current [partner reference](https://github.com/waynesutton/buildbreak/blob/main/skills/buildbreak/references/partners.md) includes more than the original eight optional sponsors. There is no requirement to integrate every sponsor. Use useful, source-backed integrations and do not inflate the stack with installed-only dependencies.
 
