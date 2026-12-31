@@ -23,10 +23,10 @@ Stack includes application wiring, not a claim that all accounts are configured 
 - **WorkOS:** `src/proxy.ts`, `src/app/auth/callback/route.ts`, providers and `convex/auth.config.ts`; development provisioned, hosted login reached; authenticated owner-session save/reload pending.
 - **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; Free project and disabled v2 webhook configured; additive Standard Webhooks/project/date validation deployed; live intake unverified.
 - **Composio:** `src/server/integrations/cloud-connections.ts`, cloud connection routes; user-scoped OAuth/discovery wired; consumer MCP initialized and tools listed as build tooling (`scripts/composio-connect.mjs`); product project key/auth config missing, import absent.
-- **Mastra:** `src/mastra/workflows/capture-review.ts`, authenticated capture-review route; local advisory workflow with no hosted model call.
+- **Mastra:** `src/mastra/`, authenticated capture-review routes and `convex/captureReviews.ts`; checks measured photo sets, pauses for the owner and continues from Convex after a restart. No hosted model call; live backend unverified.
 - **AssemblyAI:** `convex/voice.ts`, `voiceProvider.ts`, voice UI and private recordings route; approval/durable jobs/playback wired; key configured locally and on Convex dev; transcription gate false, provider behavior unverified.
 - **Supermemory:** `convex/search.ts` and memory index lifecycle; free key configured locally/development backend, owner opt-in defaults off; live indexing/search unverified.
-- **Sentry:** `src/server/integrations/monitoring.ts`, monitoring route and viewer hook; sanitized code-only reporting wired; Next.js project created via authorized CLI handoff, DSN configured locally, reporting false; no event verification.
+- **Sentry:** `src/server/integrations/monitoring.ts`, monitoring route and `convex/lib/failures.ts`; viewer, file, transcription and photo-check failures reported in a fixed list of words; tested against a local stand-in; Next.js project created via authorized CLI handoff, DSN configured locally, reporting false; no event verification.
 
 ## Current state — 2026-12-30 documentation audit
 

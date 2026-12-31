@@ -20,11 +20,18 @@ Copy `.env.example` to `.env.local`, restrict permissions with `chmod 600 .env.l
 | Convex runtime | `SUPERMEMORY_API_KEY`, `SUPERMEMORY_FREE_ACCESS_CONFIRMED` | Optional approved indexing/search |
 | Convex runtime | `PHOTON_SIGNING_SECRET`, `PHOTON_PROJECT_ID`, `PHOTON_WEBHOOK_PROTOCOL`, `PHOTON_WEBHOOK_ID`, `PHOTON_FREE_ACCESS_CONFIRMED` | v2 Standard Webhooks secret, expected project and explicit protocol; webhook ID is setup metadata in v2 and expected legacy header ID only in spectrum-v0 |
 | Convex runtime | `COMPOSIO_API_KEY` OR `COMPOSIO_USER_API_KEY` with `COMPOSIO_ORG_ID`/`COMPOSIO_PROJECT_ID`; `COMPOSIO_AUTH_CONFIG_ID`, `COMPOSIO_FREE_ACCESS_CONFIRMED`, `AFTERIMAGE_APP_ORIGIN` | Authenticated metadata-only cloud connection; fixed-scope user-key mode is configured. Next.js forwards the signed-in caller token. |
-| Next.js server | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED` | Optional sanitized monitoring |
+| Next.js server and Convex runtime | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED` | Optional sanitized monitoring. Convex needs its own copy to report failed transcriptions |
+| Next.js server | `MASTRA_TELEMETRY_DISABLED` | The app sets this to `1` itself, so Mastra sends no usage data |
 
 Set a free-access flag to literal `true` only after confirming a no-spend account/allowance. Leave it unset otherwise. A flag is not a provider-side spending limit. Never prefix secret keys with `NEXT_PUBLIC_`.
 
 The Photon webhook URL is the deployment's HTTP actions URL ending in `/photon`, generally `https://<deployment>.convex.site/photon`, **not** its `.convex.cloud` API URL. Get the exact URL from the deployment dashboard. WorkOS/Convex auth configuration is also required; a set of environment names alone does not establish a valid login integration.
+
+## Checking search against Supermemory
+
+`pnpm check:search` sends a few invented memories to Supermemory, asks questions, corrects and deletes some, and then removes everything it sent. It reads `SUPERMEMORY_API_KEY` and `SUPERMEMORY_FREE_ACCESS_CONFIRMED` from `.env.local`, and does not use Convex or any real memories. The normal tests never call Supermemory.
+
+To run it without an account, start [Supermemory's free local server](https://supermemory.ai/docs/self-hosting/quickstart) and set `SUPERMEMORY_URL=http://localhost:6767` and that server's own key in the shell.
 
 ## Private teammate export and setup-only credentials
 
