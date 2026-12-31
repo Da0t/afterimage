@@ -33,8 +33,8 @@ type Env = {
   readonly ASSEMBLYAI_API_KEY: string | undefined;
   readonly ASSEMBLYAI_FREE_ACCESS_CONFIRMED: string | undefined;
   readonly PHOTON_FREE_ACCESS_CONFIRMED: string | undefined;
+  readonly PHOTON_PROJECT_ID: string | undefined;
   readonly PHOTON_SIGNING_SECRET: string | undefined;
-  readonly PHOTON_WEBHOOK_ID: string | undefined;
   readonly SUPERMEMORY_API_KEY: string | undefined;
   readonly SUPERMEMORY_FREE_ACCESS_CONFIRMED: string | undefined;
   readonly WORKOS_CLIENT_ID: string | undefined;

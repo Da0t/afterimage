@@ -18,7 +18,7 @@ Copy `.env.example` to `.env.local`, restrict permissions with `chmod 600 .env.l
 | Next.js auth | `WORKOS_REDIRECT_URI`, `NEXT_PUBLIC_WORKOS_REDIRECT_URI` | Matching callback URL, e.g. `http://localhost:3000/auth/callback`; public variable is used by AuthKit SDK, server variable by app readiness check |
 | Convex runtime | `ASSEMBLYAI_API_KEY`, `ASSEMBLYAI_FREE_ACCESS_CONFIRMED` | Optional approved transcription |
 | Convex runtime | `SUPERMEMORY_API_KEY`, `SUPERMEMORY_FREE_ACCESS_CONFIRMED` | Optional approved indexing/search |
-| Convex runtime | `PHOTON_SIGNING_SECRET`, `PHOTON_WEBHOOK_ID`, `PHOTON_FREE_ACCESS_CONFIRMED` | Optional incoming text webhook and expected project webhook ID |
+| Convex runtime | `PHOTON_SIGNING_SECRET`, `PHOTON_PROJECT_ID`, `PHOTON_FREE_ACCESS_CONFIRMED` | Optional incoming iMessage texts: the webhook's `whsec_` signing secret and the `pho_prj_` project ID |
 | Next.js server | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID`, `COMPOSIO_FREE_ACCESS_CONFIRMED` | Optional user-scoped read-only source connection |
 | Next.js server | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED` | Optional sanitized monitoring |
 

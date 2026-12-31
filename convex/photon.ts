@@ -13,6 +13,15 @@ export async function digest(value: string) {
     b.toString(16).padStart(2, "0"),
   ).join("");
 }
+/** What the Photon webhook needs, or null until all of it is set. */
+export function photonSettings() {
+  const { PHOTON_SIGNING_SECRET, PHOTON_PROJECT_ID } = env;
+  return env.PHOTON_FREE_ACCESS_CONFIRMED === "true" &&
+    PHOTON_SIGNING_SECRET &&
+    PHOTON_PROJECT_ID
+    ? { signingSecret: PHOTON_SIGNING_SECRET, projectId: PHOTON_PROJECT_ID }
+    : null;
+}
 async function access(
   ctx: QueryCtx,
   workspaceId: Id<"workspaces">,
@@ -29,11 +38,7 @@ export const pairCode = mutation({
   args: { workspaceId: v.id("workspaces"), versionId: v.id("worldVersions") },
   handler: async (ctx, args) => {
     const { user } = await access(ctx, args.workspaceId, args.versionId, true);
-    if (
-      env.PHOTON_FREE_ACCESS_CONFIRMED !== "true" ||
-      !env.PHOTON_SIGNING_SECRET ||
-      !env.PHOTON_WEBHOOK_ID
-    )
+    if (!photonSettings())
       throw new ConvexError("Free Photon project is not configured");
     const code = crypto.randomUUID().replace(/-/g, "");
     await ctx.db.insert("photonCodes", {
@@ -64,10 +69,7 @@ export const list = query({
     return {
       owner: member.role === "owner",
       editor: member.role !== "viewer",
-      configured:
-        env.PHOTON_FREE_ACCESS_CONFIRMED === "true" &&
-        !!env.PHOTON_SIGNING_SECRET &&
-        !!env.PHOTON_WEBHOOK_ID,
+      configured: !!photonSettings(),
       items,
       pairs: pairs.map((pair) => ({
         _id: pair._id,
@@ -91,7 +93,7 @@ export const receive = internalMutation({
       .unique();
     if (event) return;
     await ctx.db.insert("photonEvents", { eventHash: args.eventHash });
-    const code = args.text.match(/^AFTERIMAGE ([a-f0-9]{32})$/i)?.[1];
+    const code = args.text.trim().match(/^AFTERIMAGE ([a-f0-9]{32})$/i)?.[1];
     if (code) {
       const hash = await digest(code.toLowerCase());
       const request = await ctx.db

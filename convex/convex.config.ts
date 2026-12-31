@@ -5,7 +5,7 @@ export default defineApp({
     ASSEMBLYAI_API_KEY: v.optional(v.string()),
     ASSEMBLYAI_FREE_ACCESS_CONFIRMED: v.optional(v.string()),
     PHOTON_SIGNING_SECRET: v.optional(v.string()),
-    PHOTON_WEBHOOK_ID: v.optional(v.string()),
+    PHOTON_PROJECT_ID: v.optional(v.string()),
     PHOTON_FREE_ACCESS_CONFIRMED: v.optional(v.string()),
     WORKOS_CLIENT_ID: v.optional(v.string()),
     SUPERMEMORY_API_KEY: v.optional(v.string()),

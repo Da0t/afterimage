@@ -21,7 +21,7 @@ Stack includes application wiring, not a claim that all accounts are configured 
 
 - **Convex:** `convex/schema.ts`, `lib/access.ts`, memory functions, voice actions/storage/scheduler; development deployment configured. Historical simulated-backend checks do not verify the owner's current browser.
 - **WorkOS:** `src/proxy.ts`, `src/app/auth/callback/route.ts`, providers and `convex/auth.config.ts`; development provisioned, hosted login reached; authenticated owner-session save/reload pending.
-- **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; account/webhook missing, current free v2 protocol requires adapter alignment, live intake unverified.
+- **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; takes Photon 2.0 webhooks, tested with signed sample events; webhook setup and live intake pending.
 - **Composio:** `src/server/integrations/cloud-connections.ts`, cloud connection routes; user-scoped OAuth/discovery wired; account/config missing, import absent, provider unverified.
 - **Mastra:** `src/mastra/workflows/capture-review.ts`, authenticated capture-review route; local advisory workflow with no hosted model call.
 - **AssemblyAI:** `convex/voice.ts`, `voiceProvider.ts`, voice UI and private recordings route; approval/durable jobs/playback wired; free key missing, provider unverified.
@@ -57,6 +57,10 @@ Added `docs/BROWSER-RECOVERY.md` with one documented UI availability check, an e
 Replaced the account setup guide with current source-linked steps for AssemblyAI, Sentry, Composio and Photon, plus runtime placement and later private environment assembly. No new credential file/export was created. Primary Photon docs/pricing reveal a v2 free-platform versus legacy Spectrum handler mismatch; Photon stays disabled pending adapter alignment. Composio's default full-Drive scope is not approved; the guide narrows discovery permissions and keeps selected-file import explicitly pending.
 
 No new accounts, keys, billing changes, provider calls or photo tests occurred. This is setup documentation and a compatibility finding, not integration completion or live verification.
+
+## 2026-12-31 — Photon 2.0 webhooks
+
+Replaced the legacy Spectrum headers and payload in `convex/http.ts` with Photon 2.0's Standard Webhooks signature and `message.received` event (`convex/lib/photonWebhook.ts`). Deliveries are matched to the project by `PHOTON_PROJECT_ID`, which replaces `PHOTON_WEBHOOK_ID`. Tests in `tests/photon.test.ts` cover pairing, approval, repeats, forged and old deliveries, and events that are not direct texts. The sample event was checked against the schema in Photon's own published CLI. No real message has been received yet.
 
 ## Historical archive
 

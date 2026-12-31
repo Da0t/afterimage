@@ -44,16 +44,25 @@ Use the [official Drive setup instructions](https://docs.composio.dev/toolkits/g
 
 A testing app's authorization may expire after seven days. Public restricted-scope access may require Google verification; that is a later release requirement, not something this free setup bypasses.
 
-## 4. Photon: current free account first, protocol alignment second
+## 4. Photon
 
-**Known integration mismatch:** our current `convex/http.ts` expects legacy Spectrum `X-Spectrum-*` headers and `{event, space, message}` payloads. The current free offering points to Photon's v2 beta platform, whose webhooks use Standard Webhooks headers/event types. These cannot be treated as interchangeable credentials. The existing Photon integration is not ready for a new free account until its adapter is aligned.
+The app takes iMessage texts from Photon 2.0 webhooks, API version `2026-07-01`, checked with their Standard Webhooks signature. Use the **Free** shared line. Do not buy a number, change plans or add billing.
 
-1. Open the [current Photon dashboard](https://app.beta.photon.codes/) and sign up with Gmail. Create/select project `Afterimage`. Choose the **Free** shared-line offering; the [pricing page](https://photon.codes/pricing) distinguishes it from paid dedicated lines. Do not buy a number, activate Pro/Business, add billing or enable paid scaling.
-2. Save the project ID privately. If creating a project API key is available without billing, retain a minimally scoped setup key privately; it is not needed by the current receive-only app at runtime. Do not send messages or use a demo template.
-3. **Stop before registering/enabling a webhook against the legacy handler.** The adapter must first match the account's API version, event shape and signature format. The current v2 [webhook guide](https://photon.codes/docs/beta/get-started/receive-messages) and [destination configuration](https://photon.codes/docs/beta/cli/projects/webhooks) describe that separate protocol.
-4. After the code is aligned, the intended destination is `https://harmless-peacock-116.convex.site/photon`. Use a disabled destination while collecting its identifier and one-time signing secret if supported. Store the secret immediately; do not substitute a project API key for a webhook secret. API date/subscriptions must match the updated adapter.
+1. Update the backend first with `pnpm convex:dev`, so the address below understands Photon's messages.
+2. Install Photon CLI 3 (`npm install --global @photon-ai/cli`), run `photon login` and approve the sign-in in the browser.
+3. Create the webhook. Its signing secret is shown only this once:
 
-Keep `PHOTON_FREE_ACCESS_CONFIRMED` unset until both actual no-spend account access and matching webhook configuration are confirmed. If only legacy Spectrum setup is offered, record that fact before choosing credentials; a legacy account's free allowance is not established by the new beta pricing page.
+   ```sh
+   photon project webhook create --project <project-id> --name afterimage \
+     --url https://<deployment>.convex.site/photon \
+     --api-version 2026-07-01 --event message.received
+   ```
+
+4. In the Convex dashboard, under Settings > Environment Variables of the development deployment, set `PHOTON_PROJECT_ID` (`pho_prj_...`), `PHOTON_SIGNING_SECRET` (`whsec_...`) and `PHOTON_FREE_ACCESS_CONFIRMED=true`.
+5. `photon project webhook ping <webhook-id>` should be answered with 204.
+6. In the app, open Recordings and contributions > Family contributions, create a pairing code, and send the text it shows from an iPhone to the project's Photon number. The next text from that phone waits in the inbox for approval.
+
+Only direct iMessage texts arrive. Photos, voice messages, SMS and group chats are left alone, and the app sends no messages.
 
 ## Where values will go later
 
@@ -62,12 +71,12 @@ Keep `PHOTON_FREE_ACCESS_CONFIRMED` unset until both actual no-spend account acc
 | AssemblyAI | `ASSEMBLYAI_API_KEY` | Convex development environment |
 | Sentry | `SENTRY_DSN` | Next.js `.env.local` |
 | Composio | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID` | Next.js `.env.local` |
-| Photon | Project ID; matching webhook ID and signing secret after protocol alignment | Convex development environment; final names depend on the adapter update |
+| Photon | `PHOTON_PROJECT_ID`, `PHOTON_SIGNING_SECRET` | Convex development environment |
 
 Do not enable the free-access flags just because a key exists. A flag is an app gate, not a provider billing cap. See [runtime placement](ENVIRONMENT.md).
 
 ## Environment file and review roadmap
 
-After account setup and the Photon correction, assemble credentials into the existing ignored local configuration without overwriting WorkOS/Convex settings. Prepare a separate secret-free `.env.example` for public sharing. Any populated environment file intended for a collaborator must be transferred privately and must not be attached to the public repository or public PR.
+After account setup, assemble credentials into the existing ignored local configuration without overwriting WorkOS/Convex settings. Prepare a separate secret-free `.env.example` for public sharing. Any populated environment file intended for a collaborator must be transferred privately and must not be attached to the public repository or public PR.
 
 The [submission/review checklist](SUBMISSION-CHECKLIST.md) maps organizer requirements to source evidence and outstanding gates. Setup comes first; verification, permitted photo-to-room testing and deployment approval remain later phases.

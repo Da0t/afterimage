@@ -10,7 +10,7 @@ Finish useful sponsor integrations and free account setup first. Then verify pro
 
 - Implemented: Convex private notes/viewpoints/access controls, WorkOS dev wiring, Mastra local capture guidance.
 - Wired: voice approval/transcription jobs, Supermemory opt-in/search lifecycle, Photon text pairing/review, Composio OAuth/discovery and sanitized Sentry hooks.
-- Pending: free AssemblyAI, Photon, Composio and Sentry configuration; browser transport recovery. Photon also needs its legacy Spectrum adapter aligned with the current free v2 webhook protocol before activation. See [sponsor matrix](SPONSORS.md).
+- Pending: free AssemblyAI, Photon, Composio and Sentry configuration; browser transport recovery. See [sponsor matrix](SPONSORS.md).
 - Merged: scene framing/leveling/picking, private stored scenes with dated selection, single-use invitations, membership controls and room switching. Live deployment verification remains pending.
 - Keep R2/Atlas, cloud sandboxing and paid generation out of the active pipeline. No package or schema-only table counts as an integration.
 

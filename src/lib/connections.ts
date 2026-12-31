@@ -44,10 +44,10 @@ export const connectionDefinitions = [
   {
     name: "Photon",
     purpose: "Paired family contributions through iMessage",
-    keys: ["PHOTON_SIGNING_SECRET"],
+    keys: ["PHOTON_PROJECT_ID", "PHOTON_SIGNING_SECRET"],
     flag: "PHOTON_FREE_ACCESS_CONFIRMED",
-    stage: "Text pairing, deduplication and review inbox wired; account/webhook and provider verification pending",
-    signup: "https://app.photon.codes/",
+    stage: "Text pairing, deduplication and review inbox wired to the current Photon webhooks; live delivery not verified yet",
+    signup: "https://app.beta.photon.codes/",
   },
   {
     name: "Sentry",
