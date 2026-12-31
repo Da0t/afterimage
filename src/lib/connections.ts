@@ -46,7 +46,7 @@ export const connectionDefinitions = [
     purpose: "Paired family contributions through iMessage",
     keys: ["PHOTON_SIGNING_SECRET", "PHOTON_PROJECT_ID"],
     flag: "PHOTON_FREE_ACCESS_CONFIRMED",
-    stage: "Free project and disabled v2 webhook configured; no live delivery or message verification",
+    stage: "Free project and v2 webhook enabled; sender setup deferred; live delivery unverified",
     signup: "https://app.beta.photon.codes/",
   },
   {
@@ -63,7 +63,7 @@ export const connectionDefinitions = [
     keys: ["COMPOSIO_AUTH_CONFIG_ID"],
     flag: "COMPOSIO_FREE_ACCESS_CONFIRMED",
     stage:
-      "Developer SDK and read-only auth config configured on Convex; per-user connection linking wired; media import not built",
+      "Read-only connection setup configured; Google Drive access optional and deferred; media import not built",
     signup: "https://platform.composio.dev/",
   },
   {

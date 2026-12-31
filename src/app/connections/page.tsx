@@ -39,7 +39,7 @@ function ConnectPhotos() {
           ? "Checking your Google Drive connection…"
           : connected > 0
             ? "Google Drive connected for file metadata. Photo import is not available yet."
-            : "Google Drive approval is needed. Only file metadata and account email are requested."}
+            : "Google Drive is optional. Connecting requests only file metadata and account email."}
       </p>
       <button
         disabled={busy}

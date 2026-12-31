@@ -12,7 +12,7 @@ Preserve `src/scene/`, `src/components/room/` and `src/components/memories/`. Ne
 
 ## Current status
 
-Convex/WorkOS development is configured; owner-session save/reload remains unverified. Eight partners have app wiring, not all seventeen. Mastra runs locally without a model key. AssemblyAI, Sentry, Photon and Composio credentials are configured with free-access gates enabled. Photon destination remains disabled; sender assignment and Google Drive consent remain pending. See SPONSORS.md for the current matrix; older chronological notes below are historical.
+Convex/WorkOS development is configured; owner-session save/reload remains unverified. Eight partners have app wiring, not all seventeen. Mastra runs locally without a model key. AssemblyAI, Sentry, Photon and Composio credentials are configured with free-access gates enabled. Photon destination is enabled after explicit owner approval; the owner deferred sender assignment and Google Drive access. See SPONSORS.md for the current matrix; older chronological notes below are historical.
 
 The repository is public. No live frontend URL is recorded. Existing `.env.local` is ignored, owner-only readable/writable; see [ENVIRONMENT.md](ENVIRONMENT.md). Documentation audit did not print its values. Keep the brief unchanged as original reference. The merged development schema/functions were synchronized successfully in the subsequent sponsor setup turn with `pnpm exec convex dev --once --typecheck enable --tail-logs disable`. AuthKit homepage remains `http://localhost:3000`. This was configuration/deployment only; live workflow verification is still pending.
 
@@ -67,3 +67,7 @@ Read-only Photon checks confirm the active messaging_free plan, shared iMessage 
 Composio auth config is enabled with drive.metadata.readonly and userinfo.email scopes. The earlier user-bound connected-account record is EXPIRED. A fresh approval link is saved only in ignored .env.workos-setup-context. The owner must complete Google consent. Backend connection status now filters by signed-in user, this auth config and ACTIVE status, so expired/pending records do not appear connected. Connections UI shows active approval state and clearly labels metadata-only access; photo import is still absent.
 
 The supplied Mastra organization ID is in ignored .env.mastra-setup-context (mode 600). Local Mastra needs no hosted token. No Mastra resources or deployments were created. Static typecheck/lint and four mocked cloud tests passed; no provider execution or photo tests ran. The Convex cloud action was synchronized to the existing development deployment.
+
+## Latest owner decision — optional channels deferred
+
+Owner approved enabling only the existing afterimage-memory-inbox webhook. PATCH status=enabled succeeded; GET confirmed enabled, message.received only, API date 2026-07-01 and the unchanged Convex /photon URL. No messages, sender assignments or purchases ran. Owner says messaging is not needed yet and Drive does not need access, so do not keep asking for these approvals or treat them as core upload blockers. Composio is configured but unlinked. Sender setup and live messaging remain deferred. Mastra stays local; organization ID retained privately. No spending or photo tests.

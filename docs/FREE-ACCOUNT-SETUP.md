@@ -46,13 +46,13 @@ Use the [official Drive setup instructions](https://docs.composio.dev/toolkits/g
 
 A testing app's authorization may expire after seven days. Public restricted-scope access may require Google verification; that is a later release requirement, not something this free setup bypasses.
 
-## 4. Photon: configured, held disabled
+## 4. Photon: configured and enabled; sender setup deferred
 
 The account has an `Afterimage` project whose messaging subscription reports `messaging_free` and shared iMessage mode. The new v2 receiver is deployed with `standardwebhooks`, API date `2026-07-01`, expected project checks and text-only review intake. The old Spectrum path remains available only through an explicit protocol choice.
 
-One destination named `afterimage-memory-inbox` was created at `https://harmless-peacock-116.convex.site/photon`, subscribed to `message.received`, with status **disabled**. Its one-time signing secret and IDs are stored privately and on Convex dev. No message was sent and no shared-line assignment, API key, purchase or paid resource was created. Live receipt is not verified.
+One destination named `afterimage-memory-inbox` was created at `https://harmless-peacock-116.convex.site/photon`, subscribed to `message.received`, initially with status **disabled**, then enabled after explicit owner approval. Its one-time signing secret and IDs are stored privately and on Convex dev. No message was sent and no shared-line assignment, API key, purchase or paid resource was created. Live receipt is not verified.
 
-Before future messaging, the person must add their own sender assignment in the project's iMessage dashboard and choose when to enable the destination. Neither a saved webhook nor account setup proves the contribution flow works. The app free-access gate is already enabled; the Photon destination itself remains disabled until the owner approves activation. [Photon setup skill](https://photon.codes/.well-known/agent-skills/photon/SKILL.md) requires person-run sign-in approval and explicit approval for webhook creation.
+Before future messaging, the person must add their own sender assignment in the project's iMessage dashboard and choose when to enable the destination. Neither a saved webhook nor account setup proves the contribution flow works. The app free-access gate and Photon destination are now enabled. The owner deferred messaging and sender assignment, so no messages will be tested in this phase. [Photon setup skill](https://photon.codes/.well-known/agent-skills/photon/SKILL.md) requires person-run sign-in approval and explicit approval for webhook creation.
 
 ## Where values will go later
 
@@ -73,7 +73,7 @@ The [submission/review checklist](SUBMISSION-CHECKLIST.md) maps organizer requir
 
 ## Current account evidence
 
-AssemblyAI, Sentry, Photon and Composio credentials are configured, with app free-access gates enabled. Live provider workflows remain unverified. Photon Free shared mode and its disabled destination were rechecked through read-only API calls. User-run sender assignment and explicit destination activation approval remain pending. Composio's previous connection is expired; a fresh user-bound consent link has been issued. No photo tests, messages or purchases ran.
+AssemblyAI, Sentry, Photon and Composio credentials are configured, with app free-access gates enabled. Live provider workflows remain unverified. Photon Free shared mode and its destination were rechecked through API calls. The owner explicitly approved activation, which succeeded and was confirmed by GET; sender assignment is deferred. Composio's previous connection is expired; the owner deferred Google Drive access, so the issued consent link was not approved. No photo tests, messages or purchases ran.
 
 Mastra remains an in-process workflow with no hosted model. The owner's supplied organization ID is recorded in ignored `.env.mastra-setup-context`; it is not an API token and does not require changing the local workflow. Hosted access would require separate authentication, and no hosted resources were provisioned.
 
