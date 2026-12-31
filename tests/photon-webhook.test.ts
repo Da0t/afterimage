@@ -5,7 +5,7 @@ const secret = "whsec_" + Buffer.from("Afterimage local signing exercise only").
 function signed(projectId = "project", type = "message.received", kind = "human") {
   const event = { id: "event", type, apiVersion: "2026-07-01", source: "imessage.photon", data: {
     projectId, object: { id: "message", projectId, platform: "imessage", status: "received",
-      space: { id: "space", projectId }, sentBy: { id: "sender", projectId, kind },
+      space: { id: "space", projectId, kind: "direct" }, sentBy: { id: "sender", projectId, kind },
       content: { type: "text", text: "A synthetic contribution" },
       timestamps: { receivedAt: "2026-07-01T12:00:00Z" },
     },

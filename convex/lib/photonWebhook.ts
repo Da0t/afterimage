@@ -38,7 +38,7 @@ const incomingText = envelope.extend({
       projectId: identifier,
       platform: z.literal("imessage"),
       status: z.literal("received"),
-      space: z.object({ id: identifier, projectId: identifier }),
+      space: z.object({ id: identifier, projectId: identifier, kind: z.literal("direct") }),
       sentBy: z.object({
         id: identifier,
         projectId: identifier,

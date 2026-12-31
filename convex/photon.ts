@@ -89,7 +89,7 @@ export const receive = internalMutation({
       .unique();
     if (event) return;
     await ctx.db.insert("photonEvents", { eventHash: args.eventHash });
-    const code = args.text.match(/^AFTERIMAGE ([a-f0-9]{32})$/i)?.[1];
+    const code = args.text.trim().match(/^AFTERIMAGE ([a-f0-9]{32})$/i)?.[1];
     if (code) {
       const hash = await digest(code.toLowerCase());
       const request = await ctx.db
