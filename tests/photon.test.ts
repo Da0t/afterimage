@@ -169,6 +169,7 @@ describe("Photon messages", () => {
       (e) => (e.data.projectId = "pho_prj_other"),
       (e) => (e.data.object.platform = "sms"),
       (e) => (e.data.object.space.kind = "group"),
+      (e) => (e.data.object.sentBy.kind = "agent"),
       (e) => (e.data.object.content = { type: "voice" }),
     ] satisfies ((event: ReturnType<typeof received>) => void)[])
       expect(await changed(change)).toBe(204);

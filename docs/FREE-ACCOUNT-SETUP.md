@@ -60,7 +60,8 @@ The app takes iMessage texts from Photon 2.0 webhooks, API version `2026-07-01`,
 
 4. In the Convex dashboard, under Settings > Environment Variables of the development deployment, set `PHOTON_PROJECT_ID` (`pho_prj_...`), `PHOTON_SIGNING_SECRET` (`whsec_...`) and `PHOTON_FREE_ACCESS_CONFIRMED=true`.
 5. `photon project webhook ping <webhook-id>` should be answered with 204.
-6. In the app, open Recordings and contributions > Family contributions, create a pairing code, and send the text it shows from an iPhone to the project's Photon number. The next text from that phone waits in the inbox for approval.
+6. On the free shared line, Photon only delivers texts from people assigned to the project. Add each person's number on the [iMessage page](https://app.beta.photon.codes/project/platforms/imessage). It shows the number that person should text.
+7. In the app, open Recordings and contributions > Family contributions, create a pairing code, and have that person send the text it shows from their iPhone. The next text from that phone waits in the inbox for approval.
 
 Only direct iMessage texts arrive. Photos, voice messages, SMS and group chats are left alone, and the app sends no messages.
 

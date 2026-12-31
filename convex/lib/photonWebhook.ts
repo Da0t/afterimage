@@ -69,7 +69,10 @@ const receivedText = z.object({
       status: z.literal("received"),
       // A pairing covers one person, not everyone in a group.
       space: z.object({ kind: z.literal("direct") }),
-      sentBy: z.object({ id: z.string().min(1).max(300) }),
+      sentBy: z.object({
+        id: z.string().min(1).max(300),
+        kind: z.literal("human"),
+      }),
       content: z.object({
         type: z.literal("text"),
         text: z.string().min(1).max(20000),
