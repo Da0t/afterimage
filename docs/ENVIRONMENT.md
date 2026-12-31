@@ -19,7 +19,7 @@ Copy `.env.example` to `.env.local`, restrict permissions with `chmod 600 .env.l
 | Convex runtime | `ASSEMBLYAI_API_KEY`, `ASSEMBLYAI_FREE_ACCESS_CONFIRMED` | Optional approved transcription |
 | Convex runtime | `SUPERMEMORY_API_KEY`, `SUPERMEMORY_FREE_ACCESS_CONFIRMED` | Optional approved indexing/search |
 | Convex runtime | `PHOTON_SIGNING_SECRET`, `PHOTON_PROJECT_ID`, `PHOTON_WEBHOOK_PROTOCOL`, `PHOTON_WEBHOOK_ID`, `PHOTON_FREE_ACCESS_CONFIRMED` | v2 Standard Webhooks secret, expected project and explicit protocol; webhook ID is setup metadata in v2 and expected legacy header ID only in spectrum-v0 |
-| Next.js server | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID`, `COMPOSIO_FREE_ACCESS_CONFIRMED` | Optional user-scoped read-only source connection |
+| Convex runtime | `COMPOSIO_API_KEY` OR `COMPOSIO_USER_API_KEY` with `COMPOSIO_ORG_ID`/`COMPOSIO_PROJECT_ID`; `COMPOSIO_AUTH_CONFIG_ID`, `COMPOSIO_FREE_ACCESS_CONFIRMED`, `AFTERIMAGE_APP_ORIGIN` | Authenticated metadata-only cloud connection; fixed-scope user-key mode is configured. Next.js forwards the signed-in caller token. |
 | Next.js server | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED` | Optional sanitized monitoring |
 
 Set a free-access flag to literal `true` only after confirming a no-spend account/allowance. Leave it unset otherwise. A flag is not a provider-side spending limit. Never prefix secret keys with `NEXT_PUBLIC_`.
