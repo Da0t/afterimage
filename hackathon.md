@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** assemblyai-stt-3-7 (wired, not provider-verified); local ALIKED/LightGlue reconstruction (optional)
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2026-12-30T11:12:17Z
+- **Last updated:** 2026-12-30T20:43:39Z
 
 ## Partner evidence
 
@@ -21,7 +21,7 @@ Stack includes application wiring, not a claim that all accounts are configured 
 
 - **Convex:** `convex/schema.ts`, `lib/access.ts`, memory functions, voice actions/storage/scheduler; development deployment configured. Historical simulated-backend checks do not verify the owner's current browser.
 - **WorkOS:** `src/proxy.ts`, `src/app/auth/callback/route.ts`, providers and `convex/auth.config.ts`; development provisioned, hosted login reached; authenticated owner-session save/reload pending.
-- **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; account/webhook missing, live intake unverified.
+- **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; account/webhook missing, current free v2 protocol requires adapter alignment, live intake unverified.
 - **Composio:** `src/server/integrations/cloud-connections.ts`, cloud connection routes; user-scoped OAuth/discovery wired; account/config missing, import absent, provider unverified.
 - **Mastra:** `src/mastra/workflows/capture-review.ts`, authenticated capture-review route; local advisory workflow with no hosted model call.
 - **AssemblyAI:** `convex/voice.ts`, `voiceProvider.ts`, voice UI and private recordings route; approval/durable jobs/playback wired; free key missing, provider unverified.
@@ -51,6 +51,12 @@ Browser execution, supported reset and bootstrap still fail with a closed transp
 Added `docs/SUBMISSION-CHECKLIST.md` mapping organizer requirements to evidence and unresolved acceptance checks, with source links. Confirmed the organizer describes repo/live-app review by judges and agents; no detailed public scoring weights were found. Normalized build-log header values to the organizer format and named the transcription model identifier from source, without claiming a model call was verified.
 
 Added `docs/BROWSER-RECOVERY.md` with one documented UI availability check, an explicit stop condition and the official support route/report. Plugin/helper presence is confirmed; the closed transport has no verified repair in the sources checked. No provider signups, keys, paid resources, photo jobs or functional tests occurred. Documentation links and diff formatting are checked separately.
+
+## 2026-12-30 — Manual free account guide and compatibility correction
+
+Replaced the account setup guide with current source-linked steps for AssemblyAI, Sentry, Composio and Photon, plus runtime placement and later private environment assembly. No new credential file/export was created. Primary Photon docs/pricing reveal a v2 free-platform versus legacy Spectrum handler mismatch; Photon stays disabled pending adapter alignment. Composio's default full-Drive scope is not approved; the guide narrows discovery permissions and keeps selected-file import explicitly pending.
+
+No new accounts, keys, billing changes, provider calls or photo tests occurred. This is setup documentation and a compatibility finding, not integration completion or live verification.
 
 ## Historical archive
 

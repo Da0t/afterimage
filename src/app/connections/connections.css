@@ -46,6 +46,9 @@
 .connections details > :not(summary) {
   margin-top: 8px;
 }
+.connect-photos {
+  margin-top: 8px;
+}
 .connections code {
   font-size: 0.875rem;
   overflow-wrap: anywhere;
