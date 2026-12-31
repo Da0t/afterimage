@@ -10,11 +10,11 @@ export const connectionDefinitions = [
   },
   {
     name: "Mastra",
-    purpose: "Capture preparation guidance",
+    purpose: "Checking photos before they become a room",
     keys: [],
     flag: "",
     stage:
-      "Wired to the capture review form. Runs locally; no model key needed",
+      "Checks photo sets and waits for the owner. Runs locally; no model key needed",
     signup: "https://mastra.ai/docs",
   },
   {
@@ -54,7 +54,7 @@ export const connectionDefinitions = [
     purpose: "Sanitized failure reports without memory content",
     keys: ["SENTRY_DSN"],
     flag: "SENTRY_FREE_ACCESS_CONFIRMED",
-    stage: "Sanitized viewer and capture failure hooks wired; free project setup and provider verification pending",
+    stage: "Viewer, file, transcription and photo check failures wired; free project setup and provider verification pending",
     signup: "https://sentry.io/signup/?plan=am3_f",
   },
   {

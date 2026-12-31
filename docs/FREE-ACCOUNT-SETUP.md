@@ -26,7 +26,9 @@ Setup complete means a verified free account, usable API key and confirmed allow
 4. Open the project's **Settings → Client Keys (DSN)** and save its DSN. [Project/DSN guide](https://docs.sentry.io/organization/getting-started/).
 5. Skip the setup wizard's code-install commands, GitHub access, replay, profiling, source-map tokens and sample errors. The app already has a limited code-only reporting integration. We need `SENTRY_DSN`, not an organization auth token.
 
-Setup complete means the verified account, free organization/project and DSN exist. No error event has been sent.
+Setup complete means the verified account, free organization/organization/project and DSN exist. No error event has been sent.
+
+To check it later: set `SENTRY_DSN` and `SENTRY_FREE_ACCESS_CONFIRMED=true` for the running app. Under **Open a scene**, choose a text file renamed to `broken.spz`. One issue named `viewer.failed` with the tag `reason: scene-file` should arrive. Reports contain only the words listed in `convex/lib/failures.ts`. Failed transcriptions are reported from Convex, so they need both variables there too.
 
 ## 3. Composio
 
@@ -60,7 +62,7 @@ Keep `PHOTON_FREE_ACCESS_CONFIRMED` unset until both actual no-spend account acc
 | Account | Value to retain privately | Runtime when assembled |
 | --- | --- | --- |
 | AssemblyAI | `ASSEMBLYAI_API_KEY` | Convex development environment |
-| Sentry | `SENTRY_DSN` | Next.js `.env.local` |
+| Sentry | `SENTRY_DSN` | Next.js `.env.local`, and the Convex development environment for failed transcriptions |
 | Composio | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID` | Next.js `.env.local` |
 | Photon | Project ID; matching webhook ID and signing secret after protocol alignment | Convex development environment; final names depend on the adapter update |
 

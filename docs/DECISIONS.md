@@ -48,3 +48,15 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - **A copy counts as removed only when Supermemory says so.** It answers 200 but refuses to delete a note it is still reading, and it joins new text to an ID that is in use. The queue therefore waits and tries again.
 - **Time phrases are taken out of a question before it is sent.** Supermemory reads "in 2015" as the date a note was saved, which would hide every memory. The app compares the year itself.
 - The similarity limits were set with a small open embedding model. Check them against the hosted account.
+
+## Photo checks
+- **Photos are measured in the browser and stay there.** A good set is 20 to 40 originals, which would use up a room's storage and the month's free transfer. Only names, sizes, dates, hashes and a sharpness number are sent. The recorded place is never read.
+- **Findings are worked out from the measurements every time**, by one function in `convex/lib/capture.ts`. Nobody can save a set together with a better verdict.
+- **The owner decides, and only about sets that could work.** Fewer than eight different views are sent back at once, because the reconstruction script refuses them.
+- **Convex holds the paused review, not Mastra.** A decision starts the workflow again from the stored measurements and continues it, so it works after a restart or on another server.
+- Repeats are found with a 16 by 16 brightness pattern. The limit was chosen on the sample lounge: copies differ by up to 17 of 256 parts, photos a few steps apart by at least 80.
+
+## Error reports
+- **A report is two words from the list in `convex/lib/failures.ts`** and nothing else, so private content has no way in. To report something new, add its words there.
+- **Expected refusals are not failures**, such as signing in first or a file that is too large.
+- Visitors who are not signed in can report too, because the room can fail for them. Each kind is sent at most once in ten minutes per server process, which protects the free allowance.

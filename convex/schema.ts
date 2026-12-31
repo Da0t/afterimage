@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { captureFields } from "./lib/captureFields";
 
 /**
  * The full data model for the planned product. Every private record carries its
@@ -246,7 +247,8 @@ export default defineSchema({
 
   // Background work
 
-  // Planned: durable state for transcription, capture review and reconstruction.
+  // Durable state for photo checks, see convex/captureReviews.ts. Planned:
+  // transcription and reconstruction.
   generationJobs: defineTable({
     workspaceId: v.id("workspaces"),
     kind: v.union(
@@ -276,7 +278,10 @@ export default defineSchema({
     memoryId: v.optional(v.id("memories")),
     versionId: v.optional(v.id("worldVersions")),
     outputAssetId: v.optional(v.id("assets")),
+    // What a photo check looked at. Measurements only, never the photos.
+    capture: v.optional(captureFields),
   })
+    .index("by_workspace_kind", ["workspaceId", "kind"])
     .index("by_workspace_status", ["workspaceId", "status"])
     .index("by_workspace_fingerprint", ["workspaceId", "inputFingerprint"])
     .index("by_memory", ["memoryId"]),

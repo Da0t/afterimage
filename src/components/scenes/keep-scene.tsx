@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { ConvexError } from "convex/values";
+import { reportFailure } from "@/lib/report-failure";
 import { useAccessToken } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
@@ -92,6 +93,8 @@ export default function KeepScene({
       closeFile();
       openPanel(null);
     } catch (error) {
+      if (!(error instanceof FileProblem) && !(error instanceof ConvexError))
+        reportFailure("upload.failed", "save");
       setProblem(
         reasonFor(error, "Could not keep this scene. It is still open here."),
       );
