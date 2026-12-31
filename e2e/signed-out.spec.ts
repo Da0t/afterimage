@@ -120,7 +120,7 @@ test("the Connections page offers a photo source once Composio is ready", async 
       enabled,
     },
   ];
-  const connect = page.getByRole("button", { name: "Connect photo source" });
+  const connect = page.getByRole("button", { name: "Connect Google Drive" });
   await page.route("**/api/connections", (route) =>
     route.fulfill({ json: services(false) }),
   );
@@ -130,6 +130,9 @@ test("the Connections page offers a photo source once Composio is ready", async 
 
   await page.route("**/api/connections", (route) =>
     route.fulfill({ json: services(true) }),
+  );
+  await page.route("**/api/cloud-connections", (route) =>
+    route.fulfill({ json: { count: 0, hasMore: false } }),
   );
   await page.route("**/api/cloud-connections/connect", (route) =>
     route.fulfill({ status: 503, json: { error: "Not set up yet." } }),

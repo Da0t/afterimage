@@ -223,7 +223,7 @@ test("rejects unusable scene files and keeps the current view", async ({
   // A photo is refused, which is no failure. The two broken scenes are, and
   // the reports say only that.
   const report = { code: "viewer.failed", reason: "scene-file" };
-  expect(reports).toEqual([report, report]);
+  await expect.poll(() => reports).toEqual([report, report]);
 
   await sceneInput(page).setInputFiles(pointSceneFile());
   await inFile(page);
