@@ -4,6 +4,8 @@ The local command-line pipeline attempts to reconstruct overlapping photos into 
 
 **Current owner instruction: photo-to-room testing and fixes are authorized, with zero spending.** Use local compute and keep source photos and generated scenes outside the repository.
 
+For a guided Mac/Linux workflow, open `/build-room` in the running app. It generates shell-quoted commands and reads `report.json` on your device; it does not launch a build or upload files.
+
 ## Set up once
 
 Python 3.12 to 3.14, from the repository folder:

@@ -46,6 +46,7 @@ export default function SceneTools({ children }: { children?: ReactNode }) {
           </button>
         )}
       </section>
+      <p><Link href="/build-room">Build a room from photos</Link></p>
       <ArrangeScene />
       {children}
       <ReferencePhotos />

@@ -50,7 +50,7 @@ Next.js App Router, strict TypeScript, Tailwind and bundled Instrument Sans form
 
 ## Local photo-to-room results
 
-The local pipeline has reconstructed an existing 26-photo office set into sparse points and a real Gaussian-splat scene, then opened both in the viewer. The result is partial and the short training pass is blurry. Reconstruction currently runs as a local command, followed by opening the scene file; the browser's photo-check form does not start it. See [validation evidence and limits](docs/RECONSTRUCTION-VALIDATION.md) and [run instructions](scripts/README.md).
+The local pipeline has reconstructed an existing 26-photo office set into sparse points and a real Gaussian-splat scene, then opened both in the viewer. The result is partial and the short training pass is blurry. Reconstruction currently runs as a local command, followed by opening the scene file; the browser's photo-check form does not start it. Open the [in-app build guide](http://localhost:3000/build-room) for quoted commands and a local report reader. See [validation evidence and limits](docs/RECONSTRUCTION-VALIDATION.md) and [run instructions](scripts/README.md).
 
 ## Verification
 
