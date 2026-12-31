@@ -37,3 +37,7 @@ No new sponsor accounts, keys, billing resources or provider usage tests were cr
 ## Bounded browser recovery / review checklist
 
 See [BROWSER-RECOVERY.md](BROWSER-RECOVERY.md). Installation paths exist and plugin is enabled; no verified reconnect procedure for the closed transport was found. Use one documented UI availability check, then the official support route if it still fails. Do not repeat restart/new-chat advice as a guaranteed repair. [SUBMISSION-CHECKLIST.md](SUBMISSION-CHECKLIST.md) maps organizer requirements to source evidence and missing acceptance checks; detailed score weights are not established.
+
+## Manual account setup and Photon compatibility
+
+Owner now requests step-by-step setup instructions, followed by environment assembly for private sharing. See FREE-ACCOUNT-SETUP.md. No new env file or secrets export has been created. Current primary docs show Photon Free points to v2 beta, while our handler expects legacy Spectrum. Do not enable a beta webhook or mark Photon ready until the adapter matches its protocol. Composio Drive defaults include full Drive access; use a narrowed read-only config rather than approving defaults.

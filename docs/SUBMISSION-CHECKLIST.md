@@ -33,7 +33,7 @@ These are our engineering acceptance gates, not additional organizer rules.
 | Stored scenes / eras | Assets/worlds HTTP actions, dated scene selection and private fetch | Verify real tokens, reload, isolation and deletion behavior; dated scenes need genuine provenance |
 | AssemblyAI | Approval UI and durable transcription jobs | Free account/key pending; verify original/transcript separation and failed/unknown job handling later |
 | Supermemory | Opt-in queue, namespace/version/revision checks and cleanup | Free credentials configured; verify indexing/search and correction/deletion cleanup later |
-| Photon | Signed text intake, one-use pairing and review | Free project/webhook pending; verify paired text and duplicates later; attachments are absent |
+| Photon | Signed text intake, one-use pairing and review | Free project/webhook and v2 protocol alignment pending; verify paired text and duplicates later; attachments are absent |
 | Composio | User-scoped OAuth and read-only discovery | Free account/auth config pending; verify scope later; selected-file import is absent |
 | Sentry | Allow-listed code-only failure reports | Free project/DSN pending; verify sanitized event later |
 | Photo-to-room | Local COLMAP/optional Brush pipeline | Integration phase must finish before any photo job; then prove permitted input produces a useful scene |
