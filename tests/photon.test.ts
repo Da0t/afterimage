@@ -164,14 +164,14 @@ describe("Photon messages", () => {
     };
     for (const change of [
       (e) => (e.type = "message.updated"),
-      (e) => (e.apiVersion = "2027-01-01"),
-      (e) => (e.data.projectId = "pho_prj_other"),
-      (e) => (e.data.object.platform = "sms"),
+                  (e) => (e.data.object.platform = "sms"),
       (e) => (e.data.object.space.kind = "group"),
       (e) => (e.data.object.sentBy.kind = "agent"),
       (e) => (e.data.object.content = { type: "voice" }),
     ] satisfies ((event: ReturnType<typeof received>) => void)[])
-      expect([204, 400]).toContain(await changed(change));
+      expect(await changed(change)).toBe(204);
+    expect(await changed((e) => (e.apiVersion = "2027-01-01"))).toBe(400);
+    expect(await changed((e) => (e.data.projectId = "pho_prj_other"))).toBe(400);
     expect(await deliver({ type: "webhook.ping", apiVersion: "2026-07-01" })).toBe(204);
     expect(await texts()).toEqual([]);
   });

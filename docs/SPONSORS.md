@@ -7,11 +7,11 @@ Source audit: 2026-12-30. Wired means application code exists; configured means 
 | Convex | `convex/schema.ts`, `lib/access.ts`, `memories.ts`, voice/actions/scheduler/storage | Development deployment configured; historical simulated-backend checks; current owner-session acceptance pending |
 | WorkOS | `src/proxy.ts`, auth callback, providers and `convex/auth.config.ts` | Development configured; hosted login previously reached; owner save/reload not independently verified |
 | Mastra | `src/mastra/workflows/capture-review.ts`, `/api/capture-review` | Local workflow, no model key; advisory photo-count/date guidance only |
-| AssemblyAI | `convex/voice.ts`, `voiceProvider.ts`, `src/components/voice-notes.tsx`, `/api/recordings/[id]` | Recording, playback, approval, durable submission/polling wired; key configured locally and on Convex dev; usage gate false; free allowance confirmation and transcription verification pending |
+| AssemblyAI | `convex/voice.ts`, `voiceProvider.ts`, `src/components/voice-notes.tsx`, `/api/recordings/[id]` | Recording, playback, approval, durable submission/polling wired; key configured locally and on Convex dev; free-access gate enabled; actual transcription verification pending |
 | Supermemory | `convex/search.ts`, memory index lifecycle and search UI | Free workspace/key configured locally and on Convex dev; opt-in defaults off; live search/indexing unverified |
 | Photon | `convex/photon.ts`, `http.ts`, `src/components/contribution-inbox.tsx` | Signed text webhook, pairing, sender hash, deduplication and review wired; Free project and disabled webhook configured; v2 Standard Webhooks/date/project checks deployed alongside explicit legacy mode; live delivery unverified |
-| Composio | `src/server/integrations/cloud-connections.ts`, `/api/cloud-connections` and `/connect` | User-scoped OAuth link and read-only discovery wired; consumer MCP initialized and tools listed using a separate private key; app SDK rejected that consumer key; project API key/auth config pending; file import absent |
-| Sentry | `src/server/integrations/monitoring.ts`, `/api/monitoring`, viewer error hook | Sanitized allow-listed codes wired; Next.js project created through the authorized CLI handoff and DSN stored locally; reporting gate false; event verification pending |
+| Composio | `src/server/integrations/cloud-connections.ts`, `/api/cloud-connections` and `/connect` | User-scoped OAuth link and read-only discovery wired; fixed-scope developer user-key SDK authentication and metadata-only Google Drive auth config configured on Convex; user Drive consent pending; file import absent |
+| Sentry | `src/server/integrations/monitoring.ts`, `/api/monitoring`, viewer error hook | Sanitized allow-listed codes wired; Next.js project created through the authorized CLI handoff and DSN stored locally; reporting gate enabled; event verification pending |
 
 ## Optional partners without an active integration
 
@@ -31,7 +31,7 @@ The v2 receiver now uses `standardwebhooks`, date `2026-07-01`, matching event/h
 
 ## Consumer MCP versus product SDK
 
-The supplied Composio consumer credential works with `https://connect.composio.dev/mcp` through the `x-consumer-api-key` header. Read-only MCP initialization/tool listing succeeded. `scripts/composio-connect.mjs` reproduces that connection inspection without executing app tools. This is developer tooling, not Afterimage's multi-user cloud-photo integration. Its key is kept in `.env.composio-connect`, excluded from the teammate app export. The app still requires a project API key and read-only auth config; do not place the personal consumer key into `COMPOSIO_API_KEY`.
+The supplied Composio consumer credential works with `https://connect.composio.dev/mcp` through the `x-consumer-api-key` header. Read-only MCP initialization/tool listing succeeded. `scripts/composio-connect.mjs` reproduces that connection inspection without executing app tools. This is developer tooling, not Afterimage's multi-user cloud-photo integration. Its key is kept in `.env.composio-connect` and included only in the explicitly requested full private teammate export. The app uses supported developer user-key authentication with fixed organization/project headers and a read-only auth config. No project API key is required in this mode; do not place the consumer key into `COMPOSIO_API_KEY`.
 
 ## Current blocker
 
@@ -40,3 +40,7 @@ The existing browser's `node_repl` transport is closed; account automation is un
 ## Latest integration checkpoint
 
 Composio developer sign-in succeeded. Its supported user-key SDK authentication, fixed organization/project scope and read-only Google Drive auth config are now configured on Convex. Next.js calls authenticated Convex cloud actions; no project API key is required in this mode. Earlier missing-project-key notes are superseded. AssemblyAI, Photon and Sentry app gates are enabled; the Photon destination remains disabled pending sender setup and live verification. Google Drive consent is still needed. The full private export is `.env.team.full`, generated with `node scripts/export-team-env.mjs --full --replace`; it includes provider/developer/consumer API keys as explicitly requested, but excludes browser sessions and consumed handoff codes. Desktop bundle: Afterimage-Team-Setup.zip. Other unconfigured sponsors are not claimed working.
+
+## Merge verification
+
+PRs #11–#13 are consolidated on the sponsor branch. Photon keeps one Standard Webhooks library verifier, explicit legacy selection, matching signed event IDs, project validation and direct-human-text filtering. Memory provenance and correction fields from #11 are preserved. Typecheck, lint and 162 unit tests pass; one live-provider test is skipped. No photo, browser, message, transcription or live search tests ran. Mastra executes the local capture-review workflow without a model key; a hosted Mastra URL is needed only if the owner wants to replace local execution with their hosted service.
