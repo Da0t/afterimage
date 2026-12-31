@@ -15,6 +15,7 @@ export const isStoredKind = (kind: unknown): kind is StoredKind =>
 
 export const ROOM_LIMIT = { bytes: 200 * MB, label: "200 MB" };
 export const MAX_PHOTOS_PER_SCENE = 10;
+export const MAX_PHOTOS_PER_MEMORY = 6;
 export const MAX_SCENES_PER_ROOM = 20;
 
 const startsWith = (bytes: Uint8Array, ...magic: number[]) =>

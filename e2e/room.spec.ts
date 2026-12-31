@@ -108,6 +108,14 @@ test("goes to example memories from the room, the years and the list", async ({
   await expect(page.locator(".spot")).toHaveCount(2);
   await found.last().click();
   await expect(memories.locator("blockquote")).toContainText("It was me");
+  // The other side of the argument stands beside it, one click away.
+  await memories
+    .getByRole("button", { name: /The yellow poster covers a hole/ })
+    .click();
+  await expect(memories.locator("blockquote")).toContainText("My brother");
+  await expect(
+    memories.getByRole("button", { name: /It was me with the broom/ }),
+  ).toBeVisible();
   await page.getByLabel("Find a memory", { exact: true }).last().fill("");
   await page.keyboard.press("Escape");
   await expect(page.locator("#find")).toBeHidden();

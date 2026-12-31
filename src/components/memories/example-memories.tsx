@@ -35,12 +35,16 @@ export default function ExampleMemories({
     select(id);
     focus(note);
   };
+  const other = examples.find((note) => note.id === reading?.toldBy);
+  // Both sides of the argument are on screen, so neither comes next.
+  const next = examples
+    .slice(reading ? examples.indexOf(reading) + 1 : 0)
+    .find((note) => note !== other);
   const visitFound = (id: string) => {
     visit(id);
     // On a phone the panel covers the room.
     if (matchMedia("(max-width: 800px)").matches) openPanel(null);
   };
-  const next = examples[reading ? examples.indexOf(reading) + 1 : 0];
   if (inFile) return <FileCaption />;
   return (
     <>
@@ -66,7 +70,15 @@ export default function ExampleMemories({
             </div>
           </div>
         ) : (
-          <Reading key={reading.id} note={reading} byline="Example memory">
+          <Reading
+            key={reading.id}
+            note={reading}
+            byline="Example memory"
+            others={
+              other && [{ ...other, byline: "Someone else, also an example" }]
+            }
+            onOther={visit}
+          >
             <div className="actions">
               {next ? (
                 <button onClick={() => visit(next.id)}>Next memory</button>

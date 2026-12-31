@@ -175,7 +175,9 @@ export default defineSchema({
     text: v.string(),
     // The date the memory describes. The date it was written is _creationTime.
     memoryDate: v.string(),
-    // Planned: "original" is backed by a source, "inference" was made by AI.
+    // What the words are. They stay a recollection when a photo backs them up:
+    // originals stand beside the words, in the evidence table. Planned:
+    // "original" for words taken from a source, "inference" for words made by AI.
     evidenceType: v.union(
       v.literal("recollection"),
       v.literal("original"),
@@ -188,19 +190,37 @@ export default defineSchema({
           text: v.string(),
           memoryDate: v.string(),
           changedAt: v.number(),
+          // Who wrote the wording that replaced this one.
           changedBy: v.string(),
+          // Who accepted it, when it was suggested by someone else.
+          acceptedBy: v.optional(v.string()),
         }),
       ),
     ),
     position: vector,
     camera: vector,
     target: vector,
-    // Planned: photos and recordings behind the memory.
-    sourceAssetIds: v.optional(v.array(v.id("assets"))),
     transcript: v.optional(v.string()),
-    // Planned: another person's account of the same moment.
+    // Another person's account of the same moment. Always points at the first
+    // account, never at one that points further.
     accountOfMemoryId: v.optional(v.id("memories")),
-  }).index("by_workspace_version", ["workspaceId", "versionId"]),
+  })
+    .index("by_workspace_version", ["workspaceId", "versionId"])
+    .index("by_first_account", ["accountOfMemoryId"]),
+
+  // The original files behind a memory, or behind a suggested correction. Each
+  // row has one of the two. See convex/lib/evidence.ts.
+  evidence: defineTable({
+    workspaceId: v.id("workspaces"),
+    assetId: v.id("assets"),
+    memoryId: v.optional(v.id("memories")),
+    correctionId: v.optional(v.id("corrections")),
+    addedBy: v.string(),
+  })
+    .index("by_workspace", ["workspaceId"])
+    .index("by_asset", ["assetId"])
+    .index("by_memory", ["memoryId"])
+    .index("by_correction", ["correctionId"]),
 
   // Planned: where a memory sits in a version other than the one it was saved
   // in. Separate scenes have separate origins, so positions do not carry over.
@@ -215,7 +235,7 @@ export default defineSchema({
     .index("by_workspace_version", ["workspaceId", "versionId"])
     .index("by_memory", ["memoryId"]),
 
-  // Planned: changes proposed by someone other than the author.
+  // Changes suggested by someone other than the author.
   corrections: defineTable({
     workspaceId: v.id("workspaces"),
     memoryId: v.id("memories"),
@@ -223,7 +243,6 @@ export default defineSchema({
     baseRevision: v.number(),
     text: v.string(),
     memoryDate: v.string(),
-    sourceAssetIds: v.optional(v.array(v.id("assets"))),
     proposedBy: v.string(),
     decision: v.union(
       v.literal("pending"),
@@ -236,11 +255,14 @@ export default defineSchema({
     .index("by_workspace_decision", ["workspaceId", "decision"])
     .index("by_memory", ["memoryId"]),
 
-  // Planned: who did what. Describe the action without private content.
+  // Who did what. Never holds private content, so deleting a memory deletes its
+  // words everywhere. Write to it with record in convex/lib/activity.ts.
   activity: defineTable({
     workspaceId: v.id("workspaces"),
     actor: v.string(),
     action: v.string(),
+    // The other person involved, such as whose correction was accepted.
+    about: v.optional(v.string()),
     memoryId: v.optional(v.id("memories")),
     versionId: v.optional(v.id("worldVersions")),
   }).index("by_workspace", ["workspaceId"]),

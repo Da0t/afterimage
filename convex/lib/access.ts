@@ -51,7 +51,21 @@ export async function requireOwner(
   return access;
 }
 
-/** Editors may change what they wrote. Owners may change anything in the room. */
+/**
+ * Only for a person's own words. Not even the owner may rewrite those: everyone
+ * else suggests a correction, which keeps both names.
+ */
+export async function requireAuthor(
+  ctx: QueryCtx,
+  record: { workspaceId: Id<"workspaces">; author: string },
+) {
+  const access = await requireEditor(ctx, record.workspaceId);
+  if (record.author !== access.user.subject)
+    throw new ConvexError("Editing permission required");
+  return access;
+}
+
+/** Editors may change what they added. Owners may change what anyone added. */
 export async function requireAuthorOrOwner(
   ctx: QueryCtx,
   record: { workspaceId: Id<"workspaces">; author: string },

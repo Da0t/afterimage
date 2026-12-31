@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useConvexAuth } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { useAccessToken } from "@workos-inc/authkit-nextjs/components";
+import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { sceneFileName } from "../../../convex/lib/files";
 import {
@@ -32,10 +33,17 @@ export default function Timeline() {
   }, [signedOut]);
 
   const workspaceId = room?.workspaceId;
-  const files = versions
-    ?.flatMap(({ scene, photos }) => [...(scene ? [scene] : []), ...photos])
-    .map(({ assetId }) => assetId)
-    .join();
+  const behindMemories = useQuery(
+    api.evidence.files,
+    workspaceId ? { workspaceId } : "skip",
+  );
+  const files =
+    behindMemories &&
+    versions
+      ?.flatMap(({ scene, photos }) => [...(scene ? [scene] : []), ...photos])
+      .map(({ assetId }) => assetId)
+      .concat(behindMemories)
+      .join();
   useEffect(() => {
     if (workspaceId && files !== undefined)
       dropOldCopies(workspaceId, files.split(",")).catch(() => {});

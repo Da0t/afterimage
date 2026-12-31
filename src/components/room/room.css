@@ -255,7 +255,7 @@
 }
 /* Beside a panel there is no width for one line. */
 /* Long memories and open panels put words over brighter parts of the room. */
-.room:has([data-long="true"]) .picture::after,
+.room:has(:is([data-long="true"], [data-shared="true"])) .picture::after,
 .room[data-panel="true"] .picture::after {
   background:
     linear-gradient(to top, rgb(11 11 12 / 0.94) 20%, transparent 64%),

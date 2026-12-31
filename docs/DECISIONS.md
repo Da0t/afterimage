@@ -30,7 +30,16 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 ## Private files
 - Files go through Convex HTTP actions instead of Convex's own file addresses. Such an address opens for anyone who has it until the file is deleted, so it could not be taken back from a removed member.
 - The browser's copy is confirmed with the backend each time it is used, which rechecks membership without sending the file again.
-- An upload that nothing uses within a day is deleted. A feature that starts using photos must mark them with `keepAsset`, and add itself to the check in `removeVersion` in `convex/worlds.ts`.
+- An upload that nothing uses within a day is deleted. A feature that starts using photos must mark them with `keepAsset`, and add itself to the check in `releasePhotos` in `convex/lib/evidence.ts`.
+
+## Evidence and corrections
+- **Nobody rewrites another person's words, not even the owner.** Others suggest a correction. The author or the owner of the room accepts or declines it.
+- **An accepted correction names both people** over the memory, such as "Written by Ana, reworded by Tom". Every earlier wording stays readable with its writer.
+- **Disagreeing is not a correction.** "I remember it differently" adds an account of its own on the same spot. Accounts stand side by side, one from each person, and deleting one leaves the others.
+- **A photo backs up a memory but does not change what the words are.** They stay a recollection. Other people add a photo through a suggestion, so the author sees it first.
+- **Accepting is tied to the wording on screen.** If the memory changed since, the reviewer has to read it again.
+- **The record of changes never holds the words themselves**, only who did what. Deleting a memory therefore deletes its words everywhere.
+- Photos are fetched when a memory's details are opened, not when it is read, to save the free transfer.
 
 ## Sharing
 - **A link is the invitation.** It works once and for seven days, and whoever holds it can use it. The app sends no email and does not know addresses.
