@@ -3,6 +3,7 @@ import { action, internalAction, env } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v, ConvexError } from "convex/values";
 import { AssemblyAI } from "assemblyai";
+import { reportFromAction } from "./lib/failures";
 import type { Id, Doc } from "./_generated/dataModel";
 const allowed = [
   "audio/mpeg",
@@ -130,6 +131,7 @@ export const submit = internalAction({
         status: "blocked",
         error: "Submission outcome needs review. Original audio is preserved.",
       });
+      await reportFromAction(env, "transcription.failed", "submit");
     }
   },
 });
@@ -164,6 +166,7 @@ export const poll = internalAction({
         status: "blocked",
         error: "Transcription paused. Resume using the saved operation ID.",
       });
+      await reportFromAction(env, "transcription.failed", "result");
     }
   },
 });

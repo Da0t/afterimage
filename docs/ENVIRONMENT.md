@@ -20,7 +20,8 @@ Copy `.env.example` to `.env.local`, restrict permissions with `chmod 600 .env.l
 | Convex runtime | `SUPERMEMORY_API_KEY`, `SUPERMEMORY_FREE_ACCESS_CONFIRMED` | Optional approved indexing/search |
 | Convex runtime | `PHOTON_SIGNING_SECRET`, `PHOTON_PROJECT_ID`, `PHOTON_FREE_ACCESS_CONFIRMED` | Optional incoming iMessage texts: the webhook's `whsec_` signing secret and the `pho_prj_` project ID |
 | Next.js server | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID`, `COMPOSIO_FREE_ACCESS_CONFIRMED` | Optional user-scoped read-only source connection |
-| Next.js server | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED` | Optional sanitized monitoring |
+| Next.js server and Convex runtime | `SENTRY_DSN`, `SENTRY_FREE_ACCESS_CONFIRMED` | Optional sanitized monitoring. Convex needs its own copy to report failed transcriptions |
+| Next.js server | `MASTRA_TELEMETRY_DISABLED` | The app sets this to `1` itself, so Mastra sends no usage data |
 
 Set a free-access flag to literal `true` only after confirming a no-spend account/allowance. Leave it unset otherwise. A flag is not a provider-side spending limit. Never prefix secret keys with `NEXT_PUBLIC_`.
 

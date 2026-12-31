@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import CaptureReview from "../capture-review";
+import PhotoChecks from "../capture";
 import ArrangeScene from "./arrange-scene";
 import CaptureGuide from "./capture-guide";
 import ReferencePhotos from "./reference-photos";
@@ -50,7 +50,7 @@ export default function SceneTools({ children }: { children?: ReactNode }) {
       {children}
       <ReferencePhotos />
       <CaptureGuide />
-      <CaptureReview />
+      <PhotoChecks />
       <p className="hint">
         <Link href="/connections">Connections</Link> lists the services this
         copy can use.

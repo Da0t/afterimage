@@ -29,8 +29,8 @@ For sign-in and persistence, configure ignored `.env.local` using [.env.example]
 | Search | Supermemory opt-in, index lifecycle, workspace-scoped search and cleanup | Free key configured; live indexing/search not verified |
 | Contributions | Photon text pairing, deduplication and review inbox | Webhook setup and live delivery pending; no photo/audio intake or outgoing sends |
 | Connections | Composio user-scoped OAuth link and read-only connection discovery | Account/auth config pending; selected-file import not built |
-| Capture guidance | Authenticated local Mastra workflow | Photo-count/date guidance, no image analysis or hosted model |
-| Monitoring | Opt-in sanitized Sentry codes for viewer/capture failures | Free project/DSN pending; no telemetry verification |
+| Photo checks | Mastra workflow over measurements made in the browser: count, repeats, size, blur, mixed dates. Waits for the owner's decision, kept in Convex | Photos are not uploaded; no hosted model; live backend unverified |
+| Monitoring | Opt-in Sentry reports for viewer, upload, download, transcription and photo-check failures, limited to a fixed list of words | Tested against a local stand-in; free project/DSN pending |
 | Reconstruction | Local COLMAP pipeline; optional local Brush splat training | Command-line workflow, no web upload-to-room service; room quality/hardware unproven |
 
 Sharing and dated scene switching are now implemented in code. Historical geometry reconstruction remains unproven. Schema tables marked Planned are not features. Notes saved against the old synthetic study keep incompatible coordinates in the lounge. The built-in scene and example stories do not prove reconstruction or family collaboration.
