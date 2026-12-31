@@ -19,6 +19,7 @@ import type * as lib_failures from "../lib/failures.js";
 import type * as lib_files from "../lib/files.js";
 import type * as lib_people from "../lib/people.js";
 import type * as lib_photonWebhook from "../lib/photonWebhook.js";
+import type * as lib_question from "../lib/question.js";
 import type * as lib_rooms from "../lib/rooms.js";
 import type * as members from "../members.js";
 import type * as memories from "../memories.js";
@@ -49,6 +50,7 @@ declare const fullApi: ApiFromModules<{
   "lib/files": typeof lib_files;
   "lib/people": typeof lib_people;
   "lib/photonWebhook": typeof lib_photonWebhook;
+  "lib/question": typeof lib_question;
   "lib/rooms": typeof lib_rooms;
   members: typeof members;
   memories: typeof memories;

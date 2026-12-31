@@ -268,7 +268,7 @@
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
   align-items: start;
-  gap: 8px;
+  gap: 0 8px;
   width: 100%;
   min-height: 40px;
   padding: 8px 12px;
@@ -294,6 +294,14 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+.index .scene {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 0.875rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .index [aria-pressed="true"] {
   background: var(--hover);

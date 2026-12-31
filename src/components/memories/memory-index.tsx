@@ -2,7 +2,13 @@
 import { useEffect, useRef } from "react";
 import { yearOf } from "./order";
 
-type Entry = { id: string; text: string; memoryDate: string };
+type Entry = {
+  id: string;
+  text: string;
+  memoryDate: string;
+  /** The scene it belongs to, when that is not the open one. */
+  scene?: string;
+};
 
 /** Every memory in words. It does everything the labels in the room do. */
 export default function MemoryIndex({
@@ -32,6 +38,7 @@ export default function MemoryIndex({
               {yearOf(entry) ?? <span aria-label="No year">?</span>}
             </span>
             <span className="line">{entry.text}</span>
+            {entry.scene && <span className="scene">In {entry.scene}</span>}
           </button>
         </li>
       ))}
