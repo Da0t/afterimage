@@ -36,3 +36,7 @@ The supplied Composio consumer credential works with `https://connect.composio.d
 ## Current blocker
 
 The existing browser's `node_repl` transport is closed; account automation is unavailable in this chat. Existing authorization to use Gmail remains valid, but connected mail does not by itself restore browser control or guarantee access to authentication codes. Preserve the same browser session. Sentry CLI and Photon approval/API setup worked independently of browser control. Finish remaining app credentials first, then obtain clearance for the deferred verification phase.
+
+## Latest integration checkpoint
+
+Composio developer sign-in succeeded. Its supported user-key SDK authentication, fixed organization/project scope and read-only Google Drive auth config are now configured on Convex. Next.js calls authenticated Convex cloud actions; no project API key is required in this mode. Earlier missing-project-key notes are superseded. AssemblyAI, Photon and Sentry app gates are enabled; the Photon destination remains disabled pending sender setup and live verification. Google Drive consent is still needed. The full private export is `.env.team.full`, generated with `node scripts/export-team-env.mjs --full --replace`; it includes provider/developer/consumer API keys as explicitly requested, but excludes browser sessions and consumed handoff codes. Desktop bundle: Afterimage-Team-Setup.zip. Other unconfigured sponsors are not claimed working.

@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   blur,
   canvas,
+  difference,
   loungeFile,
   openRoom,
   ready,
@@ -117,7 +118,46 @@ test("goes to example memories from the room, the years and the list", async ({
   await expect(memories.getByRole("heading", { level: 1 })).toBeVisible();
   await page.mouse.move(0, 0);
   await blur(page);
-  expect((await settledFrame(page)).equals(start)).toBe(true);
+  expect(await difference(page, start, await settledFrame(page))).toBe("same");
+});
+
+test("goes to the memory a question asks for, only when it is clear", async ({
+  page,
+}) => {
+  const start = await settledFrame(page);
+  const memories = page.getByLabel("Room memories");
+  const found = page.locator("#find .index button");
+  await page.keyboard.press("/");
+  const find = page.getByLabel("Find a memory", { exact: true }).last();
+  const hint = page.locator("#find .hint");
+  const before = await settledFrame(page);
+  await find.fill("Where did grandma sit?");
+  await expect(hint).toHaveText("No exact match. These share words with it.");
+  await find.press("Enter");
+  await expect(memories.locator("blockquote")).toContainText("Grandma shelled");
+  expect((await settledFrame(page)).equals(before)).toBe(false);
+  // When several fit, or none does, the view stays where it is.
+  await find.fill("broom");
+  await expect(found).toHaveCount(2);
+  await find.press("Enter");
+  await find.fill("Where did we bury the treasure?");
+  await expect(hint).toContainText("No memory has these words.");
+  await find.press("Enter");
+  await expect(memories.locator("blockquote")).toContainText("Grandma shelled");
+  await find.fill("");
+  await page.keyboard.press("Escape");
+
+  // The whole room looks as it did, however the view came back to it.
+  await memories
+    .getByRole("button", { name: "Back to the whole room" })
+    .click();
+  await page.mouse.move(0, 0);
+  await blur(page);
+  await expect
+    .poll(async () => difference(page, start, await settledFrame(page)), {
+      timeout: 20_000,
+    })
+    .toBe("same");
 });
 
 test("opens a local point scene and returns to the lounge", async ({
@@ -150,6 +190,11 @@ test("opens a local SPZ splat", async ({ page }) => {
 test("rejects unusable scene files and keeps the current view", async ({
   page,
 }) => {
+  const reports: unknown[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/api/monitoring"))
+      reports.push(request.postDataJSON());
+  });
   await page.getByRole("button", { name: "Open a scene" }).click();
   const alert = page.locator("#scenes p[role=alert]");
   await sceneInput(page).setInputFiles(photoFile("room.png"));
@@ -167,6 +212,10 @@ test("rejects unusable scene files and keeps the current view", async ({
     );
     await inLounge(page);
   }
+  // A photo is refused, which is no failure. The two broken scenes are, and
+  // the reports say only that.
+  const report = { code: "viewer.failed", reason: "scene-file" };
+  expect(reports).toEqual([report, report]);
 
   await sceneInput(page).setInputFiles(pointSceneFile());
   await inFile(page);

@@ -4,6 +4,7 @@ import {
   type StoredKind,
 } from "../../../convex/lib/files";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { reportFailure } from "@/lib/report-failure";
 
 /**
  * Sending and fetching the private files of a room. Each request carries the
@@ -79,7 +80,12 @@ export async function dropOldCopies(workspaceId: string, assetIds: string[]) {
   }
 }
 
-async function problemIn(response: Response) {
+async function problemIn(
+  response: Response,
+  code: "upload.failed" | "download.failed",
+) {
+  // Refusals are answers. Only the backend's own trouble is a failure.
+  if (response.status >= 500) reportFailure(code, "server");
   const body = await response.json().catch(() => null);
   return new FileProblem(
     typeof body?.error === "string"
@@ -105,11 +111,14 @@ export async function fetchFile(
       Authorization: `Bearer ${(await getToken()) ?? ""}`,
       ...(copy && { "If-None-Match": `"${file.sha256}"` }),
     },
+  }).catch((error) => {
+    if (!signal?.aborted) reportFailure("download.failed", "connection");
+    throw error;
   });
   if (copy && response.status === 304) return await copy.blob();
   if (!response.ok) {
     if ([401, 403, 404].includes(response.status)) await copies?.delete(name);
-    throw await problemIn(response);
+    throw await problemIn(response, "download.failed");
   }
   const total = Number(response.headers.get("Content-Length"));
   const parts: BlobPart[] = [];
@@ -124,8 +133,10 @@ export async function fetchFile(
   const blob = new Blob(parts, {
     type: response.headers.get("Content-Type") ?? "",
   });
-  if ((await sha256(await blob.arrayBuffer())) !== file.sha256)
+  if ((await sha256(await blob.arrayBuffer())) !== file.sha256) {
+    reportFailure("download.failed", "damaged");
     throw new FileProblem(LOST);
+  }
   await keepCopy(file.workspaceId, file.assetId, blob);
   return blob;
 }
@@ -169,10 +180,13 @@ export async function sendFile(
     };
     request.onload = () =>
       resolve(new Response(request.responseText, { status: request.status }));
-    request.onerror = () => reject(new FileProblem(LOST));
+    request.onerror = () => {
+      reportFailure("upload.failed", "connection");
+      reject(new FileProblem(LOST));
+    };
     request.send(file);
   });
-  if (!response.ok) throw await problemIn(response);
+  if (!response.ok) throw await problemIn(response, "upload.failed");
   const { assetId } = (await response.json()) as { assetId: Id<"assets"> };
   // The sender opens it next, so it need not come back over the network.
   await keepCopy(workspaceId, assetId, file);

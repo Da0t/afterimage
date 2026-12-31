@@ -1,3 +1,7 @@
+# Full-key teammate handoff
+
+The owner requested all current provider/application API keys. The private Desktop bundle contains `Afterimage.env`; copy it to `.env.local` in the cloned repo. It includes the Composio developer credential and consumer MCP key. Convex already holds the backend provider configuration, so frontend development requires no secret re-upload. The smaller `.env.teammate` export is an alternative frontend-only snapshot. Generate the full export with `node scripts/export-team-env.mjs --full --replace`. No invitations have been sent.
+
 # Invite one teammate
 
 There are separate permissions for code, backend administration and a private room. An environment file does not grant any of these by itself. No invitation has been sent on the owner's behalf.

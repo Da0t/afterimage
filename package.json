@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "check:search": "SUPERMEMORY_LIVE=1 vitest run --silent=false tests/search.live.test.ts",
     "test:e2e": "playwright test",
     "convex:dev": "convex dev"
   },

@@ -39,3 +39,7 @@ R2 variables from older templates are unused and no R2 account is needed for the
 The standalone Python pipeline does not load `.env.local`. Set `AFTERIMAGE_CACHE` and `AFTERIMAGE_BRUSH` in the shell if overriding its cache or Brush binary. Its default cache is `~/.cache/afterimage`; see [script instructions](../scripts/README.md).
 
 `/connections` reports presence/status, never secret values. Browser connection failures are unrelated to a missing application `.env.local`; see [handoff](HANDOFF.md).
+
+## Latest integration checkpoint
+
+Composio developer sign-in succeeded. Its supported user-key SDK authentication, fixed organization/project scope and read-only Google Drive auth config are now configured on Convex. Next.js calls authenticated Convex cloud actions; no project API key is required in this mode. Earlier missing-project-key notes are superseded. AssemblyAI, Photon and Sentry app gates are enabled; the Photon destination remains disabled pending sender setup and live verification. Google Drive consent is still needed. The full private export is `.env.team.full`, generated with `node scripts/export-team-env.mjs --full --replace`; it includes provider/developer/consumer API keys as explicitly requested, but excludes browser sessions and consumed handoff codes. Desktop bundle: Afterimage-Team-Setup.zip. Other unconfigured sponsors are not claimed working.
