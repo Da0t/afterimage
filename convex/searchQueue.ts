@@ -1,6 +1,9 @@
 import type { MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { internal } from "./_generated/api";
+/** The most memories one search returns. */
+export const MOST_HITS = 10;
+
 export async function queueSearch(
   ctx: MutationCtx,
   workspaceId: Id<"workspaces">,
