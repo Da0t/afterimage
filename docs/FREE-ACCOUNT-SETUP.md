@@ -32,15 +32,13 @@ Setup complete means the verified account, free organization/organization/projec
 
 To check it later: set `SENTRY_DSN` and `SENTRY_FREE_ACCESS_CONFIRMED=true` for the running app. Under **Open a scene**, choose a text file renamed to `broken.spz`. One issue named `viewer.failed` with the tag `reason: scene-file` should arrive. Reports contain only the words listed in `convex/lib/failures.ts`. Failed transcriptions are reported from Convex, so they need both variables there too.
 
-## 3. Composio
+## 3. Composio: configured, user consent pending
 
-1. Open the [Composio dashboard](https://platform.composio.dev/) and sign up with Gmail. Choose **Hobby / $0**, without billing; this is listed on [current platform pricing](https://composio.dev/pricing/platform).
-2. Create/select project `Afterimage`. Under **Settings → Project Settings → API Keys**, save the project key as `COMPOSIO_API_KEY`. Do not use an organization-wide key. [Authentication reference](https://docs.composio.dev/reference/v3/authentication).
-3. Open **Auth Configs → Create → Google Drive**, name it `Afterimage read-only`, and choose OAuth 2.0. Inspect the scopes before saving. The default Drive config requests full Drive access; do not approve that default for this app. [Drive toolkit and scopes](https://docs.composio.dev/toolkits/googledrive).
-4. For the currently implemented connection/discovery flow, request only `https://www.googleapis.com/auth/drive.metadata.readonly` and identity email if required. Metadata-only access cannot download photographs. If managed auth cannot narrow scopes, use the custom configuration steps below or leave this step pending; do not substitute full Drive access.
-5. Save its `ac_...` identifier as `COMPOSIO_AUTH_CONFIG_ID`. Leave actual account linking to the app's user-scoped flow after environment configuration. A manually connected dashboard identity is not proof the app user is connected.
+The existing fixed-scope developer user-key SDK authentication is configured on Convex. The managed Google Drive auth config is enabled with only `drive.metadata.readonly` and `userinfo.email`. No new project key or auth config is needed. The earlier connection record is expired; it is not a working Google connection.
 
-Selected-file import is not implemented. Future downloads will need a separately reviewed permission and ingestion flow; merely creating an auth config does not enable that feature.
+Open Afterimage at `http://localhost:3000/connections` while signed in to your room. Choose **Connect Google Drive**, use your own Google account and approve only file metadata read access and account email. Stop if write/delete permissions or billing are requested. After consent, return to Connections; it now checks only ACTIVE accounts for this app's auth config. A link issued during setup is user-bound and may expire; the app can issue a fresh one.
+
+This finishes account linking only. Selected-file photo import is not implemented, and metadata-only access cannot download photographs. No photo requests or tests are part of this setup.
 
 ### If Google custom OAuth credentials are required
 
@@ -54,7 +52,7 @@ The account has an `Afterimage` project whose messaging subscription reports `me
 
 One destination named `afterimage-memory-inbox` was created at `https://harmless-peacock-116.convex.site/photon`, subscribed to `message.received`, with status **disabled**. Its one-time signing secret and IDs are stored privately and on Convex dev. No message was sent and no shared-line assignment, API key, purchase or paid resource was created. Live receipt is not verified.
 
-Before future messaging, the person must add their own sender assignment in the project's iMessage dashboard and choose when to enable the destination. Neither a saved webhook nor account setup proves the contribution flow works. Keep `PHOTON_FREE_ACCESS_CONFIRMED=false` until the agreed verification phase. [Photon setup skill](https://photon.codes/.well-known/agent-skills/photon/SKILL.md) requires person-run sign-in approval and explicit approval for webhook creation.
+Before future messaging, the person must add their own sender assignment in the project's iMessage dashboard and choose when to enable the destination. Neither a saved webhook nor account setup proves the contribution flow works. The app free-access gate is already enabled; the Photon destination itself remains disabled until the owner approves activation. [Photon setup skill](https://photon.codes/.well-known/agent-skills/photon/SKILL.md) requires person-run sign-in approval and explicit approval for webhook creation.
 
 ## Where values will go later
 
@@ -62,7 +60,7 @@ Before future messaging, the person must add their own sender assignment in the 
 | --- | --- | --- |
 | AssemblyAI | `ASSEMBLYAI_API_KEY` | Convex development environment |
 | Sentry | `SENTRY_DSN` | Next.js `.env.local`, and the Convex development environment for failed transcriptions |
-| Composio | `COMPOSIO_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID` | Next.js `.env.local` |
+| Composio | Existing fixed-scope user-key credentials and read-only auth config | Convex runtime; included in the explicitly requested private full-key export |
 | Photon | Project ID, webhook ID and signing secret already stored privately | Convex dev: PHOTON_PROJECT_ID, PHOTON_WEBHOOK_ID, PHOTON_SIGNING_SECRET, PHOTON_WEBHOOK_PROTOCOL=v2 |
 
 Do not enable the free-access flags just because a key exists. A flag is an app gate, not a provider billing cap. See [runtime placement](ENVIRONMENT.md).
@@ -75,6 +73,8 @@ The [submission/review checklist](SUBMISSION-CHECKLIST.md) maps organizer requir
 
 ## Current account evidence
 
-AssemblyAI key is stored locally and on Convex development; transcription remains off. Sentry's authorized handoff installed/authenticated its CLI and created a Next.js `afterimage` project; DSN is local and reporting remains off. The supplied Composio **consumer** key authenticated its MCP endpoint and listed tools, but the SDK project-management API rejected it. It is now separate in ignored `.env.composio-connect`; the app's COMPOSIO_API_KEY and COMPOSIO_AUTH_CONFIG_ID remain blank. Obtain the project key under Settings → Project Settings → API Keys, rather than AI Clients' consumer key.
+AssemblyAI, Sentry, Photon and Composio credentials are configured, with app free-access gates enabled. Live provider workflows remain unverified. Photon Free shared mode and its disabled destination were rechecked through read-only API calls. User-run sender assignment and explicit destination activation approval remain pending. Composio's previous connection is expired; a fresh user-bound consent link has been issued. No photo tests, messages or purchases ran.
 
-No signup credentials or secret values belong in public documentation. The remaining instructions above are reference for missing product setup; do not recreate configured resources.
+Mastra remains an in-process workflow with no hosted model. The owner's supplied organization ID is recorded in ignored `.env.mastra-setup-context`; it is not an API token and does not require changing the local workflow. Hosted access would require separate authentication, and no hosted resources were provisioned.
+
+No signup credentials or secret values belong in public documentation. Do not recreate configured resources.

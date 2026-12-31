@@ -59,3 +59,11 @@ Composio developer sign-in succeeded. Its supported user-key SDK authentication,
 ## PR consolidation
 
 Combined #11 memory evidence/corrections with #12/#13 Photon and account setup. Kept the Standard Webhooks package rather than a second handwritten verifier; direct text validation and whitespace-tolerant pairing are retained. Typecheck, lint and 162 unit tests passed, with one live-provider test skipped. No spending or photo tests. Refresh the private Desktop teammate bundle after merge; never commit its keys.
+
+## Photon and Composio approval checkpoint
+
+Read-only Photon checks confirm the active messaging_free plan, shared iMessage mode, 25 assignment capacity, zero assignments and the existing disabled message.received destination. No messages, line purchases or assignments were created. The owner has been asked for explicit activation approval; do not infer an answer from elapsed time.
+
+Composio auth config is enabled with drive.metadata.readonly and userinfo.email scopes. The earlier user-bound connected-account record is EXPIRED. A fresh approval link is saved only in ignored .env.workos-setup-context. The owner must complete Google consent. Backend connection status now filters by signed-in user, this auth config and ACTIVE status, so expired/pending records do not appear connected. Connections UI shows active approval state and clearly labels metadata-only access; photo import is still absent.
+
+The supplied Mastra organization ID is in ignored .env.mastra-setup-context (mode 600). Local Mastra needs no hosted token. No Mastra resources or deployments were created. Static typecheck/lint and four mocked cloud tests passed; no provider execution or photo tests ran. The Convex cloud action was synchronized to the existing development deployment.

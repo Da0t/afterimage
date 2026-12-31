@@ -18,8 +18,29 @@ function status({ keys, configured, enabled }: Connection) {
 function ConnectPhotos() {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [connected, setConnected] = useState<number | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch("/api/cloud-connections", { signal: controller.signal })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? "Could not check your Drive connection.");
+        setConnected(data.count);
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setProblem(error.message);
+      });
+    return () => controller.abort();
+  }, []);
   return (
     <div className="connect-photos">
+      <p role="status">
+        {connected === null
+          ? "Checking your Google Drive connection…"
+          : connected > 0
+            ? "Google Drive connected for file metadata. Photo import is not available yet."
+            : "Google Drive approval is needed. Only file metadata and account email are requested."}
+      </p>
       <button
         disabled={busy}
         onClick={async () => {
@@ -41,7 +62,7 @@ function ConnectPhotos() {
           setBusy(false);
         }}
       >
-        {busy ? "Creating your link…" : "Connect photo source"}
+        {busy ? "Creating your link…" : connected ? "Reconnect Google Drive" : "Connect Google Drive"}
       </button>
       {problem && (
         <p role="alert" className="problem">

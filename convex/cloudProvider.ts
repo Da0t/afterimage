@@ -25,8 +25,12 @@ export const list = action({
   handler: async (ctx, args): Promise<{ count: number; hasMore: boolean }> => {
     const subject: string = await ctx.runQuery(internal.cloud.authorize, { ...args, write: false });
     try {
-      const result = await client().connectedAccounts.list({ userIds: [subject] });
-      return { count: result.items.length, hasMore: !!result.nextCursor };
+      const result = await client().connectedAccounts.list({
+        userIds: [subject],
+        authConfigIds: [env.COMPOSIO_AUTH_CONFIG_ID!],
+        statuses: ["ACTIVE"],
+      });
+      return { count: result.items.filter((account) => account.status === "ACTIVE").length, hasMore: !!result.nextCursor };
     } catch {
       throw new ConvexError("Cloud connections unavailable. Confirm free setup and try again.");
     }

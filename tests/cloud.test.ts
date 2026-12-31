@@ -3,7 +3,7 @@ import { api } from "../convex/_generated/api";
 import { backend } from "./backend";
 
 const provider = vi.hoisted(() => ({
-  list: vi.fn(async () => ({ items: [{}], nextCursor: null })),
+  list: vi.fn(async () => ({ items: [{ status: "ACTIVE" }], nextCursor: null })),
   link: vi.fn(async () => ({ redirectUrl: "https://accounts.example/approve" })),
 }));
 vi.mock("@composio/core", () => ({
@@ -41,7 +41,9 @@ it("derives provider identity from auth and requires an editor for linking", asy
   const viewer = t.withIdentity({ subject: "viewer" });
   expect(await viewer.action(api.cloudProvider.list, { workspaceId: room.workspaceId }))
     .toEqual({ count: 1, hasMore: false });
-  expect(provider.list).toHaveBeenCalledWith({ userIds: ["viewer"] });
+  expect(provider.list).toHaveBeenCalledWith({
+    userIds: ["viewer"], authConfigIds: ["test-auth-config"], statuses: ["ACTIVE"],
+  });
   await expect(viewer.action(api.cloudProvider.link, {
     workspaceId: room.workspaceId, callbackUrl: "http://localhost:3000/connections",
   })).rejects.toThrow("Editing permission required");
@@ -67,4 +69,15 @@ it("rejects callback injection and honors the no-usage gate", async () => {
   await expect(owner.action(api.cloudProvider.list, { workspaceId: room.workspaceId }))
     .rejects.toThrow("Cloud connections unavailable");
   expect(provider.list).not.toHaveBeenCalled();
+});
+
+it("does not report expired or unfinished consent as a connected Drive account", async () => {
+  const t = backend();
+  const owner = t.withIdentity({ subject: "owner" });
+  const room = await owner.mutation(api.memories.start, {});
+  provider.list.mockResolvedValueOnce({
+    items: [{ status: "EXPIRED" }, { status: "INITIATED" }, { status: "ACTIVE" }], nextCursor: null,
+  });
+  expect(await owner.action(api.cloudProvider.list, { workspaceId: room.workspaceId }))
+    .toEqual({ count: 1, hasMore: false });
 });
