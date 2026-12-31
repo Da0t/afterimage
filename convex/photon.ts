@@ -62,10 +62,7 @@ export const list = query({
     return {
       owner: member.role === "owner",
       editor: member.role !== "viewer",
-      configured:
-        env.PHOTON_FREE_ACCESS_CONFIRMED === "true" &&
-        !!env.PHOTON_SIGNING_SECRET &&
-        !!env.PHOTON_WEBHOOK_ID,
+      configured: photonConfigured(env),
       items,
       pairs: pairs.map((pair) => ({
         _id: pair._id,

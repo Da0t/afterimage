@@ -196,6 +196,11 @@ describe("Photon messages", () => {
     expect(await texts()).toEqual([]);
   });
 
+  it("can be paired from the inbox once the current setup is complete", async () => {
+    const { inbox } = await room();
+    expect((await inbox()).configured).toBe(true);
+  });
+
   it("need the whole setup", async () => {
     const { deliver, inbox } = await room();
     for (const name of [
