@@ -17,8 +17,11 @@ export function useVisit(room: RoomIds | null) {
   const { shown, choice, choose, selectedId, select, focus } = useRoomState();
   /** The memory whose scene is still opening. */
   const waiting = useRef<Place | null>(null);
+  /** For answers that arrive after the scene on screen has changed. */
+  const onScreen = useRef(shown);
 
   useEffect(() => {
+    onScreen.current = shown;
     const place = waiting.current;
     if (!place) return;
     const left =
@@ -31,12 +34,12 @@ export function useVisit(room: RoomIds | null) {
   return useCallback(
     (place: Place) => {
       if (!workspaceId) return;
-      const here = shown === place.versionId;
+      const here = onScreen.current === place.versionId;
       waiting.current = here ? null : place;
       if (!here) choose({ workspaceId, versionId: place.versionId });
       select(place._id);
       if (here) focus(place);
     },
-    [workspaceId, shown, choose, select, focus],
+    [workspaceId, choose, select, focus],
   );
 }

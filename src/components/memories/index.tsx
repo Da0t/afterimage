@@ -20,12 +20,12 @@ import FileCaption from "./file-caption";
 import MemoryFields, { emptyDraft } from "./memory-fields";
 import MemoryIndex from "./memory-index";
 import { nextMoment, onePerMoment, otherAccounts } from "./moments";
-import { byYear, matching } from "./order";
 import { count } from "./people";
 import { sendPhotos } from "./photos";
 import SavedMemory, { type Edit, type Note } from "./saved-memory";
 import SearchSettings from "./search-settings";
-import { useMeaningSearch, type RoomIds } from "./use-meaning-search";
+import { useFind } from "./use-find";
+import type { RoomIds } from "./use-meaning-search";
 import { useVisit, type Place } from "./use-visit";
 import WhatChanged from "./what-changed";
 import Years from "./years";
@@ -105,8 +105,8 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   const notes = useQuery(api.memories.list, room ?? "skip");
   const start = useMutation(api.memories.start);
   const save = useMutation(api.memories.save);
-  const search = useMeaningSearch(room, notes);
   const goTo = useVisit(room);
+  const find = useFind(room, notes, visitFound);
   const waiting = useQuery(
     api.corrections.waiting,
     room ? { workspaceId: room.workspaceId } : "skip",
@@ -118,23 +118,19 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   // Both drafts live here, so looking at another memory does not lose them.
   const [draft, changeDraft] = useState(emptyDraft);
   const [edit, setEdit] = useState<Edit | null>(null);
-  const [filter, setFilter] = useState("");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
 
-  const ordered = useMemo(() => byYear(notes ?? none), [notes]);
-  const { found } = search;
-  const foundIds = found?.map((note) => note._id).join();
+  const foundIds = find.list.map(({ id }) => id).join();
+  /** Of what is found, the memories that stand in the open scene. */
   const shown = useMemo(
     () =>
-      foundIds === undefined
-        ? matching(ordered, filter)
-        : foundIds
-            .split(",")
-            .flatMap((id) => ordered.find((note) => note._id === id) ?? []),
-    [ordered, filter, foundIds],
+      foundIds
+        .split(",")
+        .flatMap((id) => (notes ?? none).find((note) => note._id === id) ?? []),
+    [notes, foundIds],
   );
-  // The picture and the list always show the same memories.
+  // The picture shows the same memories as the list, as far as they are in it.
   useEffect(() => {
     setMarkers(
       inScene
@@ -173,6 +169,11 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
   function visit(note: Place) {
     setView("read");
     goTo(note);
+  }
+  function visitFound(note: Place) {
+    visit(note);
+    // On a phone the panel covers the room.
+    if (matchMedia("(max-width: 800px)").matches) openPanel(null);
   }
 
   if (inFile)
@@ -225,7 +226,6 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     if (started) openPanel(null);
   }
   const entries = shown.map((note) => ({ ...note, id: note._id }));
-  const byMeaning = !!search.state?.enabled;
   const addButton = (
     <button
       ref={add}
@@ -242,16 +242,11 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     </button>
   );
   const listNote =
-    (!settings && search.message) ||
-    (found?.length
-      ? "Closest in meaning"
-      : !notes?.length
+    find.note ||
+    (!find.question &&
+      (!notes?.length
         ? "Nothing is written here yet."
-        : !shown.length
-          ? byMeaning
-            ? "No exact match. Press Ask to search by meaning."
-            : "Nothing matches. Try another word or year."
-          : notes && notes.length >= 100 && "Showing the 100 most recent.");
+        : notes.length >= 100 && "Showing the 100 most recent."));
   return (
     <>
       <section className="words" data-covers aria-label="Room memories">
@@ -284,8 +279,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
                   ),
                 });
                 changeDraft({ ...draft, text: "", photos: [] });
-                setFilter("");
-                search.clear();
+                find.type("");
                 stopWriting();
                 select(id);
               } catch (error) {
@@ -403,25 +397,22 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
-            if (byMeaning && filter.trim()) void search.run(filter.trim());
+            void find.submit();
           }}
         >
           <input
             type="search"
             aria-label="Find a memory"
             maxLength={500}
-            value={filter}
-            onChange={(e) => {
-              setFilter(e.target.value);
-              search.clear();
-            }}
+            value={find.filter}
+            onChange={(e) => find.type(e.target.value)}
             placeholder={
-              byMeaning ? "Find a word, or ask" : "Find a word or a year"
+              find.canAsk ? "Find a word, or ask" : "Find a word or a year"
             }
           />
-          {byMeaning && !!filter.trim() && (
-            <button disabled={search.busy}>
-              {search.busy ? "Asking…" : "Ask"}
+          {find.canAsk && !!find.question && (
+            <button disabled={find.meaning.asking}>
+              {find.meaning.asking ? "Asking…" : "Ask"}
             </button>
           )}
         </form>
@@ -431,15 +422,18 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
           </p>
         )}
         <MemoryIndex
-          entries={entries}
+          entries={find.list}
           selectedId={selectedId}
-          onPick={(id) => visit(shown.find((note) => note._id === id)!)}
+          onPick={(id) => visitFound(find.list.find((note) => note.id === id)!)}
         />
         {settings ? (
-          <SearchSettings search={search} onClose={() => setSettings(false)} />
+          <SearchSettings
+            search={find.meaning}
+            onClose={() => setSettings(false)}
+          />
         ) : (
           <button className="quiet" onClick={() => setSettings(true)}>
-            Search by meaning is {byMeaning ? "on" : "off"}
+            Search by meaning is {find.canAsk ? "on" : "off"}
           </button>
         )}
       </SidePanel>

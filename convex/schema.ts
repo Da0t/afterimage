@@ -347,12 +347,16 @@ export default defineSchema({
     status: v.union(
       v.literal("queued"),
       v.literal("running"),
+      // The provider is still reading the note. The job runs again shortly.
+      v.literal("waiting"),
       v.literal("done"),
       v.literal("blocked"),
     ),
     startedAt: v.optional(v.number()),
     // Counts claims, so a late report from an abandoned run can be ignored.
     attempts: v.optional(v.number()),
+    // How often this job has waited for the provider.
+    waits: v.optional(v.number()),
   })
     .index("by_workspace_status", ["workspaceId", "status"])
     .index("by_memory_status", ["memoryId", "status"]),
@@ -361,6 +365,8 @@ export default defineSchema({
   searchDocs: defineTable({
     workspaceId: v.id("workspaces"),
     memoryId: v.id("memories"),
+    // The revision the provider accepted. Unset until it has, or if it failed.
+    sentRevision: v.optional(v.number()),
   })
     .index("by_workspace", ["workspaceId"])
     .index("by_memory", ["memoryId"]),

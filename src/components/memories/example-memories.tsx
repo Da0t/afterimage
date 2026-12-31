@@ -3,10 +3,10 @@ import "./memories.css";
 import { useEffect, useMemo, useState } from "react";
 import { useRoomState } from "../room/room-context";
 import SidePanel from "../room/side-panel";
+import { typed } from "./answer";
 import { examples } from "./examples";
 import FileCaption from "./file-caption";
 import MemoryIndex from "./memory-index";
-import { matching } from "./order";
 import Reading from "./reading";
 import Years from "./years";
 
@@ -16,10 +16,15 @@ export default function ExampleMemories({
 }: {
   canSignIn?: boolean;
 }) {
-  const { file, setMarkers, selectedId, select, focus, reset } = useRoomState();
+  const { file, setMarkers, selectedId, select, focus, reset, openPanel } =
+    useRoomState();
   const inFile = !!file;
   const [filter, setFilter] = useState("");
-  const shown = useMemo(() => matching(examples, filter), [filter]);
+  const {
+    notes: shown,
+    clear,
+    exact,
+  } = useMemo(() => typed(examples, filter), [filter]);
   useEffect(() => {
     setMarkers(inFile ? [] : shown);
     return () => setMarkers([]);
@@ -35,6 +40,11 @@ export default function ExampleMemories({
   const next = examples
     .slice(reading ? examples.indexOf(reading) + 1 : 0)
     .find((note) => note !== other);
+  const visitFound = (id: string) => {
+    visit(id);
+    // On a phone the panel covers the room.
+    if (matchMedia("(max-width: 800px)").matches) openPanel(null);
+  };
   if (inFile) return <FileCaption />;
   return (
     <>
@@ -92,19 +102,35 @@ export default function ExampleMemories({
       </section>
       <Years entries={shown} selectedId={selectedId} onPick={visit} />
       <SidePanel name="find" title="Example memories">
-        <input
-          type="search"
-          aria-label="Find a memory"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-          placeholder="Find a word or a year"
-        />
-        {!shown.length && (
+        <form
+          className="find"
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (filter.trim() && clear) visitFound(shown[0].id);
+          }}
+        >
+          <input
+            type="search"
+            aria-label="Find a memory"
+            maxLength={500}
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Find a word or a year"
+          />
+        </form>
+        {!exact && (
           <p role="status" className="hint">
-            Nothing matches. Try another word or year.
+            {shown.length
+              ? "No exact match. These share words with it."
+              : "No memory has these words. Try another word or year."}
           </p>
         )}
-        <MemoryIndex entries={shown} selectedId={selectedId} onPick={visit} />
+        <MemoryIndex
+          entries={shown}
+          selectedId={selectedId}
+          onPick={visitFound}
+        />
       </SidePanel>
     </>
   );
