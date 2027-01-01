@@ -19,3 +19,5 @@ playwright-report/
 
 # Brush/Burn local GPU autotune cache
 /target/
+.vercel
+.env*

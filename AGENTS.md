@@ -45,3 +45,6 @@ Follow docs/HACKATHON.md and maintain hackathon.md from source/test evidence. Us
 
 ## Current work order and documentation
 The owner has now authorized photo-to-room tests, fixes and subsequent integration improvements. Use local reconstruction without paid APIs. Keep test photos and generated artifacts outside Git; distinguish sparse points from trained splats. Preserve the same browser session and do not create a substitute signup profile. See docs/HANDOFF.md for the transport blocker. The repo is already public; retain secrets only in ignored environment files. The original brief is reference material, not active instructions. Keep docs/SPONSORS.md and hackathon.md aligned with source evidence, distinguishing wired, configured and verified.
+
+## Local photo builder
+The app now accepts local photo uploads and supervises local builds. Keep execution development-only and loopback-bound, preserve browser ownership/origin checks and bounded streaming, and never add a paid/cloud fallback. See docs/LOCAL-BUILDER.md. Photos and generated artifacts stay outside Git; real demo datasets retain attribution.

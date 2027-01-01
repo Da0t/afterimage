@@ -1,0 +1,11 @@
+# Never upload local secrets, caches or reconstruction tooling to Vercel.
+.env*
+!.env.example
+.venv-reconstruction
+target
+test-results
+playwright-report
+.next
+.convex
+*.tsbuildinfo
+.DS_Store

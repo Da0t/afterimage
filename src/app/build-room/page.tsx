@@ -1,92 +1,157 @@
 "use client";
 import "./build-room.css";
 import Link from "next/link";
-import { useRef, useState } from "react";
-import { reconstructionCommand, reconstructionReport, type ReconstructionReport } from "@/lib/reconstruction";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { buildRequest, type LocalBuild } from "@/lib/local-build";
 
-const SETUP = "python3 -m venv .venv-reconstruction\n.venv-reconstruction/bin/pip install -r scripts/reconstruction-requirements.txt";
-
+const KEY = "afterimage:local-build";
+function remember(id: string) { try { localStorage.setItem(KEY, id); } catch { /* Resume is optional. */ } }
+function remembered() { try { return localStorage.getItem(KEY); } catch { return null; } }
+const active = (job: LocalBuild | null) => !!job && ["starting", "running"].includes(job.status);
+const stageNames: Record<string, string> = {
+  preparing: "Preparing photos", "finding details": "Finding shared details",
+  "comparing photos": "Matching overlapping views", "working out camera positions": "Solving photo positions",
+  "turning the room upright": "Leveling the room", "preparing splats": "Preparing the room surface",
+  "training splats": "Refining the room", ready: "Room built", failed: "Build stopped",
+};
 export default function BuildRoom() {
-  const [photos, setPhotos] = useState(""), [output, setOutput] = useState("");
-  const [detail, setDetail] = useState(false), [copied, setCopied] = useState("");
-  const [report, setReport] = useState<ReconstructionReport | null>(null);
-  const [problem, setProblem] = useState("");
-  const reportRead = useRef(0);
-  let command = "", pathProblem = "";
-  if (photos && output) {
-    try { command = reconstructionCommand(photos, output, detail); }
-    catch (error) { pathProblem = (error as Error).message; }
+  const [available, setAvailable] = useState<boolean | null>(null), [reason, setReason] = useState("");
+  const [files, setFiles] = useState<File[]>([]), [quality, setQuality] = useState("balanced");
+  const [job, setJob] = useState<LocalBuild | null>(null), [recent, setRecent] = useState<LocalBuild[]>([]);
+  const [uploading, setUploading] = useState(false), [sent, setSent] = useState(0), [problem, setProblem] = useState("");
+  const [refining, setRefining] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  const refresh = useCallback(async () => {
+    const data = await (await buildRequest("")).json();
+    setAvailable(data.available); setReason(data.reason ?? "");
+    if (data.jobs) setRecent(data.jobs);
+    return data as { available: boolean; jobs?: LocalBuild[] };
+  }, []);
+  useEffect(() => {
+    let live = true;
+    void buildRequest("").then((r) => r.json()).then((data) => {
+      if (!live) return;
+      setAvailable(data.available); setReason(data.reason ?? ""); setRecent(data.jobs ?? []);
+      const found = data.jobs?.find((j: LocalBuild) => j.id === remembered());
+      if (found) { setJob(found); setQuality(found.quality); }
+    }).catch((error) => { if (live) { setAvailable(false); setReason(error.message); } });
+    return () => { live = false; };
+  }, []);
+  const jobId = job?.id, jobState = job?.status;
+  useEffect(() => {
+    if (!jobId || !jobState || !["uploading", "starting", "running"].includes(jobState)) return;
+    let live = true;
+    const timer = setInterval(() => {
+      void buildRequest("/" + jobId).then((r) => r.json()).then((next) => {
+        if (live) { setJob(next); if (["ready", "failed", "cancelled"].includes(next.status)) void refresh(); }
+      }).catch((error) => { if (live) setProblem(error.message); });
+    }, 2000);
+    return () => { live = false; clearInterval(timer); };
+  }, [jobId, jobState, refresh]);
+
+  async function build() {
+    setProblem("");
+    const sum = files.reduce((n, f) => n + f.size, 0);
+    if (files.length < 8 || files.length > 100 || files.some((f) => !/\.(jpe?g|png|heic|heif)$/i.test(f.name) || f.size > 32 * 1024 * 1024) || sum > 512 * 1024 * 1024) {
+      setProblem("Choose 8 to 100 overlapping JPG, PNG or HEIC photos, each under 32 MB and up to 512 MB total."); return;
+    }
+    const stop = new AbortController(); controller.current = stop;
+    setUploading(true); setSent(0);
+    try {
+      let id = job?.status === "uploading" ? job.id : undefined;
+      if (id && job && !job.files.every((f, i) => f.name === files[i]?.name && f.size === files[i]?.size))
+        throw new Error("Choose the same photos to resume this upload, or cancel it and start a new build.");
+      if (!id) {
+        const created = await (await buildRequest("", { method: "POST", signal: stop.signal,
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quality, files: files.map((f) => ({ name: f.name, size: f.size })) }) })).json();
+        id = created.id as string; remember(id);
+      }
+      setJob(await (await buildRequest("/" + id)).json());
+      for (let i = 0; i < files.length; i++) {
+        await buildRequest(`/${id}/photos/${i}`, { method: "PUT", body: files[i], signal: stop.signal });
+        setSent(i + 1);
+      }
+      const started = await (await buildRequest(`/${id}/start`, { method: "POST", signal: stop.signal })).json();
+      setJob(started); setFiles([]); void refresh();
+    } catch (error) { if (!stop.signal.aborted) setProblem((error as Error).message); }
+    finally { setUploading(false); controller.current = null; }
   }
-  async function copy(value: string, label: string) {
-    try { await navigator.clipboard.writeText(value); setCopied(label); }
-    catch { setCopied("Copy was unavailable. Select the command and copy it manually."); }
+  async function cancel() {
+    controller.current?.abort();
+    if (!job) return;
+    try { setJob(await (await buildRequest(`/${job.id}/cancel`, { method: "POST" })).json()); void refresh(); }
+    catch (error) { setProblem((error as Error).message); }
   }
+  async function refine() {
+    if (!job || refining) return;
+    setProblem(""); setRefining(true);
+    try {
+      const next = await (await buildRequest(`/${job.id}/refine`, { method: "POST",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quality: quality === "detail" ? "detail" : "balanced" }) })).json();
+      setJob(next); setQuality(next.quality); remember(next.id); void refresh();
+    } catch (error) { setProblem((error as Error).message); }
+    finally { setRefining(false); }
+  }
+  async function remove(id: string) {
+    try {
+      await buildRequest("/" + id, { method: "DELETE" });
+      if (job?.id === id) { setJob(null); try { localStorage.removeItem(KEY); } catch { /* No stored resume key. */ } }
+      await refresh();
+    } catch (error) { setProblem((error as Error).message); }
+  }
+  const progress = job?.progress;
+  const busy = uploading || refining || active(job);
   return (
     <main className="build-room">
       <header><strong>Afterimage</strong><Link href="/">Back to the room</Link></header>
-      <h1>Build a room from photos</h1>
-      <p className="lead">Use overlapping photos of one place, then bring the measured scene into your room.</p>
-      <p>This runs on your computer, outside the browser. Photos and folder paths stay on this device. No paid service or model key is needed.</p>
-
-      <section aria-labelledby="prepare-photos">
-        <h2 id="prepare-photos">1. Choose one room</h2>
-        <p>Use 20 to 40 overlapping photos taken on the same day. The tool accepts 8 to 100. Keep the lights and furniture unchanged, and put different years in separate folders.</p>
-        <p>The result can have gaps, blurry surfaces or missing photos. It cannot recover a part of the room that was never photographed.</p>
-      </section>
-      <section aria-labelledby="build-locally">
-        <h2 id="build-locally">2. Run the local builder</h2>
-        <p>On Mac or Linux, open Terminal in your Afterimage project folder. Run this setup once. The first build downloads free tools and models.</p>
-        <pre><code>{SETUP}</code></pre>
-        <button type="button" onClick={() => void copy(SETUP, "Setup copied.")}>Copy setup</button>
-        <div className="build-paths">
-          <label>Photo folder<input maxLength={4096} value={photos} onChange={(e) => { setPhotos(e.target.value); setCopied(""); }} placeholder="/Users/you/Pictures/one-room" autoComplete="off" spellCheck={false} /></label>
-          <label>New output folder<input maxLength={4096} value={output} onChange={(e) => { setOutput(e.target.value); setCopied(""); }} placeholder="/Users/you/Desktop/my-room-scene" autoComplete="off" spellCheck={false} /></label>
-          <p className="hint">Use full paths without surrounding quotes. On Mac, select a folder in Finder and press Option + Command + C to copy its path. The output folder must not exist yet and must be outside the project.</p>
-          <label className="build-quality"><input type="checkbox" checked={detail} onChange={(e) => { setDetail(e.target.checked); setCopied(""); }} />Train for more detail</label>
-          <p className="hint">{detail ? "Up to 15 minutes of splat training after matching photos. A slower computer may stop before the target is reached." : "A quick 1,000-step preview with a six-minute training limit. Matching photos takes additional time. Expect a rough result."}</p>
-        </div>
-        {pathProblem && <p role="alert">{pathProblem}</p>}
-        {command && <pre role="region" aria-label="Build command"><code>{command}</code></pre>}
-        <button type="button" disabled={!command} onClick={() => void copy(command, "Build command copied.")}>Copy build command</button>
-        <p role="status" className="hint">{copied}</p>
-        <p>Paste the build command into Terminal. It does not run when you copy it. Watch the photo counts and stages; the report explains photos that could not be placed.</p>
-      </section>
-      <section aria-labelledby="check-result">
-        <h2 id="check-result">3. Check what was built</h2>
-        <p>Open the generated report.json here to see the outcome. The file is read locally and is not saved or uploaded.</p>
-        <label className="upload">Choose reconstruction report<input type="file" accept=".json,application/json" onChange={async (event) => {
-          const file = event.target.files?.[0]; event.target.value = "";
-          if (!file) return;
-          const ticket = ++reportRead.current;
-          setProblem(""); setReport(null);
-          try {
-            if (file.size > 500_000) throw new Error("Report too large");
-            const parsed = reconstructionReport.parse(JSON.parse(await file.text()));
-            if (ticket === reportRead.current) setReport(parsed);
-          } catch {
-            if (ticket === reportRead.current)
-              setProblem("Choose the report.json written by the local builder, under 500 KB.");
-          }
-        }} /></label>
-        {problem && <p role="alert">{problem}</p>}
-        {report && <div className="build-report" role="region" aria-label="Reconstruction result">
-          <h3>{report.summary.usedPhotos} of {report.summary.totalPhotos} photos placed</h3>
-          <p>Coverage: {report.summary.verdict}.{report.summary.directionsPhotographedPercent !== undefined && ` Camera directions: ${report.summary.directionsPhotographedPercent}%. This is not a percentage of room surfaces recovered.`}</p>
-          <p>{report.summary.usedPhotos === 0
-            ? "No scene was reconstructed. Choose a set with more overlapping detail and try again."
-            : report.splat
-              ? `Splat training: ${report.splat.status}. ${report.splat.detail}`
-              : "No trained splat is recorded. Look for room.room.json to preview the measured points."}</p>
-          {report.summary.advice.length > 0 && <><h3>What would help</h3><ul>{report.summary.advice.map((advice, i) => <li key={i}>{advice}</li>)}</ul></>}
-          {report.photos.some((photo) => !photo.used) && <details><summary>Photos not placed</summary><ul>{report.photos.filter((photo) => !photo.used).map((photo, i) => <li key={i}><strong>{photo.photo}</strong>: {photo.reason ?? "Its position could not be established."}</li>)}</ul></details>}
+      <h1>Build your room</h1>
+      <p className="lead">Choose overlapping photos. We’ll find their positions and build a room you can explore.</p>
+      <p>Processing runs on this Mac or local computer, with no paid API. Uploaded copies stay here until you remove the build. Saving the finished scene to your private room is a separate step.</p>
+      {available === null && <p role="status">Checking the local builder…</p>}
+      {available === false && <p role="status">{reason}</p>}
+      {available && <section aria-labelledby="choose-photos">
+        <h2 id="choose-photos">Photos of one room</h2>
+        <p>Choose 8 to 100 photos; 20 to 40 overlapping photos from the same day work best. Move sideways between shots and keep furniture and lighting unchanged. Unseen surfaces can remain empty.</p>
+        <label className="upload">Choose room photos<input type="file" multiple accept=".jpg,.jpeg,.png,.heic,.heif" disabled={busy}
+          onChange={(e) => { setFiles(Array.from(e.target.files ?? [])); e.target.value = ""; setProblem(""); }} /></label>
+        {files.length > 0 && <p>{files.length} photos selected · {(files.reduce((n, f) => n + f.size, 0) / 1024 / 1024).toFixed(1)} MB</p>}
+        <label className="build-preset">Room quality<select aria-label="Room quality" value={quality} disabled={busy || job?.status === "uploading"} onChange={(e) => setQuality(e.target.value)}>
+          <option value="preview">Quick preview</option><option value="balanced">Balanced</option><option value="detail">More detail</option>
+        </select></label>
+        <p className="hint">{quality === "preview" ? "A rough preview with up to 6 minutes of surface training." : quality === "detail" ? "Up to 20 minutes of surface training; best for a carefully captured set." : "Denser room surfaces, with up to 15 minutes of training."} Finding photo positions takes additional time. You can keep this page open or return later in this browser.</p>
+        <button className="primary" disabled={busy || files.length < 8} onClick={() => void build()}>{uploading ? "Uploading to this computer…" : job?.status === "uploading" ? "Resume upload and build" : "Build room"}</button>
+      </section>}
+      {problem && <p role="alert">{problem}</p>}
+      {job && <section aria-labelledby="build-progress">
+        <h2 id="build-progress">{job.status === "ready" ? "Your room is ready to preview" : job.status === "failed" ? "These photos could not make a room" : job.status === "cancelled" ? "Build cancelled" : "Building your room"}</h2>
+        <p role="status">{uploading ? `Uploading photo ${Math.min(sent + 1, files.length)} of ${files.length}`
+          : job.status === "uploading" ? "Upload paused. Choose the same photos to resume, or cancel this build."
+          : active(job) ? stageNames[progress?.stage ?? ""] ?? "Starting the local builder…"
+          : job.status === "cancelled" ? "Processing has stopped. Your original photos are unchanged."
+          : job.status === "failed" ? job.message ?? "The local builder stopped before it could create a scene."
+          : job.message ?? (job.hasSplats ? "The room is built. Check its coverage before keeping it." : "Only measured points are available; surface training did not finish.")}</p>
+        {busy && <progress aria-label="Current build stage" {...(uploading ? { max: files.length, value: sent } : progress?.photosTotal ? { max: progress.photosTotal, value: progress.photosDone ?? 0 } : progress?.pairsTotal ? { max: progress.pairsTotal, value: progress.pairsDone ?? 0 } : {})} />}
+        {active(job) && progress?.photosTotal && <p>{progress.photosDone} of {progress.photosTotal} photos checked</p>}
+        {active(job) && progress?.pairsTotal && <p>{progress.pairsDone} of {progress.pairsTotal} view pairs compared</p>}
+        {active(job) && progress?.totalSteps && <p>Last saved checkpoint: {progress.steps} of {progress.totalSteps} training steps</p>}
+        {(uploading || active(job) || job.status === "uploading") && <button type="button" className="quiet" onClick={() => void cancel()}>Cancel build</button>}
+        {job.report && <div role="region" aria-label="Build coverage">
+          <h3>{job.report.summary.usedPhotos} of {job.report.summary.totalPhotos} photos placed</h3>
+          <p>Coverage: {job.report.summary.verdict}. Missing views are not invented.</p>
+          {job.report.splat && <p>{job.report.splat.detail}</p>}
+          {job.report.summary.advice.length > 0 && <ul>{job.report.summary.advice.map((a, i) => <li key={i}>{a}</li>)}</ul>}
+          {job.report.photos.some((p) => !p.used) && <details><summary>Photos not placed</summary><ul>{job.report.photos.filter((p) => !p.used).map((p, i) => <li key={i}>{p.photo}: {p.reason}</li>)}</ul></details>}
         </div>}
-      </section>
-      <section aria-labelledby="open-result">
-        <h2 id="open-result">4. Bring it into Afterimage</h2>
-        <p>Return to your room and choose <strong>Open a scene</strong>. Select <strong>room.spz and view.json together</strong>. If splat training failed, open <strong>room.room.json</strong> for the sparse measured points. Open one scene at a time.</p>
-        <p>Previewing stays on this device. To keep the scene and add memories, sign in, save it in your room with its approximate date, then attach a memory to a view. Keeping it is a separate private upload.</p>
-        <Link href="/">Return to the room</Link>
-      </section>
+        {job.status === "ready" && <div className="build-actions">
+          <Link className="button primary" href={`/?build=${job.id}`}>Open room</Link>
+          <button disabled={refining} onClick={() => void refine()}>{refining ? "Starting refinement…" : "Improve room quality"}</button>
+          <p className="hint">Refining reuses these photos and their measured positions. No second upload or matching pass is needed. The existing build is kept.</p>
+        </div>}
+      </section>}
+      {recent.length > 0 && <section><h2>Local builds</h2><ul className="local-builds">{recent.map((item) => <li key={item.id}>
+        <button className="quiet" onClick={() => { setJob(item); setQuality(item.quality); remember(item.id); setProblem(""); }}>{item.photoCount} photos · {item.status}</button>
+        {!["starting", "running"].includes(item.status) && <button className="quiet" onClick={() => void remove(item.id)}>Remove local build</button>}
+      </li>)}</ul><p className="hint">Removing a local build deletes its uploaded copies and generated files. Your original photos are unchanged.</p></section>}
     </main>
   );
 }

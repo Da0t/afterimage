@@ -3,9 +3,9 @@
 - **Project:** Afterimage
 - **Event:** Build Break
 - **What it does:** Room-view prototype with an attributed research scan, private spatial memories and optional voice, search and contribution workflows.
-- **Live app:** not deployed
+- **Live app:** https://afterimage-memories.vercel.app
 - **Repo:** https://github.com/Da0t/afterimage
-- **Frontend:** not deployed
+- **Frontend:** Vercel (Hobby)
 - **Convex deployment:** https://harmless-peacock-116.convex.cloud
 - **Components:** none
 - **Partner stack:** convex, workos, photon, composio, mastra, assemblyai, supermemory, sentry
@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** assemblyai-stt-3-7 (wired, not provider-verified); local ALIKED/LightGlue reconstruction (optional)
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2026-12-31T00:51:16Z
+- **Last updated:** 2027-01-01T00:40:00Z
 
 ## Partner evidence
 
@@ -174,3 +174,10 @@ Visual inspection caught a viewer bug: SPZ decoding could report success while t
 ## 2026-12-31 — Make the reconstruction path usable in the app
 
 Added a build guide linked directly from scene tools and approved photo checks. It generates literal, shell-quoted paths for the local command, explains short/detail training limits, and reads bounded report.json files locally to show placed photos, coverage, missing views and incomplete training. It distinguishes failed reconstruction from a sparse fallback and explains that previewing and saving are separate actions. No hosted model, new sponsor account, provider call or upload was added. Three focused command/report unit tests and two desktop/phone-width browser checks pass with static validation; the running dev route returns HTTP 200. Actual generation remains a local command.
+
+## 2026-12-31 — Live app
+
+Deployed the frontend to Vercel Hobby at https://afterimage-memories.vercel.app and the Convex schema/functions to the production deployment `graceful-leopard-581`. WorkOS sign-in reuses the existing free development environment, with the live callback added through the `authKit.prod` block in `convex.json`. The live site carries only Convex and WorkOS settings; optional provider keys stay off, and photo-to-room building stays disabled on the hosted site by design. Added `.vercelignore` so local secret files and the reconstruction environment are never uploaded.
+
+Checked in a headless browser: the room renders on desktop and phone widths without console or network errors, `/build-room` explains that building runs locally, and Sign in reaches the AuthKit page with the live callback. A real signed-in save/reload on the live site has not been verified yet. Also fixed unstyled file pickers on pages opened directly (the picker styles only loaded with the room view) and stated the 8 to 100 photo limit on the build page. Typecheck, lint and 175 unit tests pass. Zero spending.
+

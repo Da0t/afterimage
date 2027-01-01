@@ -127,7 +127,9 @@ def reconstruct(input_dir: Path, output: Path, matcher='best', train_splats=Fals
     started = time.time()
 
     def write(name, data, **options):
-        (output / name).write_text(json.dumps(data, **options))
+        temporary = output / (name + '.tmp')
+        temporary.write_text(json.dumps(data, **options))
+        temporary.replace(output / name)
 
     def progress(stage, **extra):
         line = {'stage': stage, 'elapsedSeconds': round(time.time()-started, 1), **extra}

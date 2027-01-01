@@ -10,5 +10,5 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
   return isAuthConfigured() ? auth(request, event) : NextResponse.next();
 }
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/local-build(?:/|$)).*)"],
 };

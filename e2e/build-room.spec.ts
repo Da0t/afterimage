@@ -1,51 +1,53 @@
 import { expect, test } from "@playwright/test";
-
-test("guides a local build and shows an honest report without uploading it", async ({ page }) => {
-  await page.goto("/build-room");
-  await expect(page.getByRole("heading", { name: "Build a room from photos" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Copy build command" })).toBeDisabled();
-  await page.getByLabel("Photo folder", { exact: true }).fill("/Users/example/My photos");
-  await page.getByLabel("New output folder").fill("/Users/example/Desktop/New room");
-  await expect(page.getByLabel("Build command")).toContainText("'/Users/example/My photos'");
-  await page.getByLabel("Train for more detail").check();
-  await expect(page.getByLabel("Build command")).toContainText("--splat-steps 7000");
-  const uploads: string[] = [];
-  page.on("request", (request) => {
-    if (["POST", "PUT"].includes(request.method())) uploads.push(request.url());
-  });
-  await page.getByLabel("Choose reconstruction report").setInputFiles({
-    name: "report.json", mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify({
-      summary: { usedPhotos: 1, totalPhotos: 2, verdict: "partial", advice: ["More overlap"], directionsPhotographedPercent: 33 },
-      photos: [{ photo: "one.jpg", used: true }, { photo: "two.jpg", used: false, reason: "Blank wall" }],
-      splat: { status: "ready", detail: "Stopped at the six-minute limit.", steps: 1000, splats: 2000 },
-    })),
-  });
-  await expect(page.getByRole("heading", { name: "1 of 2 photos placed" })).toBeVisible();
-  await expect(page.getByLabel("Reconstruction result")).toContainText("Coverage: partial");
-  await expect(page.getByLabel("Reconstruction result")).toContainText("not a percentage of room surfaces");
-  await expect(page.getByLabel("Reconstruction result")).toContainText("six-minute limit");
-  await page.getByText("Photos not placed", { exact: true }).click();
-  await expect(page.getByLabel("Reconstruction result")).toContainText("two.jpg: Blank wall");
-  expect(uploads).toEqual([]);
+const ID = "10000000-0000-4000-8000-000000000001";
+const files = Array.from({ length: 8 }, (_, i) => ({ name: `photo-${i}.jpg`, mimeType: "image/jpeg", buffer: Buffer.from("jpg") }));
+const job = (status = "running") => ({
+  id: ID, status, quality: "preview", created: Date.now(), photoCount: 8, uploaded: 8,
+  files: files.map((f) => ({ name: f.name, size: f.buffer.length })),
+  progress: { stage: "comparing photos", pairsDone: 10, pairsTotal: 28 }, hasSplats: status === "ready",
+  report: status === "ready" ? { summary: { usedPhotos: 7, totalPhotos: 8, verdict: "partial", advice: ["Add the opposite side."] },
+    photos: files.map((f, i) => ({ photo: f.name, used: i < 7, reason: "Too little overlap" })),
+    splat: { status: "ready", detail: "Checkpoint kept at the time limit.", splats: 12000 } } : null,
 });
-test("rejects malformed reports and does not overflow a phone screen", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("uploads photos, reports progress, and offers the completed room", async ({ page }) => {
+  let reads = 0; const uploads: string[] = [];
+  await page.route("**/api/local-build**", async (route) => {
+    const request = route.request(), path = new URL(request.url()).pathname;
+    if (path === "/api/local-build") return route.fulfill({ json: request.method() === "POST" ? { id: ID } : { available: true, jobs: [] } });
+    if (path.includes("/photos/")) { uploads.push(path); return route.fulfill({ status: 204 }); }
+    if (path.endsWith("/start")) return route.fulfill({ json: job() });
+    return route.fulfill({ json: ++reads > 1 ? job("ready") : job("uploading") });
+  });
   await page.goto("/build-room");
-  await page.getByLabel("Photo folder", { exact: true }).fill("/photos");
-  await page.getByLabel("New output folder").fill("/photos");
-  await expect(page.locator(".build-room [role=alert]")).toContainText("new output folder");
-  await page.getByLabel("New output folder").fill("/Users/example/Desktop/a-very-long-output-folder-name");
-  await page.getByLabel("Choose reconstruction report").setInputFiles({
-    name: "report.json", mimeType: "application/json", buffer: Buffer.from('{"summary":null}'),
+  await page.getByLabel("Choose room photos").setInputFiles(files);
+  await page.getByLabel("Room quality", { exact: true }).selectOption("preview");
+  await page.getByRole("button", { name: "Build room", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Open room", exact: true })).toHaveAttribute("href", "/?build=" + ID, { timeout: 10_000 });
+  expect(uploads).toHaveLength(8);
+  await expect(page.getByRole("region", { name: "Build coverage" })).toContainText("7 of 8 photos placed");
+  await expect(page.getByRole("region", { name: "Build coverage" })).toContainText("Coverage: partial");
+  await expect(page.getByRole("button", { name: "Improve room quality" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy build command" })).toHaveCount(0);
+});
+test("restores a running build after reload and sends cancellation", async ({ page }) => {
+  let cancelled = false;
+  await page.addInitScript((id) => localStorage.setItem("afterimage:local-build", id), ID);
+  await page.route("**/api/local-build**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith("/cancel")) cancelled = true;
+    return route.fulfill({ json: path === "/api/local-build" ? { available: true, jobs: [job()] } : job(cancelled ? "cancelled" : "running") });
   });
-  await expect(page.locator(".build-room [role=alert]")).toContainText("Choose the report.json");
-  await page.getByLabel("Choose reconstruction report").setInputFiles({
-    name: "report.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify({
-      summary: { usedPhotos: 0, totalPhotos: 1, verdict: "weak", advice: [] },
-      photos: [{ photo: "blank.jpg", used: false, reason: "No visible detail" }],
-    })),
-  });
-  await expect(page.getByRole("region", { name: "Reconstruction result" })).toContainText("No scene was reconstructed");
+  await page.goto("/build-room");
+  await expect(page.getByRole("heading", { name: "Building your room" })).toBeVisible();
+  await page.getByRole("button", { name: "Cancel build" }).click();
+  await expect(page.getByRole("heading", { name: "Build cancelled" })).toBeVisible();
+  expect(cancelled).toBe(true);
+});
+test("does not offer cloud execution when the local worker is unavailable", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/local-build", (route) => route.fulfill({ json: { available: false, reason: "Local processing is unavailable in this copy." } }));
+  await page.goto("/build-room");
+  await expect(page.getByText("Local processing is unavailable in this copy.")).toBeVisible();
+  await expect(page.getByLabel("Choose room photos")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

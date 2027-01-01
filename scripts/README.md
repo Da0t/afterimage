@@ -4,7 +4,7 @@ The local command-line pipeline attempts to reconstruct overlapping photos into 
 
 **Current owner instruction: photo-to-room testing and fixes are authorized, with zero spending.** Use local compute and keep source photos and generated scenes outside the repository.
 
-For a guided Mac/Linux workflow, open `/build-room` in the running app. It generates shell-quoted commands and reads `report.json` on your device; it does not launch a build or upload files.
+The configured app now builds locally from photo uploads at `/build-room`, with progress, cancellation and direct opening. Normal use needs no Terminal. The commands below remain developer setup/CLI tools; the old command guide is at `/build-room/manual`. See [local builder limits](../docs/LOCAL-BUILDER.md).
 
 ## Set up once
 
