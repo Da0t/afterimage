@@ -2,7 +2,7 @@
 
 Source audit: 2026-12-30. Wired means application code exists; configured means credentials/account were recorded as available; verified means the actual workflow was exercised. These are separate claims. No provider or photo tests ran during this audit.
 
-**Live app (2027-01-01):** https://afterimage-memories.vercel.app runs on Vercel with the Convex production deployment `graceful-leopard-581`. Only Convex and WorkOS are configured there; signed-out viewing and the WorkOS sign-in page were checked in a browser, signed-in save/reload on the live app is not yet verified. Photon, Composio, AssemblyAI, Supermemory and Sentry have no production credentials and stay off on the live app; the statuses below describe the development deployment.
+**Live app (2027-01-01):** https://afterimage-memories.vercel.app runs on Vercel with the Convex production deployment `graceful-leopard-581`. All eight partners are configured there (owner request, 2027-01-01), on the same free accounts as development. Verified on the live deployment: signed-out viewing and the WorkOS sign-in page; a Photon live-app webhook whose test ping the production backend signature-verified; the AssemblyAI and Supermemory keys (read-only calls); the monitoring route accepting a report. Not yet verified: signed-in save/reload, a real iMessage, a live transcription, a live search, a linked Google Drive and a report seen in Sentry. The statuses below describe the development deployment.
 
 | Partner | Source evidence | Configuration and verification |
 | --- | --- | --- |
