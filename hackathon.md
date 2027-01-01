@@ -100,4 +100,8 @@ Anyone on the live app can now choose one photo and see it as a room seconds lat
 
 Several photos now become the same room in different years. Each photo gets a year, is built in the browser, and takes its place on the line of years; dragging along the line fades from one year to the next. Signed in, all of them are kept at once as private dated scenes with their original photos (mutations, file storage; `src/components/room/photo-rooms.ts`, `src/components/scenes/keep-photo-rooms.tsx`, `convex/worlds.ts`). Checked with real photos in a browser and against a simulated backend, not yet with a live account.
 
+### 2027-01-01 - 1f0acbb
+
+A room's owner can now delete the room, or one scene in it, with everything people put there, after a question that counts what goes. The room closes at once; scheduled Convex mutations then erase it in parts, including stored files and the copies at Supermemory and AssemblyAI (`convex/erase.ts`, `tests/erase.test.ts`). Checked against a simulated backend and in a browser with stand-in sign-in, not on the live app.
+
 Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).
