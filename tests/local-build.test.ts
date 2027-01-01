@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { estimate } from "../src/lib/local-build";
 import { handleLocalBuild } from "@/server/local-build/http";
 import { manifestSchema } from "@/server/local-build/jobs";
 const mocks = vi.hoisted(() => ({ spawn: vi.fn() }));
@@ -143,4 +144,9 @@ it("uses measured points when splat training failed, even if a partial file exis
   const response = await request([id, "files", "scene"]);
   expect(response.headers.get("content-disposition")).toContain("room.room.json");
   expect(await response.text()).toBe("valid-points");
+});
+
+it("estimates build time and warns when the 45 minute limit is likely", () => {
+  expect(estimate(30, "preview")).toBe("usually 10 to 20 minutes");
+  expect(estimate(100, "detail")).toMatch(/full 45 minutes/);
 });

@@ -2,7 +2,7 @@
 import "./build-room.css";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { buildRequest, type LocalBuild } from "@/lib/local-build";
+import { buildRequest, estimate, type LocalBuild } from "@/lib/local-build";
 
 const KEY = "afterimage:local-build";
 function remember(id: string) { try { localStorage.setItem(KEY, id); } catch { /* Resume is optional. */ } }
@@ -114,11 +114,11 @@ export default function BuildRoom() {
         <p>Choose 8 to 100 photos; 20 to 40 overlapping photos from the same day work best. Move sideways between shots and keep furniture and lighting unchanged. Unseen surfaces can remain empty.</p>
         <label className="upload">Choose room photos<input type="file" multiple accept=".jpg,.jpeg,.png,.heic,.heif" disabled={busy}
           onChange={(e) => { setFiles(Array.from(e.target.files ?? [])); e.target.value = ""; setProblem(""); }} /></label>
-        {files.length > 0 && <p>{files.length} photos selected · {(files.reduce((n, f) => n + f.size, 0) / 1024 / 1024).toFixed(1)} MB</p>}
+        {files.length > 0 && <p>{files.length} photos selected · {(files.reduce((n, f) => n + f.size, 0) / 1024 / 1024).toFixed(1)} MB · {estimate(files.length, quality)}</p>}
         <label className="build-preset">Room quality<select aria-label="Room quality" value={quality} disabled={busy || job?.status === "uploading"} onChange={(e) => setQuality(e.target.value)}>
           <option value="preview">Quick preview</option><option value="balanced">Balanced</option><option value="detail">More detail</option>
         </select></label>
-        <p className="hint">{quality === "preview" ? "A rough preview with up to 6 minutes of surface training." : quality === "detail" ? "Up to 20 minutes of surface training; best for a carefully captured set." : "Denser room surfaces, with up to 15 minutes of training."} Finding photo positions takes additional time. You can keep this page open or return later in this browser.</p>
+        <p className="hint">{quality === "preview" ? "A rough room with up to 6 minutes of surface training. Matching the photos still takes most of the time; use Improve room quality afterwards for detail without matching again." : quality === "detail" ? "Up to 20 minutes of surface training; best for a carefully captured set." : "Denser room surfaces, with up to 15 minutes of training."} Finding photo positions takes additional time. You can keep this page open or return later in this browser.</p>
         <button className="primary" disabled={busy || files.length < 8} onClick={() => void build()}>{uploading ? "Uploading to this computer…" : job?.status === "uploading" ? "Resume upload and build" : "Build room"}</button>
       </section>}
       {problem && <p role="alert">{problem}</p>}
