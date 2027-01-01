@@ -176,6 +176,9 @@ export const accept = mutation({
     const invitation = await find(ctx, token);
     if (!invitation) throw new ConvexError(refusals.unknown);
     const { workspaceId, role } = invitation;
+    // The links of a deleted room are erased a moment after the room itself.
+    if (!(await ctx.db.get("workspaces", workspaceId)))
+      throw new ConvexError(refusals.unknown);
     // An owner trying their own link, or a member opening it again, keeps
     // their role and leaves the link for the person it was meant for.
     if (await membershipOf(ctx, workspaceId, user.subject)) return workspaceId;

@@ -14,6 +14,7 @@ import type * as captureReviews from "../captureReviews.js";
 import type * as cloud from "../cloud.js";
 import type * as cloudProvider from "../cloudProvider.js";
 import type * as corrections from "../corrections.js";
+import type * as erase from "../erase.js";
 import type * as evidence from "../evidence.js";
 import type * as http from "../http.js";
 import type * as invitations from "../invitations.js";
@@ -53,6 +54,7 @@ declare const fullApi: ApiFromModules<{
   cloud: typeof cloud;
   cloudProvider: typeof cloudProvider;
   corrections: typeof corrections;
+  erase: typeof erase;
   evidence: typeof evidence;
   http: typeof http;
   invitations: typeof invitations;

@@ -324,7 +324,7 @@ describe("a room at two times", () => {
       ...arrangement,
       transform: turned,
     });
-    const memoryId = await owner.mutation(api.memories.save, {
+    await owner.mutation(api.memories.save, {
       ...at,
       ...viewpoint,
       text: "Here",
@@ -339,11 +339,6 @@ describe("a room at two times", () => {
       startView: { camera: [3, 1, 3], target: [0, 0, 0] },
       transform: turned,
     });
-    await expect(owner.mutation(api.worlds.removeVersion, at)).rejects.toThrow(
-      "Delete the memories",
-    );
-    await owner.mutation(api.memories.remove, { memoryId });
-    await owner.mutation(api.worlds.removeVersion, at);
   });
 
   it("removes files with their scene, except photos another scene uses", async () => {

@@ -12,7 +12,7 @@ export const FAILURES = {
   ],
   "upload.failed": ["connection", "server", "save"],
   "download.failed": ["connection", "server", "damaged"],
-  "transcription.failed": ["submit", "result"],
+  "transcription.failed": ["submit", "result", "delete"],
   "capture-review.failed": ["check", "decision"],
 } as const;
 export type FailureCode = keyof typeof FAILURES;

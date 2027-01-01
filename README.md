@@ -24,7 +24,7 @@ For sign-in and persistence, configure ignored `.env.local` using [.env.example]
 | Room | Three.js/Spark viewer, real lounge scan, local scene import, fallback image | Local previews stay on device; kept scenes have durable versions and notes; no furniture collision geometry |
 | Memories | Member-protected notes, dates, viewpoints, corrections, deletion, text/date filtering | Owner-session save/reload and second-session verification pending |
 | Evidence | Original photos behind memories, corrections suggested by others with review, several accounts of one moment side by side, a record of changes | Checked against a simulated backend only; live check pending |
-| Sharing | One-use invitation links, roles, removal, member names and room switching | Live WorkOS return-to-invite and real multi-session checks pending |
+| Sharing | One-use invitation links, roles, removal, member names, room switching and deleting a room or scene with everything in it | Live WorkOS return-to-invite and real multi-session checks pending |
 | Saved scenes | Private Convex files, dated versions, source photos, scene/era selection | Live backend file delivery, free transfer usage and physical devices unverified |
 | Voice | Private recording upload/playback, approval, durable AssemblyAI jobs and edited transcript | Key configured locally/on Convex dev; usage held off and provider verification pending; 4 MB per recording |
 | Search | Finds words in every scene of a room, and by meaning through Supermemory once the owner turns it on. A clear answer moves the view to its spot in its own scene | Checked against the free self-hosted Supermemory server. On the hosted account only the key is checked; run `pnpm check:search` to check the rest |

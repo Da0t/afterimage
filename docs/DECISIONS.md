@@ -62,6 +62,8 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - **Two guest roles**, shown as "Can add memories" and "Can only look".
 - **Removing a person keeps their memories and their name on them.** The room's history should not change because someone left.
 - **Names are chosen by each person** and are the same in all their rooms.
+- **The owner can delete a room, or one scene in it, with what other people put there.** The question before it counts what goes and how much of it others wrote. An editor can only remove a scene of their own that is still empty.
+- **A deleted room closes at once and is erased in parts right after** (`convex/erase.ts`), because a full room is more than one Convex mutation may touch. Copies at Supermemory and AssemblyAI are removed too, and tried again when a provider does not answer. A new table with a `workspaceId` must be listed there, or the types do not build.
 
 ## Search
 - **The view moves by itself only for a clear answer.** The best memory must lead the next one by 0.05 in similarity, and be from the year in the question if there is one. Otherwise the app lists choices, or says that nothing answers it.

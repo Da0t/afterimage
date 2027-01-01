@@ -170,3 +170,22 @@ export const poll = internalAction({
     }
   },
 });
+/** Pauses before trying again. A transcript cannot be deleted while it is made. */
+const FORGET_WAITS_MS = [1, 10, 60, 24 * 60].map((m) => m * 60 * 1000);
+/** Deletes AssemblyAI's copy of a recording that was deleted here. */
+export const forget = internalAction({
+  args: { providerId: v.string(), tries: v.optional(v.number()) },
+  handler: async (ctx, { providerId, tries = 0 }): Promise<void> => {
+    try {
+      await client().transcripts.delete(providerId);
+    } catch {
+      if (tries < FORGET_WAITS_MS.length)
+        await ctx.scheduler.runAfter(
+          FORGET_WAITS_MS[tries],
+          internal.voiceProvider.forget,
+          { providerId, tries: tries + 1 },
+        );
+      else await reportFromAction(env, "transcription.failed", "delete");
+    }
+  },
+});
