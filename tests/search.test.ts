@@ -375,7 +375,7 @@ it("indexes every scene and answers with each memory's own scene and view", asyn
   ]);
   expect(provider.searches[0]).toMatchObject({
     space: `afterimage_${room.workspaceId}`,
-    request: { query: "Where did we open presents?", threshold: 0.3 },
+    request: { query: "Where did we open presents?", threshold: 0.6 },
   });
 });
 

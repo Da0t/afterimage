@@ -1,18 +1,13 @@
+import { SIMILARITY } from "../../../convex/lib/question";
 import { matching, yearOf } from "./order";
-
-/**
- * How far ahead the best result must be before the view moves by itself. Closer
- * than this, a person chooses. Results start at 0.3, so a lone one needs 0.4.
- */
-const CLEAR_LEAD = 0.1;
-const LEAST_SIMILAR = 0.3;
 
 type Dated = { text: string; memoryDate: string };
 type Ranked<T> = { notes: T[]; clear: boolean };
 
 /**
  * Orders results by meaning. A year in the question goes before closeness, and
- * a memory of another year is never the clear answer to it.
+ * a memory of another year is never the clear answer to it. A lone result must
+ * lead the lowest score that counts.
  */
 export function byMeaning<T extends Dated & { score: number }>(
   hits: readonly T[],
@@ -28,8 +23,10 @@ export function byMeaning<T extends Dated & { score: number }>(
   if (year !== null && !inYear(first))
     return { notes, clear: false, missingYear: year };
   const rival =
-    second && inYear(second) === inYear(first) ? second.score : LEAST_SIMILAR;
-  return { notes, clear: first.score - rival >= CLEAR_LEAD };
+    second && inYear(second) === inYear(first)
+      ? second.score
+      : SIMILARITY.least;
+  return { notes, clear: first.score - rival >= SIMILARITY.clearLead };
 }
 
 /** Words that say nothing about which memory is meant. */

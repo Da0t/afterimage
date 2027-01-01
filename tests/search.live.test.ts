@@ -39,6 +39,14 @@ vi.mock("supermemory", async (load) => {
   };
 });
 
+// The limits fit the hosted service. A small open model scores far lower.
+vi.mock("../convex/lib/question", async (load) => ({
+  ...(await load<typeof import("../convex/lib/question")>()),
+  ...(process.env.SUPERMEMORY_URL && {
+    SIMILARITY: { least: 0.3, clearLead: 0.1 },
+  }),
+}));
+
 const memories = {
   presents1998: [
     "Christmas 1998",
@@ -58,6 +66,16 @@ const memories = {
   ],
 } as const;
 type Name = keyof typeof memories;
+
+/** Each with the memories that answer it. The last three have no answer. */
+const questions: [string, Name[]][] = [
+  ["Where did we open presents?", ["presents1998", "presents2015"]],
+  ["Where did grandma like to sit?", ["grandma"]],
+  ["When was there a flood?", ["pipe"]],
+  ["What is the wifi password?", []],
+  ["Who won the football game?", []],
+  ["Where did we bury the treasure?", []],
+];
 
 const report: string[] = [];
 
@@ -122,6 +140,26 @@ const report: string[] = [];
     await owner.mutation(api.search.setEnabled, { workspaceId, enabled: true });
     await settled(4);
 
+    const { Supermemory } = await import("supermemory");
+    const server = new Supermemory({ apiKey: process.env.SUPERMEMORY_API_KEY });
+    for (const [query, answers] of questions) {
+      const { results } = await server.search("afterimage_x", {
+        query,
+        limit: 20,
+        searchMode: "chunks",
+        threshold: 0,
+      });
+      const scores = (Object.keys(ids) as Name[]).map((name) => {
+        const own = results.filter(
+          ({ metadata }) => metadata.memoryId === ids[name],
+        );
+        const best = Math.max(...own.map(({ similarity }) => similarity));
+        const score = own.length ? best.toFixed(3) : "none";
+        return `${name} ${score}${answers.includes(name) ? " (right)" : ""}`;
+      });
+      report.push(`Scores for "${query}" ${scores.join(", ")}`);
+    }
+
     const presents = await ask("Where did we open presents?");
     expect(presents.ids.slice(0, 2).sort()).toEqual(
       [ids.presents1998, ids.presents2015].sort(),
@@ -154,8 +192,6 @@ const report: string[] = [];
     expect(gone.clear).toBe(false);
     expect((await ask("Who fixed watches?")).ids[0]).toBe(ids.grandma);
 
-    const { Supermemory } = await import("supermemory");
-    const server = new Supermemory({ apiKey: process.env.SUPERMEMORY_API_KEY });
     const held = async () => {
       const { documents } = await server.list("afterimage_x", "documents", {
         limit: 50,

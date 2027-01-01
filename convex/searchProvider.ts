@@ -5,11 +5,8 @@ import { v, ConvexError } from "convex/values";
 import { Supermemory, NotFoundError } from "supermemory";
 import type { Doc } from "./_generated/dataModel";
 import type { Found } from "./search";
-import { withoutTimeLimits } from "./lib/question";
+import { SIMILARITY, withoutTimeLimits } from "./lib/question";
 import { MOST_HITS } from "./searchQueue";
-
-/** Below this, a note has nothing to do with the question. The provider's default. */
-const LEAST_SIMILAR = 0.3;
 
 function client() {
   if (
@@ -107,7 +104,7 @@ export const search = action({
       // Long notes are stored in parts, and each part is a result of its own.
       limit: MOST_HITS * 2,
       searchMode: "chunks",
-      threshold: LEAST_SIMILAR,
+      threshold: SIMILARITY.least,
     });
     const best = new Map<string, Hit>();
     for (const { metadata, similarity } of results) {
