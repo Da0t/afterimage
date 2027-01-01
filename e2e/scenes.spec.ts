@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   blur,
   canvas,
+  difference,
   openRoom,
   ready,
   sceneInput,
@@ -208,8 +209,10 @@ test("brings the scene back when the browser drops the graphics", async ({
   );
   // A new canvas takes the place of the lost one.
   await expect
-    .poll(async () => (await frame(page)).equals(before), { timeout: 30_000 })
-    .toBe(true);
+    .poll(async () => difference(page, before, await frame(page)), {
+      timeout: 30_000,
+    })
+    .toBe("same");
   await expect(page.getByLabel("Your scene")).toBeVisible();
   expect(errors).toEqual([]);
 });
