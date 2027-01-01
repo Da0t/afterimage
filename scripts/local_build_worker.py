@@ -7,6 +7,9 @@ import subprocess
 import sys
 import time
 
+# Fewer photos than this cannot be matched into a room, so one photo stands in 3D instead.
+SINGLE_BELOW = 8
+
 PRESETS = {
     'preview': (1000, 800, 6),
     'balanced': (7000, 1000, 15),
@@ -47,6 +50,9 @@ def supervise(folder):
         command = [sys.executable, str(Path(__file__).with_name('refine_room.py')),
                    str(folder / 'result'), '--steps', str(steps),
                    '--resolution', str(resolution), '--minutes', str(minutes)]
+    elif len(meta['files']) < SINGLE_BELOW:
+        command = [sys.executable, str(Path(__file__).with_name('photo_to_room.py')),
+                   str(folder / 'photos'), str(folder / 'result')]
     else:
         command = [sys.executable, str(Path(__file__).with_name('reconstruct_room.py')),
                    str(folder / 'photos'), str(folder / 'result'), '--splats',

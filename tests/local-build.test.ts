@@ -149,4 +149,5 @@ it("uses measured points when splat training failed, even if a partial file exis
 it("estimates build time and warns when the 45 minute limit is likely", () => {
   expect(estimate(30, "preview")).toBe("usually 10 to 20 minutes");
   expect(estimate(100, "detail")).toMatch(/full 45 minutes/);
+  expect(estimate(1, "balanced")).toBe("usually under a minute");
 });

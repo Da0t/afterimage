@@ -12,8 +12,11 @@ test("uploads real photos, builds locally, and opens the generated room without 
   await expect(page.getByLabel("Choose room photos")).toBeVisible();
   await page.getByLabel("Choose room photos").setInputFiles(files);
   console.log("Photos selected:", files.length);
-  await page.getByLabel("Room quality", { exact: true }).selectOption("preview");
-  console.log("Preview quality selected");
+  const single = files.length < 8;
+  if (!single) {
+    await page.getByLabel("Room quality", { exact: true }).selectOption("preview");
+    console.log("Preview quality selected");
+  } else console.log("One-photo mode: no quality choice");
   await page.getByRole("button", { name: "Build room", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Building your room", exact: true })).toBeVisible();
   const key = (await context.cookies()).find((cookie) => cookie.name === "afterimage-local-builder");
@@ -24,7 +27,7 @@ test("uploads real photos, builds locally, and opens the generated room without 
   try {
     await expect(page.getByRole("link", { name: "Open room", exact: true })).toBeVisible({ timeout: 40 * 60_000 });
     const result = await (await page.request.get(`/api/local-build/${id}`)).json();
-    expect(result.report.summary.usedPhotos).toBeGreaterThanOrEqual(3);
+    expect(result.report.summary.usedPhotos).toBeGreaterThanOrEqual(single ? 1 : 3);
     expect(result.hasSplats).toBe(true);
     console.log("Local build finished:", JSON.stringify({ photos: result.report.summary.usedPhotos, coverage: result.report.summary.verdict, splats: result.report.splat?.splats }));
     await page.getByRole("link", { name: "Open room", exact: true }).click();

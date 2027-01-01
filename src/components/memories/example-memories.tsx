@@ -67,6 +67,11 @@ export default function ExampleMemories({
                   Start your own room
                 </a>
               )}
+              {/* A full load, so the room opens or leaves the example scene from scratch. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a className="button" href="/?example=living-room">
+                See a room built from one photo
+              </a>
             </div>
           </div>
         ) : (

@@ -12,7 +12,7 @@ const stageNames: Record<string, string> = {
   preparing: "Preparing photos", "finding details": "Finding shared details",
   "comparing photos": "Matching overlapping views", "working out camera positions": "Solving photo positions",
   "turning the room upright": "Leveling the room", "preparing splats": "Preparing the room surface",
-  "training splats": "Refining the room", ready: "Room built", failed: "Build stopped",
+  "training splats": "Refining the room", "estimating depth": "Estimating depth from the photo", ready: "Room built", failed: "Build stopped",
 };
 export default function BuildRoom() {
   const [available, setAvailable] = useState<boolean | null>(null), [reason, setReason] = useState("");
@@ -52,8 +52,8 @@ export default function BuildRoom() {
   async function build() {
     setProblem("");
     const sum = files.reduce((n, f) => n + f.size, 0);
-    if (files.length < 8 || files.length > 100 || files.some((f) => !/\.(jpe?g|png|heic|heif)$/i.test(f.name) || f.size > 32 * 1024 * 1024) || sum > 512 * 1024 * 1024) {
-      setProblem("Choose 8 to 100 overlapping JPG, PNG or HEIC photos, each under 32 MB and up to 512 MB total."); return;
+    if (files.length < 1 || files.length > 100 || files.some((f) => !/\.(jpe?g|png|heic|heif)$/i.test(f.name) || f.size > 32 * 1024 * 1024) || sum > 512 * 1024 * 1024) {
+      setProblem("Choose 1 to 100 JPG, PNG or HEIC photos, each under 32 MB and up to 512 MB total."); return;
     }
     const stop = new AbortController(); controller.current = stop;
     setUploading(true); setSent(0);
@@ -101,6 +101,7 @@ export default function BuildRoom() {
   }
   const progress = job?.progress;
   const busy = uploading || refining || active(job);
+  const single = job?.report?.summary.verdict === "single photo";
   return (
     <main className="build-room">
       <header><strong>Afterimage</strong><Link href="/">Back to the room</Link></header>
@@ -111,15 +112,15 @@ export default function BuildRoom() {
       {available === false && <p role="status">{reason}</p>}
       {available && <section aria-labelledby="choose-photos">
         <h2 id="choose-photos">Photos of one room</h2>
-        <p>Choose 8 to 100 photos; 20 to 40 overlapping photos from the same day work best. Move sideways between shots and keep furniture and lighting unchanged. Unseen surfaces can remain empty.</p>
+        <p>One photo is enough: an old family picture becomes a room you can look around, with dark gaps where the camera never saw. For a room you can walk through, choose 8 to 100 overlapping photos from the same day (20 to 40 work best); move sideways between shots and keep furniture and lighting unchanged.</p>
         <label className="upload">Choose room photos<input type="file" multiple accept=".jpg,.jpeg,.png,.heic,.heif" disabled={busy}
           onChange={(e) => { setFiles(Array.from(e.target.files ?? [])); e.target.value = ""; setProblem(""); }} /></label>
-        {files.length > 0 && <p>{files.length} photos selected · {(files.reduce((n, f) => n + f.size, 0) / 1024 / 1024).toFixed(1)} MB · {estimate(files.length, quality)}</p>}
-        <label className="build-preset">Room quality<select aria-label="Room quality" value={quality} disabled={busy || job?.status === "uploading"} onChange={(e) => setQuality(e.target.value)}>
+        {files.length > 0 && <p>{files.length} {files.length === 1 ? "photo" : "photos"} selected · {(files.reduce((n, f) => n + f.size, 0) / 1024 / 1024).toFixed(1)} MB · {estimate(files.length, quality)}</p>}
+        {(files.length === 0 || files.length >= 8) && <label className="build-preset">Room quality<select aria-label="Room quality" value={quality} disabled={busy || job?.status === "uploading"} onChange={(e) => setQuality(e.target.value)}>
           <option value="preview">Quick preview</option><option value="balanced">Balanced</option><option value="detail">More detail</option>
-        </select></label>
-        <p className="hint">{quality === "preview" ? "A rough room with up to 6 minutes of surface training. Matching the photos still takes most of the time; use Improve room quality afterwards for detail without matching again." : quality === "detail" ? "Up to 20 minutes of surface training; best for a carefully captured set." : "Denser room surfaces, with up to 15 minutes of training."} Finding photo positions takes additional time. You can keep this page open or return later in this browser.</p>
-        <button className="primary" disabled={busy || files.length < 8} onClick={() => void build()}>{uploading ? "Uploading to this computer…" : job?.status === "uploading" ? "Resume upload and build" : "Build room"}</button>
+        </select></label>}
+        {files.length > 0 && files.length < 8 ? <p className="hint">{files.length === 1 ? "This photo" : `The sharpest of these ${files.length} photos`} becomes a room in 3D from its estimated depth. The first build downloads a free 99 MB depth model once.</p> : <p className="hint">{quality === "preview" ? "A rough room with up to 6 minutes of surface training. Matching the photos still takes most of the time; use Improve room quality afterwards for detail without matching again." : quality === "detail" ? "Up to 20 minutes of surface training; best for a carefully captured set." : "Denser room surfaces, with up to 15 minutes of training."} Finding photo positions takes additional time. You can keep this page open or return later in this browser.</p>}
+        <button className="primary" disabled={busy || files.length < 1} onClick={() => void build()}>{uploading ? "Uploading to this computer…" : job?.status === "uploading" ? "Resume upload and build" : "Build room"}</button>
       </section>}
       {problem && <p role="alert">{problem}</p>}
       {job && <section aria-labelledby="build-progress">
@@ -136,16 +137,16 @@ export default function BuildRoom() {
         {active(job) && progress?.totalSteps && <p>Last saved checkpoint: {progress.steps} of {progress.totalSteps} training steps</p>}
         {(uploading || active(job) || job.status === "uploading") && <button type="button" className="quiet" onClick={() => void cancel()}>Cancel build</button>}
         {job.report && <div role="region" aria-label="Build coverage">
-          <h3>{job.report.summary.usedPhotos} of {job.report.summary.totalPhotos} photos placed</h3>
-          <p>Coverage: {job.report.summary.verdict}. Missing views are not invented.</p>
+          <h3>{single ? "Built from one photo" : `${job.report.summary.usedPhotos} of ${job.report.summary.totalPhotos} photos placed`}</h3>
+          <p>{single ? "Only what the camera saw is there." : `Coverage: ${job.report.summary.verdict}.`} Missing views are not invented.</p>
           {job.report.splat && <p>{job.report.splat.detail}</p>}
           {job.report.summary.advice.length > 0 && <ul>{job.report.summary.advice.map((a, i) => <li key={i}>{a}</li>)}</ul>}
           {job.report.photos.some((p) => !p.used) && <details><summary>Photos not placed</summary><ul>{job.report.photos.filter((p) => !p.used).map((p, i) => <li key={i}>{p.photo}: {p.reason}</li>)}</ul></details>}
         </div>}
         {job.status === "ready" && <div className="build-actions">
           <Link className="button primary" href={`/?build=${job.id}`}>Open room</Link>
-          <button disabled={refining} onClick={() => void refine()}>{refining ? "Starting refinement…" : "Improve room quality"}</button>
-          <p className="hint">Refining reuses these photos and their measured positions. No second upload or matching pass is needed. The existing build is kept.</p>
+          {!single && <><button disabled={refining} onClick={() => void refine()}>{refining ? "Starting refinement…" : "Improve room quality"}</button>
+          <p className="hint">Refining reuses these photos and their measured positions. No second upload or matching pass is needed. The existing build is kept.</p></>}
         </div>}
       </section>}
       {recent.length > 0 && <section><h2>Local builds</h2><ul className="local-builds">{recent.map((item) => <li key={item.id}>

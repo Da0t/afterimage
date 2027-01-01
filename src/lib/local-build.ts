@@ -34,6 +34,7 @@ export async function generatedFiles(id: string) {
 /** Rough total time. Matching measured at about 15 seconds per photo on a laptop; training stops at its preset limit. */
 const trainingMinutes: Record<string, number> = { preview: 6, balanced: 15, detail: 20 };
 export function estimate(photos: number, quality: string) {
+  if (photos < 8) return "usually under a minute";
   const matching = photos / 4, limit = trainingMinutes[quality] ?? 15;
   const low = Math.max(5, Math.round((matching * 0.7 + limit * 0.6) / 5) * 5), high = Math.min(45, Math.round((matching * 1.3 + limit) / 5) * 5 + 5);
   return high >= 45 ? `may take the full 45 minutes; choose fewer photos or Quick preview, then Improve room quality` : `usually ${low} to ${high} minutes`;

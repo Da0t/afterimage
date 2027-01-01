@@ -11,13 +11,15 @@ import { z } from "zod";
 import { reconstructionReport } from "@/lib/reconstruction";
 
 export const MAX_PHOTO = 32 * 1024 * 1024;
+/** Fewer photos than this become a room from one photo; must match SINGLE_BELOW in local_build_worker.py. */
+export const SINGLE_BELOW = 8;
 export const MAX_TOTAL = 512 * 1024 * 1024;
 export const manifestSchema = z.object({
   quality: z.enum(["preview", "balanced", "detail"]),
   files: z.array(z.object({
     name: z.string().min(1).max(200).refine((s) => !/[\\/\x00-\x1f]/.test(s)),
     size: z.number().int().min(1).max(MAX_PHOTO),
-  })).min(8).max(100),
+  })).min(1).max(100),
 }).superRefine(({ files }, ctx) => {
   if (files.some((f) => !/\.(jpe?g|png|heic|heif)$/i.test(f.name)) || files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL)
     ctx.addIssue({ code: "custom", message: "Choose supported photos, up to 512 MB in total." });
@@ -211,6 +213,7 @@ export async function resultFile(owner: string, id: string, kind: string) {
 export async function refineJob(owner: string, sourceId: string, quality: "balanced" | "detail") {
   const source = await metadata(owner, sourceId);
   if ((await state(source)).status !== "ready") throw new BuildError("Finish the first build before refining it.", 409);
+  if (source.files.length < SINGLE_BELOW) throw new BuildError("A room from one photo has no measured photo positions to refine. Build from 8 or more overlapping photos for more detail.", 409);
   const { id } = await createJob(owner, { quality, files: source.files });
   const target = pathOf(id), from = join(pathOf(sourceId), "result"), result = join(target, "result");
   try {

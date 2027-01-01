@@ -50,7 +50,7 @@ Next.js App Router, strict TypeScript, Tailwind and bundled Instrument Sans form
 
 ## Build a room from photos
 
-Open [Build your room](http://localhost:3000/build-room), select overlapping photos and press **Build room**. On the configured local Mac, uploads, progress, cancellation and opening the generated scene happen inside the app, with no Terminal step. **Improve room quality** refines the estimated room without uploading or matching the photos again. Processing runs on this computer; hosted execution and paid-cloud fallback are disabled.
+Open [Build your room](http://localhost:3000/build-room), select photos and press **Build room**. **One photo is enough**: with 1 to 7 photos, the sharpest becomes a room in 3D from its estimated depth (Depth Anything V2 Small, Apache-2.0) in seconds, with dark gaps where the camera never saw. You can look around from near where it was taken, not walk far. With 8 to 100 overlapping photos the app reconstructs a room you can move through. On the configured local Mac, uploads, progress, cancellation and opening the generated scene happen inside the app, with no Terminal step. **Improve room quality** refines the estimated room without uploading or matching the photos again. Processing runs on this computer; hosted execution and paid-cloud fallback are disabled.
 
 Real office photographs have been uploaded, reconstructed and opened through this flow. Results remain incomplete where photos could not be placed. See [local builder behavior and limits](docs/LOCAL-BUILDER.md), [validation evidence](docs/RECONSTRUCTION-VALIDATION.md), and the [developer setup](scripts/README.md).
 

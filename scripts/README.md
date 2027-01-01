@@ -23,6 +23,14 @@ python3 -m venv .venv-reconstruction
 
 Add `--splats` for a fuller picture made of Gaussian splats. This needs a compatible GPU/graphics backend and sufficient memory. Brush v0.3.0 availability and performance on the target Mac have not been verified; do not assume every recent Mac can run it.
 
+For a single photo (an old print, a screenshot, one phone picture):
+
+```sh
+.venv-reconstruction/bin/python scripts/photo_to_room.py ~/Pictures/one-photo ~/Desktop/one-photo-scene
+```
+
+It writes the same files in a few seconds, uses no GPU and needs no Brush. With several photos in the folder it uses the sharpest one.
+
 The output folder must be new and outside the repository. It will contain:
 
 | File | Use |
@@ -62,6 +70,7 @@ The first run fetches about 50 MB of models from COLMAP's GitHub releases. `--sp
 | --- | --- |
 | COLMAP, ALIKED | BSD-3-Clause |
 | LightGlue, Brush | Apache-2.0 |
+| Depth Anything V2 Small (one-photo rooms, 99 MB ONNX from `onnx-community/depth-anything-v2-small`) | Apache-2.0 |
 
 ## Tests
 

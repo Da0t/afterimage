@@ -28,3 +28,10 @@ it("accepts measured outcomes without treating training success as complete cove
   expect(reconstructionReport.safeParse({ ...report, summary: { ...report.summary, usedPhotos: 2 } }).success).toBe(false);
   expect(reconstructionReport.safeParse({ ...report, summary: { ...report.summary, totalPhotos: 1000 } }).success).toBe(false);
 });
+
+it("accepts a room built from one photo", () => {
+  const single = { summary: { usedPhotos: 1, totalPhotos: 2, verdict: "single photo", advice: [] },
+    photos: [{ photo: "a.jpg", used: true }, { photo: "b.jpg", used: false, reason: "Single-photo mode uses one photo." }],
+    splat: { status: "ready", detail: "room.spz", steps: 0, splats: 10 } };
+  expect(reconstructionReport.parse(single).summary.verdict).toBe("single photo");
+});

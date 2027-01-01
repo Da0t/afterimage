@@ -19,7 +19,7 @@ export const reconstructionReport = z.object({
   summary: z.object({
     usedPhotos: z.number().int().min(0).max(100),
     totalPhotos: z.number().int().min(1).max(100),
-    verdict: z.enum(["good", "partial", "weak"]),
+    verdict: z.enum(["good", "partial", "weak", "single photo"]),
     advice: z.array(text).max(30),
     directionsPhotographedPercent: z.number().int().min(0).max(100).optional(),
   }),

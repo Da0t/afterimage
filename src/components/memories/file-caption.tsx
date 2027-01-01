@@ -1,9 +1,27 @@
 "use client";
 import { useRoomState } from "../room/room-context";
+import { EXAMPLE } from "../room/generated-room";
 
 /** The caption while someone looks at a scene file of their own. */
 export default function FileCaption({ canKeep }: { canKeep?: boolean }) {
   const { status, choice, closeFile, openPanel } = useRoomState();
+  if (typeof location !== "undefined" && new URL(location.href).searchParams.get("example") === EXAMPLE)
+    return (
+      <section className="words opening" data-covers aria-label="Example room">
+        <h1>A room Afterimage built from one photo.</h1>
+        <p>
+          Made in seconds on a laptop from a single picture of a real living
+          room, with no paid service. Drag to look around: the dark gaps are
+          places the camera never saw. Photo: Mip-NeRF 360 “room”, Barron et
+          al., CVPR 2022, CC BY 4.0.
+        </p>
+        <div className="actions">
+          {/* A full load, so the room opens or leaves the example scene from scratch. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="button" href="/">Back to the lounge</a>
+        </div>
+      </section>
+    );
   return (
     <section className="words opening" data-covers aria-label="Your scene">
       <h1>{status}</h1>

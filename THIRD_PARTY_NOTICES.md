@@ -16,4 +16,7 @@ The ETH3D office kit on the owner's Desktop is outside this repository. [ETH3D](
 
 ## Dependencies and reconstruction
 
+Rooms from one photo use Depth Anything V2 Small (Lihe Yang et al., *Depth Anything V2*, NeurIPS 2024), Apache-2.0, in the ONNX export published by `onnx-community/depth-anything-v2-small`. It is downloaded on first use and checked against a pinned SHA-256; it is not stored in this repository. The larger Depth Anything V2 models are CC BY-NC 4.0 and are not used.
+
+
 Dependency licenses remain with their packages; removal of an unused sponsor SDK does not change those licenses. Local reconstruction uses COLMAP/ALIKED (BSD-3-Clause) and LightGlue/Brush (Apache-2.0); preserve upstream notices when redistributing tools/models. Model/binary downloads and hardware requirements are described in [scripts/README.md](scripts/README.md). This notice is not a blanket license for arbitrary online photos or family media.

@@ -1,6 +1,6 @@
 # In-app local room builder
 
-On the configured Mac, open `/build-room`, choose 8–100 overlapping photos and press **Build room**. There is no Terminal step in the build flow. Photos upload to the Next.js process on this computer, then the existing Python/COLMAP/Brush pipeline runs locally. Progress survives leaving the page, and **Open room** fetches the output directly into Afterimage's normal viewer and save controls.
+On the configured Mac, open `/build-room`, choose 1–100 photos and press **Build room**. With 1–7 photos, `scripts/photo_to_room.py` turns the sharpest photo into splats at depth estimated by Depth Anything V2 Small (Apache-2.0, ONNX on CPU, about 6 seconds plus a one-time 99 MB download). Pixels on object edges are dropped rather than stretched, so unseen space stays dark; a one-photo room cannot be refined. With 8–100 overlapping photos the COLMAP/Brush pipeline below runs. There is no Terminal step in the build flow. Photos upload to the Next.js process on this computer, then the existing Python/COLMAP/Brush pipeline runs locally. Progress survives leaving the page, and **Open room** fetches the output directly into Afterimage's normal viewer and save controls.
 
 **Improve room quality** creates a separate refinement build from the original estimated cameras and prepared photos. It does not upload the photos again, use supplied ground-truth calibration, or overwrite the original result. Missing views are still missing; denser splats cannot recover unseen geometry.
 

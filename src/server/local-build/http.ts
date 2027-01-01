@@ -53,7 +53,7 @@ export async function handleLocalBuild(request: NextRequest, parts: string[]) {
     if (!owner || !/^[a-f0-9]{64}$/.test(owner)) throw new BuildError("Open the build page first.", 401);
     if (!parts.length && request.method === "POST") {
       const parsed = manifestSchema.safeParse(await smallJson(request));
-      if (!parsed.success) throw new BuildError("Choose 8 to 100 JPG, PNG or HEIC photos, each under 32 MB and up to 512 MB in total.");
+      if (!parsed.success) throw new BuildError("Choose 1 to 100 JPG, PNG or HEIC photos, each under 32 MB and up to 512 MB in total.");
       return NextResponse.json(await createJob(owner, parsed.data), { status: 201, headers });
     }
     const [id, action, index] = parts;
