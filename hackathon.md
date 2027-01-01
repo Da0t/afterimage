@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** assemblyai-stt-3-7, depth-anything-v2-small
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2027-01-01T01:43:06Z
+- **Last updated:** 2027-01-01T03:00:27Z
 
 ## Partner evidence
 
@@ -87,5 +87,9 @@ Build your room now estimates total build time for the chosen photos and warns b
 ### 2027-01-01 - b3472c6
 
 One photo is now enough: Build your room turns it into a 3D room in about 6 seconds with a local Depth Anything V2 Small model (Apache-2.0), leaving unseen space dark. The live app opens a credited example room built this way from the home page. 8 or more overlapping photos still reconstruct a room you can move through; 75 living-room photos built in 24.5 minutes with 36 placed (`scripts/photo_to_room.py`, `src/components/room/generated-room.tsx`).
+
+### 2027-01-01 - 7f5b529
+
+Anyone on the live app can now choose one photo and see it as a room seconds later: depth runs in the browser (quantized Depth Anything V2 Small via onnxruntime-web), the photo is never uploaded, and the room opens from the photo's own viewpoint with only a small turn so it never shows a broken side view. The home page leads with Turn a photo into a room; scene files and advanced tools fold away. The start view's new optional turn limit is stored by Convex (schema, mutation validators; `src/lib/photo-room.ts`, `convex/worlds.ts`).
 
 Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).
