@@ -19,12 +19,12 @@
 
 - **Convex:** memories, rooms, invitations, private scene files and background jobs, the live app's backend (`convex/schema.ts`, `convex/memories.ts`, `convex/lib/access.ts`, `convex/http.ts`)
 - **WorkOS:** sign-in for private rooms, live on the deployed app (`src/proxy.ts`, `src/app/auth/callback/route.ts`, `convex/auth.config.ts`, `convex.json`)
-- **Photon:** iMessage texts become suggested memories after one-use pairing and review; receiver wired, off on the live app (`convex/photon.ts`, `convex/lib/photonWebhook.ts`, `convex/http.ts`)
-- **Composio:** user-scoped OAuth link and read-only discovery of connected photo sources; off on the live app (`convex/cloudProvider.ts`, `src/server/integrations/cloud-connections.ts`); `scripts/composio-connect.mjs` is build tooling
+- **Photon:** iMessage texts become suggested memories after one-use pairing and review; receiver live: a live-app webhook was created and Photon's test ping was signature-verified by the production backend; no real message sent yet (`convex/photon.ts`, `convex/lib/photonWebhook.ts`, `convex/http.ts`)
+- **Composio:** user-scoped OAuth link and read-only discovery of connected photo sources; configured on the live app, Google Drive not yet linked (`convex/cloudProvider.ts`, `src/server/integrations/cloud-connections.ts`); `scripts/composio-connect.mjs` is build tooling
 - **Mastra:** workflow that reviews a photo set before building (`src/mastra/workflows/capture-review.ts`)
-- **AssemblyAI:** transcribes recorded voice memories after approval; off on the live app (`convex/voiceProvider.ts`, `convex/voice.ts`)
-- **Supermemory:** opt-in search across a room's memories and scenes; off on the live app (`convex/searchProvider.ts`, `convex/search.ts`)
-- **Sentry:** code-only viewer and capture failure reports; off on the live app (`src/server/integrations/monitoring.ts`)
+- **AssemblyAI:** transcribes recorded voice memories after approval; configured on the live app, key checked, no live transcription yet (`convex/voiceProvider.ts`, `convex/voice.ts`)
+- **Supermemory:** opt-in search across a room's memories and scenes; configured on the live app, key checked with the app's own search call (`convex/searchProvider.ts`, `convex/search.ts`)
+- **Sentry:** viewer and capture failure reports; configured on the live app, the report route accepts reports, arrival in Sentry not yet checked (`src/server/integrations/monitoring.ts`)
 
 ## Log
 
