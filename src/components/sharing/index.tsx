@@ -9,6 +9,8 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import { useRooms, useRoomState } from "../room/room-context";
 import SidePanel from "../room/side-panel";
 import Invite from "./invite";
+import { dropOldCopies } from "../scenes/files";
+import DeleteRoom from "./delete-room";
 import { keepLastRoom, lastRoom } from "./last-room";
 import Members from "./members";
 import RoomName from "./room-name";
@@ -21,7 +23,8 @@ export default function Sharing() {
   const rooms = useRooms();
   const { choice, choose, account, panel, openPanel, select, reset } =
     useRoomState();
-  const leave = useMutation(api.members.leave);
+  const leave = useMutation(api.members.leave),
+    remove = useMutation(api.workspaces.remove);
   const [leaving, setLeaving] = useState(false);
   const userId = user?.id;
 
@@ -47,6 +50,24 @@ export default function Sharing() {
     select("");
     reset();
   }
+  /** Leaves or deletes the open room, then shows another one. */
+  async function goAfter(
+    workspaceId: Id<"workspaces">,
+    change: () => Promise<unknown>,
+  ) {
+    setLeaving(true);
+    try {
+      await change();
+      forget(workspaceId);
+    } finally {
+      setLeaving(false);
+    }
+  }
+  function forget(workspaceId: Id<"workspaces">) {
+    setSeen(undefined);
+    show(null);
+    dropOldCopies(workspaceId, []).catch(() => {});
+  }
   const page = account?.closest("main");
   if (!page || !rooms) return null;
   return (
@@ -57,10 +78,7 @@ export default function Sharing() {
           <p role="status" className="room-note lost-room" data-covers>
             You no longer have access to {seen.name}.
             <button
-              onClick={() => {
-                setSeen(undefined);
-                show(null);
-              }}
+              onClick={() => forget(seen.workspaceId)}
             >
               OK
             </button>
@@ -84,16 +102,11 @@ export default function Sharing() {
                 <RoomName room={open} />
                 <Members
                   room={open}
-                  onLeave={async () => {
-                    setLeaving(true);
-                    try {
-                      await leave({ workspaceId: open.workspaceId });
-                      setSeen(undefined);
-                      show(null);
-                    } finally {
-                      setLeaving(false);
-                    }
-                  }}
+                  onLeave={() =>
+                    goAfter(open.workspaceId, () =>
+                      leave({ workspaceId: open.workspaceId }),
+                    )
+                  }
                 />
                 {open.role === "owner" && (
                   <>
@@ -102,6 +115,16 @@ export default function Sharing() {
                   </>
                 )}
                 <Rooms rooms={rooms} openId={open.workspaceId} onOpen={show} />
+                {open.role === "owner" && (
+                  <DeleteRoom
+                    room={open}
+                    onDelete={() =>
+                      goAfter(open.workspaceId, () =>
+                        remove({ workspaceId: open.workspaceId }),
+                      )
+                    }
+                  />
+                )}
                 <button className="sign-out" onClick={() => void signOut()}>
                   Sign out
                 </button>

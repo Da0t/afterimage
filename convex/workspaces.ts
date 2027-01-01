@@ -1,6 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { v, ConvexError } from "convex/values";
 import { requireMember, requireOwner, requireUser } from "./lib/access";
+import { closeRoom } from "./erase";
 import { allMemberships } from "./lib/rooms";
 
 function roomName(name: string) {
@@ -54,5 +55,16 @@ export const rename = mutation({
   handler: async (ctx, { workspaceId, name }) => {
     await requireOwner(ctx, workspaceId);
     await ctx.db.patch("workspaces", workspaceId, { name: roomName(name) });
+  },
+});
+/**
+ * Deletes the room for everyone, with all that anyone put in it. It closes at
+ * once. What was inside is erased right after, see convex/erase.ts.
+ */
+export const remove = mutation({
+  args: { workspaceId: v.id("workspaces") },
+  handler: async (ctx, { workspaceId }) => {
+    await requireOwner(ctx, workspaceId);
+    await closeRoom(ctx, workspaceId);
   },
 });

@@ -53,6 +53,11 @@
 .person .hint {
   display: block;
 }
+/* Every select fills its row, which would leave no room for the name. */
+.person select {
+  flex: none;
+  width: auto;
+}
 .person button {
   margin-right: -12px;
 }
@@ -103,6 +108,12 @@
 .sign-out {
   display: none;
 }
+@media (max-width: 800px) {
+  /* The credit for the scan stands at the top there. */
+  .lost-room {
+    top: 88px;
+  }
+}
 @media (max-width: 480px) {
   .room:has(.people-button) .account {
     display: none;
@@ -118,4 +129,13 @@
     /* Smaller text would make phones zoom into the field. */
     font-size: 1rem;
   }
+}
+/* Last in the panel, and apart from the buttons people use every day. */
+.delete-room {
+  scroll-margin-bottom: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.delete-room > .quiet {
+  margin-left: -12px;
 }

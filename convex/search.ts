@@ -16,6 +16,14 @@ import { MOST_HITS, queueSearch } from "./searchQueue";
 const RUN_LIMIT_MS = 3 * 60 * 1000;
 /** Pauses before asking again whether the provider is done with a note. */
 const WAITS_MS = [2, 5, 15, 30, 60, 120, 300, 600].map((s) => s * 1000);
+/**
+ * Once a room is deleted nobody is left to press "Try again", so removing its
+ * copies is tried for about two weeks more, whatever went wrong.
+ */
+const WAITS_AFTER_DELETION_MS = [
+  ...WAITS_MS,
+  ...[1, 6, 24, 72, 240].map((hours) => hours * 60 * 60 * 1000),
+];
 
 export const state = query({
   args: { workspaceId: v.id("workspaces") },
@@ -275,14 +283,23 @@ export const finish = internalMutation({
     // Ignore a report that arrives after the run was given up on.
     if (job?.status !== "running" || job.attempts !== args.attempt) return;
     const waits = job.waits ?? 0;
-    const pause = args.outcome === "waiting" ? WAITS_MS[waits] : undefined;
+    const roomDeleted = !(await ctx.db.get("workspaces", job.workspaceId));
+    const unsettled =
+      args.outcome === "waiting" || (roomDeleted && args.outcome === "failed");
+    const pause = unsettled
+      ? (roomDeleted ? WAITS_AFTER_DELETION_MS : WAITS_MS)[waits]
+      : undefined;
     const failed =
-      args.outcome === "failed" ||
-      (args.outcome === "waiting" && pause === undefined);
-    await ctx.db.patch("searchJobs", args.jobId, {
-      status: failed ? "blocked" : pause ? "waiting" : "done",
-      waits: waits + 1,
-    });
+      pause === undefined &&
+      (args.outcome === "failed" || args.outcome === "waiting");
+    // A deleted room keeps no jobs, apart from copies still to be removed.
+    if (roomDeleted && !failed && !pause)
+      await ctx.db.delete("searchJobs", args.jobId);
+    else
+      await ctx.db.patch("searchJobs", args.jobId, {
+        status: failed ? "blocked" : pause ? "waiting" : "done",
+        waits: waits + 1,
+      });
     const copy = await trackedCopy(ctx, job.memoryId);
     // After a failure the note is sent again from the start.
     if (copy && (args.sentRevision !== undefined || args.outcome === "failed"))
@@ -302,7 +319,8 @@ export const finish = internalMutation({
         )
         .take(100);
       for (const earlier of settled)
-        await ctx.db.patch("searchJobs", earlier._id, { status: "done" });
+        if (roomDeleted) await ctx.db.delete("searchJobs", earlier._id);
+        else await ctx.db.patch("searchJobs", earlier._id, { status: "done" });
     }
     if (copy && args.outcome === "removed")
       await ctx.db.delete("searchDocs", copy._id);

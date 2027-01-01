@@ -17,6 +17,8 @@ import { MAX_PHOTOS_PER_SCENE, MAX_SCENES_PER_ROOM } from "./lib/files";
 import { firstWorld, openingVersion } from "./lib/rooms";
 import { releasePhotos } from "./lib/evidence";
 import { deleteAsset, keepAsset } from "./assets";
+import { holdsAnything } from "./erase";
+import { internal } from "./_generated/api";
 
 /**
  * A room at different times. Each version has one scene and its own memories.
@@ -117,6 +119,12 @@ export const versions = query({
           hasMemories: await holdsMemories(ctx, version),
           canAdd: canEdit,
           canChange: isOwner || (canEdit && version.createdBy === user.subject),
+          // Only the owner may delete what other people put in a scene.
+          canRemove:
+            isOwner ||
+            (canEdit &&
+              version.createdBy === user.subject &&
+              !(await holdsAnything(ctx, version))),
           canSetOpening: isOwner,
           // Never the storage ID. The file is fetched by its asset ID.
           scene: scene
@@ -254,13 +262,20 @@ export const setOpening = mutation({
   },
 });
 
-/** Removes a scene and its files. Memories are never removed along with it. */
+/**
+ * Removes a scene with everything in it. The scene goes at once, and what people
+ * put in it is erased right after, see convex/erase.ts. An editor can only
+ * remove a scene of their own that is still empty.
+ */
 export const removeVersion = mutation({
   args: { workspaceId: v.id("workspaces"), versionId: v.id("worldVersions") },
   handler: async (ctx, { workspaceId, versionId }) => {
     const version = await requireChangeable(ctx, workspaceId, versionId);
-    if (await holdsMemories(ctx, version))
-      throw new ConvexError("Delete the memories in this scene first.");
+    const { user, membership } = await requireMember(ctx, workspaceId);
+    if (membership.role !== "owner" && (await holdsAnything(ctx, version)))
+      throw new ConvexError(
+        "People have added to this scene, so only the owner can remove it.",
+      );
     const world = (await ctx.db.get("worlds", version.worldId))!;
     const others = (await versionsOf(ctx, world)).filter(
       ({ _id }) => _id !== versionId,
@@ -273,6 +288,11 @@ export const removeVersion = mutation({
           others.find((other) => other.sceneAssetId) ?? others[0]
         )._id,
       });
+    await ctx.scheduler.runAfter(0, internal.erase.scene, {
+      workspaceId,
+      versionId,
+      actor: user.subject,
+    });
     if (!version.sceneAssetId) return;
 
     const scene = await ctx.db.get("assets", version.sceneAssetId);

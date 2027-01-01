@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import { lostInWords } from "../sharing/lost";
 import { useRoomState, type Version } from "../room/room-context";
 import { titleOf } from "../timeline/eras";
 import { sizeOf } from "./files";
@@ -35,6 +36,8 @@ export default function KeptScene({
     [done, setDone] = useState(""),
     [problem, setProblem] = useState("");
   const at = { workspaceId, versionId: version._id };
+  const contents = useQuery(api.erase.contents, view === "remove" ? at : "skip");
+  const inside = contents && lostInWords(contents);
   const { scene } = version;
   const title = titleOf(version);
 
@@ -71,14 +74,15 @@ export default function KeptScene({
         />
       ) : view === "remove" ? (
         <>
-          <p>
-            Remove this scene and its files from the room? This cannot be
-            undone.
+          <p role="status">
+            {!contents
+              ? "Looking at what is in it…"
+              : `Remove this scene and its files from the room? ${inside && `This also deletes ${inside}. `}This cannot be undone.`}
           </p>
           <div className="actions">
             <button
               className="danger"
-              disabled={busy}
+              disabled={busy || !contents}
               onClick={() => run(() => remove(at))}
             >
               Remove permanently
@@ -135,7 +139,7 @@ export default function KeptScene({
               Open the room here
             </button>
           )}
-          {removable && version.canChange && !version.hasMemories && (
+          {removable && version.canRemove && (
             <button className="quiet" onClick={() => setView("remove")}>
               Remove
             </button>

@@ -126,7 +126,14 @@ export const update = internalMutation({
   },
   handler: async (ctx, { id, ...changes }) => {
     const record = await ctx.db.get("recordings", id);
-    if (!record) return;
+    if (!record) {
+      // It was deleted while it was being sent.
+      if (changes.providerId)
+        await ctx.scheduler.runAfter(0, internal.voiceProvider.forget, {
+          providerId: changes.providerId,
+        });
+      return;
+    }
     await ctx.db.patch("recordings", id, changes);
     if (changes.status === "processing")
       await ctx.scheduler.runAfter(10000, internal.voiceProvider.poll, { id });

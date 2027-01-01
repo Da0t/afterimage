@@ -386,29 +386,39 @@ export const remove = mutation({
     const note = await ctx.db.get("memories", memoryId);
     if (!note) throw new ConvexError("Memory unavailable");
     const { user } = await requireAuthorOrOwner(ctx, note);
-    await queueSearch(ctx, note.workspaceId, note._id);
-    if (!note.accountOfMemoryId) {
-      // The oldest account that is left becomes the first.
-      const [next, ...rest] = (await accountsOf(ctx, note)).others;
-      if (next)
-        await ctx.db.patch("memories", next._id, {
-          accountOfMemoryId: undefined,
-        });
-      for (const other of rest)
-        await ctx.db.patch("memories", other._id, {
-          accountOfMemoryId: next._id,
-        });
-    }
-    const suggestions = await ctx.db
-      .query("corrections")
-      .withIndex("by_memory", (q) => q.eq("memoryId", memoryId))
-      .take(MAX_SUGGESTIONS);
-    for (const { _id } of suggestions) {
-      await detachAll(ctx, note.workspaceId, { correctionId: _id });
-      await ctx.db.delete("corrections", _id);
-    }
-    await detachAll(ctx, note.workspaceId, { memoryId });
-    await ctx.db.delete("memories", memoryId);
-    await record(ctx, user.subject, "deleted", note, note.author);
+    await deleteMemory(ctx, note, user.subject);
   },
 });
+
+/** Call after the access check. */
+export async function deleteMemory(
+  ctx: MutationCtx,
+  note: Doc<"memories">,
+  actor: string,
+) {
+  const memoryId = note._id;
+  await queueSearch(ctx, note.workspaceId, memoryId);
+  if (!note.accountOfMemoryId) {
+    // The oldest account that is left becomes the first.
+    const [next, ...rest] = (await accountsOf(ctx, note)).others;
+    if (next)
+      await ctx.db.patch("memories", next._id, {
+        accountOfMemoryId: undefined,
+      });
+    for (const other of rest)
+      await ctx.db.patch("memories", other._id, {
+        accountOfMemoryId: next._id,
+      });
+  }
+  const suggestions = await ctx.db
+    .query("corrections")
+    .withIndex("by_memory", (q) => q.eq("memoryId", memoryId))
+    .take(MAX_SUGGESTIONS);
+  for (const { _id } of suggestions) {
+    await detachAll(ctx, note.workspaceId, { correctionId: _id });
+    await ctx.db.delete("corrections", _id);
+  }
+  await detachAll(ctx, note.workspaceId, { memoryId });
+  await ctx.db.delete("memories", memoryId);
+  await record(ctx, actor, "deleted", note, note.author);
+}

@@ -55,7 +55,10 @@ export default defineSchema({
     expiresAt: v.number(),
     owner: v.string(),
     used: v.boolean(),
-  }).index("by_hash", ["codeHash"]),
+  })
+    .index("by_hash", ["codeHash"])
+    .index("by_workspace", ["workspaceId"])
+    .index("by_version", ["versionId"]),
   photonPairs: defineTable({
     workspaceId: v.id("workspaces"),
     versionId: v.id("worldVersions"),
@@ -63,7 +66,8 @@ export default defineSchema({
     active: v.boolean(),
   })
     .index("by_sender", ["senderHash"])
-    .index("by_workspace", ["workspaceId"]),
+    .index("by_workspace", ["workspaceId"])
+    .index("by_version", ["versionId"]),
   photonEvents: defineTable({ eventHash: v.string() }).index("by_hash", [
     "eventHash",
   ]),
@@ -123,6 +127,7 @@ export default defineSchema({
     revoked: v.optional(v.boolean()),
   })
     .index("by_token", ["tokenHash"])
+    .index("by_workspace", ["workspaceId"])
     .index("by_version", ["versionId"]),
 
   worlds: defineTable({
