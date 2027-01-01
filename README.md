@@ -32,7 +32,7 @@ For sign-in and persistence, configure ignored `.env.local` using [.env.example]
 | Connections | Composio user-scoped OAuth link and read-only connection discovery | Consumer MCP connected for development; app project credentials pending; selected-file import not built |
 | Photo checks | Mastra workflow over measurements made in the browser: count, repeats, size, blur, mixed dates. Waits for the owner's decision, kept in Convex | Photos are not uploaded; no hosted model; live backend unverified |
 | Monitoring | Opt-in Sentry reports for viewer, upload, download, transcription and photo-check failures, limited to a fixed list of words | Tested against a local stand-in; Next.js project/DSN configured; reporting held off and telemetry verification pending |
-| Reconstruction | Local COLMAP pipeline; optional local Brush splat training | Command-line workflow, no web upload-to-room service; room quality/hardware unproven |
+| Reconstruction | One photo becomes a room in the browser, without uploading it. 8 to 100 overlapping photos become a room through Build your room, using COLMAP and Brush on a local checkout | A one-photo room turns only a little and leaves unseen parts dark. Building from many photos needs the local setup, is off on the live site, and misses areas where photos could not be placed |
 
 Sharing and dated scene switching are now implemented in code. Historical geometry reconstruction remains unproven. Schema tables marked Planned are not features. Notes saved against the old synthetic study keep incompatible coordinates in the lounge. The built-in scene and example stories do not prove reconstruction or family collaboration.
 
