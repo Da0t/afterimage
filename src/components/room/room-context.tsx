@@ -5,6 +5,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import type { SceneControls } from "@/scene/use-scene";
+import type { PhotoRooms } from "./photo-rooms";
 
 export type RoomChoice = {
   workspaceId?: Id<"workspaces">;
@@ -29,9 +30,11 @@ type RoomState = SceneControls & {
   choose: (choice: RoomChoice) => void;
   /** A file someone is only looking at. It covers the room until it is closed. */
   file: File | null;
-  /** Opens a scene file, its view.json, or both. */
-  openFiles: (files: File[]) => void;
+  /** Opens a scene file, its view.json, or both. Resolves to whether a scene opened. */
+  openFiles: (files: File[]) => Promise<boolean>;
   closeFile: () => void;
+  /** Rooms made from photos in this browser, each at its own time. */
+  photoRooms: PhotoRooms;
   shown: Shown;
   setShown: (shown: Shown) => void;
   /** The header corner where the memories panel puts signing in and out. */

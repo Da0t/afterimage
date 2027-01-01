@@ -18,6 +18,7 @@ import {
 } from "./room-context";
 import SceneTools from "./scene-tools";
 import GeneratedRoom from "./generated-room";
+import { usePhotoRooms } from "./photo-rooms";
 import Spots from "./spots";
 
 const typing = (target: EventTarget | null) =>
@@ -45,9 +46,11 @@ export default function Room() {
     async (files: File[]) => {
       const opened = await openPicked(files);
       if (opened) setFile(opened);
+      return !!opened;
     },
     [openPicked],
   );
+  const photoRooms = usePhotoRooms(file, openFiles);
   const closeFile = useCallback(() => {
     setFile(null);
     if (!backendEnabled) showStudy();
@@ -60,13 +63,24 @@ export default function Room() {
       file,
       openFiles,
       closeFile,
+      photoRooms,
       shown,
       setShown,
       account,
       panel,
       openPanel,
     }),
-    [controls, choice, file, openFiles, closeFile, shown, account, panel],
+    [
+      controls,
+      choice,
+      file,
+      openFiles,
+      closeFile,
+      photoRooms,
+      shown,
+      account,
+      panel,
+    ],
   );
   const inRoom = !file;
   const inLounge = inRoom && mode === "study";
