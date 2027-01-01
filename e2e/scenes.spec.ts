@@ -194,11 +194,16 @@ test("walks on while a key is held, and stops at the walls", async ({
   await page.keyboard.up("ArrowUp");
 });
 
-test("brings the scene back when the browser drops the graphics", async ({
+// Temporary: repeated to catch a failure seen only on GitHub.
+for (let run = 0; run < 30; run++)
+test(`brings the scene back when the browser drops the graphics ${run}`, async ({
   page,
 }) => {
   await open(page, splatFile());
   const before = await frame(page);
+  await page.waitForTimeout(1500);
+  const state = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 400));
+  console.log(`RUN ${run} still ${await difference(page, before, await frame(page))} | ${await state()}`);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await canvas(page).evaluate((element) =>
@@ -207,10 +212,12 @@ test("brings the scene back when the browser drops the graphics", async ({
       .getExtension("WEBGL_lose_context")!
       .loseContext(),
   );
+  await page.waitForTimeout(4000);
+  console.log(`RUN ${run} after ${await difference(page, before, await frame(page))} | ${await state()} | ${errors.join(" ; ")}`);
   // A new canvas takes the place of the lost one.
   await expect
     .poll(async () => difference(page, before, await frame(page)), {
-      timeout: 30_000,
+      timeout: 12_000,
     })
     .toBe("same");
   await expect(page.getByLabel("Your scene")).toBeVisible();
