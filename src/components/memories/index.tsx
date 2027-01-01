@@ -12,6 +12,7 @@ import {
   useVersions,
 } from "../room/room-context";
 import { reasonFor } from "../scenes/keep-scene";
+import { usePhotoEras } from "../room/photo-eras";
 import SidePanel from "../room/side-panel";
 import { erasOf } from "../timeline/eras";
 import AboutMemory from "./about-memory";
@@ -94,6 +95,7 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     openPanel,
   } = useRoomState();
   const inFile = !!file;
+  const photoEras = usePhotoEras();
   const versions = useVersions();
   const versionId = room?.versionId;
   // Until its own scene is on screen, a memory has no spot to stand on.
@@ -176,10 +178,15 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
     if (matchMedia("(max-width: 800px)").matches) openPanel(null);
   }
 
-  if (inFile)
+  if (inFile) {
+    const canKeep = versions?.some((version) => version.canAdd);
     return (
-      <FileCaption canKeep={versions?.some((version) => version.canAdd)} />
+      <>
+        <FileCaption canKeep={canKeep} canKeepPhotos={!room || canKeep} />
+        <Years entries={[]} selectedId="" onPick={() => {}} {...photoEras} />
+      </>
     );
+  }
 
   if (!room)
     return (

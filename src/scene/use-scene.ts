@@ -183,7 +183,10 @@ export function useScene({ hold = false } = {}) {
    * to the scene file when it opened.
    */
   const openPicked = useCallback(
-    async (files: File[]): Promise<File | null> => {
+    async (
+      files: File[],
+      options: OpenOptions = {},
+    ): Promise<File | null> => {
       const views = files.filter(isViewFile),
         scenes = files.filter((file) => !isViewFile(file));
       if (scenes.length > 1 || views.length > 1) {
@@ -199,7 +202,7 @@ export function useScene({ hold = false } = {}) {
           return null;
         }
       if (scenes.length)
-        return (await openFile(scenes[0], {}, view)) ? scenes[0] : null;
+        return (await openFile(scenes[0], options, view)) ? scenes[0] : null;
       if (view && engine.current?.arrangement()) {
         setError("");
         engine.current.setStartView(view);

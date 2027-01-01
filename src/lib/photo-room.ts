@@ -27,9 +27,6 @@ export const stageText: Record<PhotoRoomStage, string> = {
   room: "Building your room…",
 };
 
-/** Scenes made here, so the room can say where they came from. */
-export const photoRooms = new WeakSet<File>();
-
 let session: Promise<import("onnxruntime-web").InferenceSession> | null = null;
 async function depthModel() {
   session ??= (async () => {
@@ -210,7 +207,6 @@ export async function photoToRoom(photo: File, onStage: (stage: PhotoRoomStage) 
     // Start where the photo was taken, looking into the room, and turn only a little from there.
     const view = new File([JSON.stringify({ camera: [0, 0, +(0.05 * splats.middle).toFixed(4)], target: [0, 0, -(+splats.middle.toFixed(4))], orbit: 0.25 })],
       "view.json", { type: "application/json" });
-    photoRooms.add(scene);
     if (notes.length) printNotes.set(scene, notes);
     return [scene, view];
   } finally { image.close(); }

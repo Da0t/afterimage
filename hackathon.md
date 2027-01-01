@@ -96,4 +96,8 @@ One photo is now enough: Build your room turns it into a 3D room in about 6 seco
 
 Anyone on the live app can now choose one photo and see it as a room seconds later: depth runs in the browser (quantized Depth Anything V2 Small via onnxruntime-web), the photo is never uploaded, and the room opens from the photo's own viewpoint with only a small turn so it never shows a broken side view. The home page leads with Turn a photo into a room; scene files and advanced tools fold away. The start view's new optional turn limit is stored by Convex (schema, mutation validators; `src/lib/photo-room.ts`, `convex/worlds.ts`).
 
+### 2027-01-01 - 31c31ca
+
+Several photos now become the same room in different years. Each photo gets a year, is built in the browser, and takes its place on the line of years; dragging along the line fades from one year to the next. Signed in, all of them are kept at once as private dated scenes with their original photos (mutations, file storage; `src/components/room/photo-rooms.ts`, `src/components/scenes/keep-photo-rooms.tsx`, `convex/worlds.ts`). Checked with real photos in a browser and against a simulated backend, not yet with a live account.
+
 Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).
