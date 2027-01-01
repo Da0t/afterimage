@@ -44,11 +44,19 @@ export async function openRoom(page: Page) {
   await ready(page);
 }
 
-/** "same", or how two frames differ, so a failure on GitHub explains itself. */
-export async function difference(page: Page, first: Buffer, second: Buffer) {
+/**
+ * "same", or how two frames differ, so a failure on GitHub explains itself. A
+ * pixel counts when one of its colors, 0 to 255, is off by more than `allowed`.
+ */
+export async function difference(
+  page: Page,
+  first: Buffer,
+  second: Buffer,
+  allowed = 0,
+) {
   if (first.equals(second)) return "same";
   return await page.evaluate(
-    async (sources) => {
+    async ({ sources, allowed }) => {
       const [a, b] = await Promise.all(
         sources.map(async (source) => {
           const image = new Image();
@@ -69,7 +77,7 @@ export async function difference(page: Page, first: Buffer, second: Buffer) {
         const by = Math.max(
           ...[0, 1, 2].map((c) => Math.abs(a.data[i + c] - b.data[i + c])),
         );
-        if (!by) continue;
+        if (by <= allowed) continue;
         const x = (i / 4) % a.width,
           y = Math.floor(i / 4 / a.width);
         count++;
@@ -79,9 +87,13 @@ export async function difference(page: Page, first: Buffer, second: Buffer) {
         box[2] = Math.max(box[2], x);
         box[3] = Math.max(box[3], y);
       }
+      if (!count) return "same";
       return `${count} pixels differ by up to ${most}, within ${box.join(" ")}`;
     },
-    [first, second].map((frame) => frame.toString("base64")),
+    {
+      sources: [first, second].map((frame) => frame.toString("base64")),
+      allowed,
+    },
   );
 }
 

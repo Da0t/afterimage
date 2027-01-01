@@ -10,11 +10,11 @@ export const connectionDefinitions = [
   },
   {
     name: "Mastra",
-    purpose: "Capture preparation guidance",
+    purpose: "Checking photos before they become a room",
     keys: [],
     flag: "",
     stage:
-      "Wired to the capture review form. Runs locally; no model key needed",
+      "Checks photo sets and waits for the owner. Runs locally; no model key needed",
     signup: "https://mastra.ai/docs",
   },
   {
