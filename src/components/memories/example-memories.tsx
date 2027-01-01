@@ -2,6 +2,7 @@
 import "./memories.css";
 import { useEffect, useMemo, useState } from "react";
 import { useRoomState } from "../room/room-context";
+import { usePhotoEras } from "../room/photo-eras";
 import SidePanel from "../room/side-panel";
 import { typed } from "./answer";
 import { examples } from "./examples";
@@ -19,6 +20,7 @@ export default function ExampleMemories({
   const { file, setMarkers, selectedId, select, focus, reset, openPanel } =
     useRoomState();
   const inFile = !!file;
+  const photoEras = usePhotoEras();
   const [filter, setFilter] = useState("");
   const {
     notes: shown,
@@ -45,15 +47,19 @@ export default function ExampleMemories({
     // On a phone the panel covers the room.
     if (matchMedia("(max-width: 800px)").matches) openPanel(null);
   };
-  if (inFile) return <FileCaption />;
+  if (inFile)
+    return (
+      <>
+        <FileCaption />
+        <Years entries={[]} selectedId="" onPick={() => {}} {...photoEras} />
+      </>
+    );
   return (
     <>
       <section className="words" data-covers aria-label="Room memories">
         {!reading ? (
           <div className="opening">
-            <h1>
-              Step back into a room from one old photo.
-            </h1>
+            <h1>Step back into a room from one old photo.</h1>
             <p>
               Turn a picture into a room you can look around, then leave
               memories on the exact spot where they happened. The memories in
@@ -104,7 +110,12 @@ export default function ExampleMemories({
           </Reading>
         )}
       </section>
-      <Years entries={shown} selectedId={selectedId} onPick={visit} />
+      <Years
+        entries={shown}
+        selectedId={selectedId}
+        onPick={visit}
+        {...photoEras}
+      />
       <SidePanel name="find" title="Example memories">
         <form
           className="find"

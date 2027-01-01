@@ -9,6 +9,7 @@
  *
  * Mirrors scripts/photo_to_room.py, which does the same on the local builder.
  */
+import { fadeLevels, findBorders, restoreFade } from "./old-print";
 
 const MODEL_URL =
   "https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model_quantized.onnx";
@@ -25,9 +26,6 @@ export const stageText: Record<PhotoRoomStage, string> = {
   depth: "Working out how far everything is…",
   room: "Building your room…",
 };
-
-/** Scenes made here, so the room can say where they came from. */
-export const photoRooms = new WeakSet<File>();
 
 let session: Promise<import("onnxruntime-web").InferenceSession> | null = null;
 async function depthModel() {
@@ -154,11 +152,43 @@ export function photoSplats(rgba: Uint8ClampedArray, gw: number, gh: number, dep
   return { position, rgb, footprint, n, middle: sorted[Math.floor(sorted.length / 2)] };
 }
 
+/** What was done to an old print before it became this room, in words. */
+export const printNotes = new WeakMap<File, string[]>();
+
+/** The longest side worked on. Depth and the splat grid both use less. */
+const WORKING_EDGE = 2048, LOOK_EDGE = 512;
+
+/** Trims a scanned print's border and restores faded color, when it has them. */
+async function cleanUpPrint(original: ImageBitmap) {
+  const notes: string[] = [];
+  const look = Math.min(1, LOOK_EDGE / Math.max(original.width, original.height));
+  const lw = Math.max(8, Math.round(original.width * look)), lh = Math.max(8, Math.round(original.height * look));
+  const b = findBorders(pixelsOf(original, lw, lh), lw, lh);
+  const sx = Math.round(b.left / look), sy = Math.round(b.top / look);
+  const sw = original.width - sx - Math.round(b.right / look), sh = original.height - sy - Math.round(b.bottom / look);
+  if (b.top + b.bottom + b.left + b.right > 0) notes.push("trimmed the border");
+  const fit = Math.min(1, WORKING_EDGE / Math.max(sw, sh));
+  const w = Math.round(sw * fit), h = Math.round(sh * fit);
+  const canvas = new OffscreenCanvas(w, h);
+  const context = canvas.getContext("2d")!;
+  context.drawImage(original, sx, sy, sw, sh, 0, 0, w, h);
+  const pixels = context.getImageData(0, 0, w, h);
+  const levels = fadeLevels(pixels.data);
+  if (levels) {
+    restoreFade(pixels.data, levels);
+    context.putImageData(pixels, 0, 0);
+    notes.push("brought back faded color");
+  }
+  return { image: await createImageBitmap(canvas), notes };
+}
+
 /** Turns a photo file into the room.spz and view.json the viewer opens. */
 export async function photoToRoom(photo: File, onStage: (stage: PhotoRoomStage) => void) {
-  let image: ImageBitmap;
-  try { image = await createImageBitmap(photo, { imageOrientation: "from-image" }); }
+  let original: ImageBitmap;
+  try { original = await createImageBitmap(photo, { imageOrientation: "from-image" }); }
   catch { throw new Error("This browser cannot read that file. Choose a JPG or PNG photo."); }
+  let image: ImageBitmap, notes: string[];
+  try { ({ image, notes } = await cleanUpPrint(original)); } finally { original.close(); }
   try {
     onStage("model");
     await depthModel();
@@ -177,7 +207,7 @@ export async function photoToRoom(photo: File, onStage: (stage: PhotoRoomStage) 
     // Start where the photo was taken, looking into the room, and turn only a little from there.
     const view = new File([JSON.stringify({ camera: [0, 0, +(0.05 * splats.middle).toFixed(4)], target: [0, 0, -(+splats.middle.toFixed(4))], orbit: 0.25 })],
       "view.json", { type: "application/json" });
-    photoRooms.add(scene);
+    if (notes.length) printNotes.set(scene, notes);
     return [scene, view];
   } finally { image.close(); }
 }

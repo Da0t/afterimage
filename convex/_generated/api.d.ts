@@ -34,6 +34,7 @@ import type * as photon from "../photon.js";
 import type * as search from "../search.js";
 import type * as searchProvider from "../searchProvider.js";
 import type * as searchQueue from "../searchQueue.js";
+import type * as shares from "../shares.js";
 import type * as voice from "../voice.js";
 import type * as voiceProvider from "../voiceProvider.js";
 import type * as workspaces from "../workspaces.js";
@@ -72,6 +73,7 @@ declare const fullApi: ApiFromModules<{
   search: typeof search;
   searchProvider: typeof searchProvider;
   searchQueue: typeof searchQueue;
+  shares: typeof shares;
   voice: typeof voice;
   voiceProvider: typeof voiceProvider;
   workspaces: typeof workspaces;

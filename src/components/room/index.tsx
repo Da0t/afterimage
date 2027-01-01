@@ -1,6 +1,7 @@
 "use client";
 import "./room.css";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { OpenOptions } from "@/scene/types";
 import { useScene } from "@/scene/use-scene";
 import Integrations from "./integrations";
 import Memories from "../memories";
@@ -18,6 +19,7 @@ import {
 } from "./room-context";
 import SceneTools from "./scene-tools";
 import GeneratedRoom from "./generated-room";
+import { usePhotoRooms } from "./photo-rooms";
 import Spots from "./spots";
 
 const typing = (target: EventTarget | null) =>
@@ -42,12 +44,14 @@ export default function Room() {
   const [shown, setShown] = useState<Shown>(null);
   const { mode, room, selectedId, draft, openPicked, showStudy } = controls;
   const openFiles = useCallback(
-    async (files: File[]) => {
-      const opened = await openPicked(files);
+    async (files: File[], options?: OpenOptions) => {
+      const opened = await openPicked(files, options);
       if (opened) setFile(opened);
+      return !!opened;
     },
     [openPicked],
   );
+  const photoRooms = usePhotoRooms(file, openFiles);
   const closeFile = useCallback(() => {
     setFile(null);
     if (!backendEnabled) showStudy();
@@ -60,13 +64,24 @@ export default function Room() {
       file,
       openFiles,
       closeFile,
+      photoRooms,
       shown,
       setShown,
       account,
       panel,
       openPanel,
     }),
-    [controls, choice, file, openFiles, closeFile, shown, account, panel],
+    [
+      controls,
+      choice,
+      file,
+      openFiles,
+      closeFile,
+      photoRooms,
+      shown,
+      account,
+      panel,
+    ],
   );
   const inRoom = !file;
   const inLounge = inRoom && mode === "study";

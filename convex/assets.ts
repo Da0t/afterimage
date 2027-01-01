@@ -243,6 +243,35 @@ export const receive = httpAction(async (ctx, request) => {
 });
 
 /**
+ * POST /shared with the link as plain text: the scene behind a read-only link,
+ * with no sign-in. The link stays out of the address, so no log records it.
+ */
+export const sendShared = httpAction(async (ctx, request) => {
+  try {
+    const file = await ctx.runQuery(internal.shares.sceneFile, {
+      token: (await request.text()).slice(0, 100).trim(),
+    });
+    const headers = {
+      ...open,
+      ETag: `"${file.sha256}"`,
+      "Cache-Control": "private, no-store",
+      "Content-Type": file.contentType,
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "no-referrer",
+    };
+    if (request.headers.get("If-None-Match") === headers.ETag)
+      return new Response(null, { status: 304, headers });
+    const blob = await ctx.storage.get(file.storageId);
+    if (!blob) return refuse(404, "Link unavailable");
+    return new Response(blob, { headers });
+  } catch (error) {
+    if (error instanceof ConvexError && error.data === "Link unavailable")
+      return refuse(404, "Link unavailable");
+    return explain(error);
+  }
+});
+
+/**
  * GET /assets/<id>. A browser that kept a copy sends its hash and gets a short
  * 304 back, so the membership is checked each time but the file is sent once.
  */

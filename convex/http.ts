@@ -1,5 +1,5 @@
 import { httpRouter } from "convex/server";
-import { preflight, receive, send } from "./assets";
+import { preflight, receive, send, sendShared } from "./assets";
 import { httpAction, env } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { digest } from "./photon";
@@ -10,6 +10,8 @@ router.route({ path: "/assets", method: "POST", handler: receive });
 router.route({ path: "/assets", method: "OPTIONS", handler: preflight });
 router.route({ pathPrefix: "/assets/", method: "GET", handler: send });
 router.route({ pathPrefix: "/assets/", method: "OPTIONS", handler: preflight });
+router.route({ path: "/shared", method: "POST", handler: sendShared });
+router.route({ path: "/shared", method: "OPTIONS", handler: preflight });
 const eventSchema = z.object({
   event: z.literal("messages"),
   space: z.object({ id: z.string().max(300), platform: z.literal("iMessage") }),

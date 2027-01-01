@@ -7,7 +7,7 @@ import KeptScene from "./kept-scene";
 
 /** Scenes stored with the room, and keeping the file that is open now. */
 export default function Scenes() {
-  const { file, choose, select, closeFile } = useRoomState();
+  const { file, choose, select, closeFile, photoRooms } = useRoomState();
   const room = useRoom();
   const versions = useVersions();
   if (!room || !versions) return null;
@@ -15,7 +15,8 @@ export default function Scenes() {
   const kept = versions.some((version) => version.scene);
   return (
     <>
-      {file && versions[0]?.canAdd && (
+      {/* Rooms made from photos are kept together, from their caption. */}
+      {file && !photoRooms.openId && versions[0]?.canAdd && (
         // A new file starts a new form.
         <KeepScene
           key={`${file.name} ${file.size} ${file.lastModified}`}

@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** assemblyai-stt-3-7, depth-anything-v2-small
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2027-01-01T03:00:27Z
+- **Last updated:** 2027-01-01T08:54:26Z
 
 ## Partner evidence
 
@@ -27,6 +27,10 @@
 - **Sentry:** viewer and capture failure reports; configured on the live app, the report route accepts reports, arrival in Sentry not yet checked (`src/server/integrations/monitoring.ts`)
 
 ## Log
+
+### 2027-01-02 - 5b6a5ce
+
+Every sponsor is now configured on the live app on the same free accounts; a new Photon webhook for the live backend passed a signature-checked ping, and the AssemblyAI and Supermemory keys answered read-only calls. New: read-only room links stored as hashes in Convex (`convex/shares.ts`, `/view`), phone tilt to look around one-photo rooms, automatic border trim and fade repair for scanned prints (tested on a public-domain 1958 print), and in-browser voice recording for AssemblyAI. Verified on the live site: print cleanup, tilt and refusal of a wrong link. Not yet verified live: a real link made by a signed-in owner, a recorded voice memory, a real iMessage.
 
 ### 2026-12-29 - ae4d37b
 
@@ -91,5 +95,9 @@ One photo is now enough: Build your room turns it into a 3D room in about 6 seco
 ### 2027-01-01 - 7f5b529
 
 Anyone on the live app can now choose one photo and see it as a room seconds later: depth runs in the browser (quantized Depth Anything V2 Small via onnxruntime-web), the photo is never uploaded, and the room opens from the photo's own viewpoint with only a small turn so it never shows a broken side view. The home page leads with Turn a photo into a room; scene files and advanced tools fold away. The start view's new optional turn limit is stored by Convex (schema, mutation validators; `src/lib/photo-room.ts`, `convex/worlds.ts`).
+
+### 2027-01-01 - 31c31ca
+
+Several photos now become the same room in different years. Each photo gets a year, is built in the browser, and takes its place on the line of years; dragging along the line fades from one year to the next. Signed in, all of them are kept at once as private dated scenes with their original photos (mutations, file storage; `src/components/room/photo-rooms.ts`, `src/components/scenes/keep-photo-rooms.tsx`, `convex/worlds.ts`). Checked with real photos in a browser and against a simulated backend, not yet with a live account.
 
 Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).

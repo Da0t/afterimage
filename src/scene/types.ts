@@ -32,6 +32,8 @@ export type OpenOptions = {
   arrangement?: Partial<Arrangement>;
   /** Address of a source photo, shown if the 3D scene cannot open. */
   photo?: string;
+  /** Fades from the picture on screen into this one, as between two years. */
+  blend?: boolean;
   /** The scene is stored in the room, not just looked at. Sets the mode. */
   saved?: boolean;
 };
@@ -95,6 +97,11 @@ export type SceneEngine = {
   setArrangement: (arrangement: Arrangement) => void;
   /** Turns an upside down file over. */
   turnOver: () => void;
+  /**
+   * For a room from one photo: looks from the start view turned by these
+   * fractions of its turning limit, each from -1 to 1. False for other scenes.
+   */
+  lean: (sideways: number, upwards: number) => boolean;
   /** While leveling, one click on the floor makes that surface level. */
   setLeveling: (leveling: boolean) => void;
   /** Walks to a saved view. Jumps there when the person prefers less motion. */

@@ -478,7 +478,58 @@
 .drop-zone:disabled { cursor: progress; opacity: 1; }
 .drop-zone strong { font-size: 1.0625rem; font-weight: 600; }
 .drop-zone span { color: var(--soft); font-size: 0.9375rem; }
+.drop-zone[data-more="true"] { min-height: 88px; padding-block: 16px; }
+.photo-drop form { display: grid; gap: 12px; }
+.photo-years li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.photo-years :is(img, .thumbnail) {
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--hover);
+}
+.photo-years li > div:last-child { grid-column: 2; }
+.photo-years .actions { gap: 4px; margin-top: 4px; }
+.photo-years .actions > .quiet:first-child { margin-left: -12px; }
+.photo-years .here { margin-right: 8px; color: var(--text); font-size: 0.9375rem; font-weight: 500; }
 .photo-drop progress { width: 100%; height: 6px; accent-color: var(--accent); }
 .more-tools { margin-top: 8px; }
 .more-tools summary { cursor: pointer; color: var(--soft); }
 .more-tools[open] summary { margin-bottom: 12px; }
+
+/* A room opened from a read-only link. */
+.shared-room .shared-memory {
+  font-size: 1.35rem;
+  line-height: 1.45;
+  color: var(--text);
+  max-width: 34rem;
+}
+.shared-room .eyebrow {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.share-view .made-link {
+  display: flex;
+  gap: 8px;
+}
+.share-view .made-link input {
+  flex: 1;
+  min-width: 0;
+}
+.share-view .view-links {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.share-view .view-links li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

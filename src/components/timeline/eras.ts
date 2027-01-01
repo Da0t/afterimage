@@ -1,5 +1,6 @@
 import { yearOf } from "../memories/order";
 import type { Version } from "../room/room-context";
+import { LOUNGE } from "../visitor/store";
 
 /** A room at one time, as the line of years shows it. */
 export type Era = { id: string; title: string; memoryDate: string };
@@ -39,6 +40,28 @@ export function inOrder<T extends Pick<Version, "approximateDate">>(
     const [first, second] = [when(a), when(b)];
     return first === second ? 0 : first - second;
   });
+}
+
+type Dated = { date: string };
+/** Rooms made from photos, in the order of inOrder. */
+export const oldestFirst = <T extends Dated>(rooms: readonly T[]) =>
+  inOrder(rooms.map((room) => ({ room, approximateDate: room.date }))).map(
+    ({ room }) => room,
+  );
+
+/** The same for rooms made from photos, with the lounge at the end if asked for. */
+export function photoErasOf(
+  rooms: readonly (Dated & { id: string })[],
+  withLounge: boolean,
+): Era[] {
+  const stops = oldestFirst(rooms).map(({ id, date }) => ({
+    id,
+    title: date.trim() || "No year",
+    memoryDate: date,
+  }));
+  if (withLounge && stops.length)
+    stops.push({ id: LOUNGE, title: "Lounge", memoryDate: "" });
+  return stops.length > 1 ? stops : [];
 }
 
 /**

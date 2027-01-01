@@ -23,6 +23,7 @@ const DARK = new THREE.Color("#0b0b0c");
 
 const WALK_MS = 900;
 const NUDGE_MS = 200;
+const BLEND_MS = 450;
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -235,12 +236,17 @@ export function createSceneEngine(
     const start = file?.arrangement.startView;
     if (start?.orbit) {
       const [from, at] = vectors(start);
-      const offset = from.sub(at), distance = offset.length();
-      const azimuth = Math.atan2(offset.x, offset.z), polar = Math.acos(offset.y / distance);
+      const offset = from.sub(at),
+        distance = offset.length();
+      const azimuth = Math.atan2(offset.x, offset.z),
+        polar = Math.acos(offset.y / distance);
       controls.minAzimuthAngle = azimuth - start.orbit;
       controls.maxAzimuthAngle = azimuth + start.orbit;
       controls.minPolarAngle = Math.max(0.05, polar - start.orbit * 0.6);
-      controls.maxPolarAngle = Math.min(Math.PI - 0.05, polar + start.orbit * 0.6);
+      controls.maxPolarAngle = Math.min(
+        Math.PI - 0.05,
+        polar + start.orbit * 0.6,
+      );
       controls.minDistance = distance * 0.35;
       controls.maxDistance = distance * 1.8;
     }
@@ -254,8 +260,41 @@ export function createSceneEngine(
   let latest = 0;
   let loungeAsked = false;
   /** Since when a scene is awaited, until it is first drawn. */
-  let awaited: { since: number; lounge: boolean; rendered: boolean } | undefined;
+  let awaited:
+    { since: number; lounge: boolean; rendered: boolean } | undefined;
   let loadMs: number | null = null;
+
+  /** The last picture of the scene before, over the one that is being drawn. */
+  let veil: HTMLCanvasElement | undefined;
+  const coverUp = () => {
+    // The scene before never got drawn, so the older picture still stands.
+    if (veil && awaited) return;
+    veil?.remove();
+    veil = undefined;
+    if (calm.matches) return;
+    // A drawn picture can only be read right after drawing it.
+    renderer.render(scene, camera);
+    const still = document.createElement("canvas");
+    still.width = canvas.width;
+    still.height = canvas.height;
+    still.getContext("2d")?.drawImage(canvas, 0, 0);
+    still.setAttribute("aria-hidden", "true");
+    still.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    root.appendChild(still);
+    veil = still;
+  };
+  const uncover = () => {
+    const still = veil;
+    if (!still) return;
+    veil = undefined;
+    const fade = still.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: BLEND_MS,
+      easing: "ease-in-out",
+      fill: "forwards",
+    });
+    fade.onfinish = () => still.remove();
+  };
 
   const closeFile = () => {
     if (!file) return;
@@ -435,6 +474,7 @@ export function createSceneEngine(
       if (awaited.lounge) listener.onRoom("ready");
       else if (file) listener.onStatus(file.scene.status);
       canvas.dataset.scene = "ready";
+      uncover();
       awaited = undefined;
     }
     if (!framesLeft) {
@@ -487,6 +527,7 @@ export function createSceneEngine(
     },
     showStudy() {
       latest++;
+      uncover();
       closeFile();
       leveling = false;
       showCursor();
@@ -521,6 +562,20 @@ export function createSceneEngine(
     setArrangement: (next) => {
       if (file) rearrange(next);
     },
+    lean(sideways, upwards) {
+      const start = file?.arrangement.startView;
+      if (!start?.orbit) return false;
+      // From where the room opened on this screen, gently, like a window.
+      const [from, at] = vectors(startView());
+      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+      const offset = new THREE.Spherical().setFromVector3(from.sub(at));
+      // Looking right swings the camera left around the spot it looks at.
+      offset.theta -= clamp(sideways) * start.orbit * 0.35;
+      offset.phi += clamp(upwards) * start.orbit * 0.2;
+      const place = new THREE.Vector3().setFromSpherical(offset).add(at);
+      goTo({ camera: place.toArray(), target: at.toArray() }, true);
+      return true;
+    },
     turnOver() {
       if (file)
         rearrange(turned(file.scene.cloud, file.arrangement, turnedOver));
@@ -547,6 +602,8 @@ export function createSceneEngine(
           startView: options.arrangement?.startView ?? next.startView,
           transform: options.arrangement?.transform,
         });
+        if (options.blend) coverUp();
+        else uncover();
         closeFile();
         file = {
           scene: next,
@@ -607,6 +664,7 @@ export function createSceneEngine(
       input.detach();
       labels.dispose();
       controls.dispose();
+      veil?.remove();
       closeFile();
       lounge?.dispose();
       splats.dispose();

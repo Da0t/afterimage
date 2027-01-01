@@ -28,6 +28,13 @@
   margin-top: 12px;
 }
 
+.ask-year {
+  display: flex;
+  gap: 8px;
+  width: min(360px, 100%);
+  pointer-events: auto;
+}
+
 /* A memory is the largest text on the page. */
 .reading {
   display: flex;
@@ -386,6 +393,27 @@ ul.reference-photos .actions {
   color: var(--text);
   font-weight: 600;
 }
+/* The open room can be taken along the line. */
+.years ol[data-slides="true"] {
+  cursor: ew-resize;
+  user-select: none;
+}
+.years li[data-era="true"] [aria-current="true"] {
+  touch-action: none;
+}
+.years li[data-era="true"] i {
+  position: absolute;
+  top: 37px;
+  left: -5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--text);
+}
+/* The line cuts off what it scrolls, so the first handle needs some room. */
+.years ol[data-slides="true"] {
+  padding-left: 6px;
+}
 .steps {
   display: flex;
 }
@@ -393,6 +421,9 @@ ul.reference-photos .actions {
   width: 40px;
   padding: 0;
   color: var(--text);
+}
+.step:disabled {
+  opacity: 0.4;
 }
 
 /* The list, in the panel. Years line up, so it reads as a sequence. */

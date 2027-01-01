@@ -21,6 +21,7 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - **A line of years along the bottom** holds every memory, spaced by the time between them.
 - **Scans of the room stand above that line**, each a taller mark with its date or name. The open one is bold. Peach stays with the memory in view.
 - **Changing time fades the picture out and in**, and a scene is never shown with the memories of another time.
+- **Rooms made from photos fade straight into each other**, because nothing is fetched between them. The open year has a handle that can be dragged along the line.
 - **Example memories are invented and always called examples.** Two of them disagree on purpose.
 - **The scan is credited on screen.** Its license requires that. See scripts/room-scan/README.md.
 - One accent, peach, for the main action and the memory in view. Everything else is neutral. The only gradients keep words readable over the room.
