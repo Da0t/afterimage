@@ -61,15 +61,14 @@ function connect() {
 }
 
 async function write(
-  name: typeof ROOMS | typeof MEMORIES,
-  change: (store: IDBObjectStore) => void,
+  change: (rooms: IDBObjectStore, memories: IDBObjectStore) => void,
 ) {
   const db = await connect();
   await new Promise<void>((resolve, reject) => {
-    const work = db.transaction(name, "readwrite");
+    const work = db.transaction([ROOMS, MEMORIES], "readwrite");
     work.oncomplete = () => resolve();
     work.onerror = work.onabort = () => reject(work.error);
-    change(work.objectStore(name));
+    change(work.objectStore(ROOMS), work.objectStore(MEMORIES));
   });
 }
 async function all<T>(name: typeof ROOMS | typeof MEMORIES) {
@@ -111,7 +110,8 @@ export async function loadKept(): Promise<Kept> {
 
 /**
  * Keeps the rooms of `now`. Only rooms that were in `before` are deleted, so a
- * second tab never removes what the first one made.
+ * second tab never removes what the first one made. Their memories go in the
+ * same step: a spot means nothing without its room.
  */
 export async function keepRooms(
   before: readonly BrowserRoom[],
@@ -120,10 +120,19 @@ export async function keepRooms(
   const changed = now.filter((room, i) => before[i] !== room);
   const gone = before.filter(({ id }) => !now.some((room) => room.id === id));
   if (!changed.length && !gone.length) return;
-  await write(ROOMS, (store) => {
+  await write((rooms, memories) => {
     for (const room of changed)
-      store.put({ ...room, order: now.indexOf(room) });
-    for (const { id } of gone) store.delete(id);
+      rooms.put({ ...room, order: now.indexOf(room) });
+    for (const { id } of gone) rooms.delete(id);
+    if (!gone.length) return;
+    const each = memories.openCursor();
+    each.onsuccess = () => {
+      const at = each.result;
+      if (!at) return;
+      const { roomId } = at.value as BrowserMemory;
+      if (gone.some(({ id }) => id === roomId)) at.delete();
+      at.continue();
+    };
   });
 }
 export function keepOpenId(id: string | null) {
@@ -135,10 +144,10 @@ export function keepOpenId(id: string | null) {
   }
 }
 export const keepMemory = (memory: BrowserMemory) =>
-  write(MEMORIES, (store) => store.put(memory));
+  write((_, memories) => memories.put(memory));
 export const dropMemories = (ids: readonly string[]) =>
-  write(MEMORIES, (store) => {
-    for (const id of ids) store.delete(id);
+  write((_, memories) => {
+    for (const id of ids) memories.delete(id);
   });
 
 /**

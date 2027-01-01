@@ -71,14 +71,9 @@ export function useVisitor({ rooms, openId, restored, restore }: PhotoRooms) {
     write(() => keepRooms(before, rooms));
     const gone = before.filter(({ id }) => !rooms.some((room) => room.id === id));
     if (!gone.length) return;
-    // The spots of a memory mean nothing without its room.
-    const inGone = (memory: BrowserMemory) =>
-      gone.some(({ id }) => id === memory.roomId);
-    write(async () => {
-      const { memories } = await loadKept();
-      await dropMemories(memories.filter(inGone).map(({ id }) => id));
-    });
-    setMemories((now) => now.filter((memory) => !inGone(memory)));
+    setMemories((now) =>
+      now.filter(({ roomId }) => !gone.some(({ id }) => id === roomId)),
+    );
   }, [restored, rooms, write]);
   useEffect(() => {
     if (restored && !signedIn) keepOpenId(openId || null);

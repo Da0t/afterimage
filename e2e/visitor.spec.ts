@@ -86,6 +86,26 @@ async function haveRooms(page: Page, dates: string[]) {
   await page.reload();
 }
 
+/** How many rooms and memories the browser holds. */
+const stored = (page: Page) =>
+  page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve) => {
+      const request = indexedDB.open("afterimage-visitor", 1);
+      request.onsuccess = () => resolve(request.result);
+    });
+    const counts = await Promise.all(
+      ["rooms", "memories"].map(
+        (name) =>
+          new Promise<number>((resolve) => {
+            const request = db.transaction(name).objectStore(name).count();
+            request.onsuccess = () => resolve(request.result);
+          }),
+      ),
+    );
+    db.close();
+    return counts;
+  });
+
 test("each year has its own memories, and both come back", async ({ page }) => {
   await openRoom(page);
   await haveRooms(page, ["1988", "2001"]);
@@ -111,6 +131,7 @@ test("each year has its own memories, and both come back", async ({ page }) => {
   await page.getByRole("button", { name: "Remove room.spz" }).last().click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(memories(page)).toContainText("1 room and 1 memory");
+  await expect.poll(() => stored(page)).toEqual([1, 1]);
   await page.reload();
   await ready(page);
   await expect(memories(page)).toContainText("1 room and 1 memory");
