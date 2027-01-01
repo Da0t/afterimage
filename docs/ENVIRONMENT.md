@@ -47,3 +47,13 @@ Composio developer sign-in succeeded. Its supported user-key SDK authentication,
 ## Local compute
 
 `AFTERIMAGE_LOCAL_RECONSTRUCTION=true` enables the installed local builder in development only. It cannot enable production/hosted execution. The development server binds to loopback. `AFTERIMAGE_BUILD_ROOT` is an optional development/test override for private job storage outside the repository; normally the default user cache is used. Provider credentials are not passed to workers.
+
+## Live deployment
+
+The live app is https://afterimage-memories.vercel.app (Vercel project `afterimage`, free Hobby plan) backed by the Convex production deployment `graceful-leopard-581`. WorkOS reuses the existing free development environment; `authKit.prod` in `convex.json` registers the live callback, homepage and CORS origin on each production push.
+
+- Convex production variables: `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `AFTERIMAGE_APP_ORIGIN`. No other provider keys.
+- Vercel production variables: `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL`, `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `WORKOS_COOKIE_PASSWORD` (its own value, not the local one), `WORKOS_REDIRECT_URI`, `NEXT_PUBLIC_WORKOS_REDIRECT_URI`. Never set `AFTERIMAGE_LOCAL_RECONSTRUCTION` there.
+- Deploy backend then frontend: `npx convex deploy -y`, then `vercel deploy --prod --yes`.
+- `.vercelignore` must keep excluding `.env*`, `.venv-reconstruction` and `test-photos`: the Vercel CLI uploads the folder and does not read `.gitignore`.
+
