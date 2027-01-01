@@ -9,3 +9,6 @@ playwright-report
 .convex
 *.tsbuildinfo
 .DS_Store
+
+# Test photos stay in Git for teammates, never in deploys.
+test-photos

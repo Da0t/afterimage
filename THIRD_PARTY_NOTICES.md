@@ -10,6 +10,10 @@ The preparation adjusted orientation, density, color and lighting. It is a pre-e
 
 The ETH3D office kit on the owner's Desktop is outside this repository. [ETH3D](https://www.eth3d.net/) distributes its data under CC BY-NC-SA 4.0. Do not describe those photos as unrestricted demo assets. Their suitability for a public prize submission has not been established; use owner-authorized captures or otherwise appropriately licensed material for the final demonstration.
 
+## Test photos in this repository
+
+`test-photos/living-room` contains frames of the Mip-NeRF 360 "room" scene (Barron et al., CVPR 2022), CC BY 4.0 as stated by its authors. `test-photos/lounge` contains color frames of the Zhou and Koltun Lounge recording, usable for any purpose with attribution. Full credits are in [test-photos/README.md](test-photos/README.md).
+
 ## Dependencies and reconstruction
 
 Dependency licenses remain with their packages; removal of an unused sponsor SDK does not change those licenses. Local reconstruction uses COLMAP/ALIKED (BSD-3-Clause) and LightGlue/Brush (Apache-2.0); preserve upstream notices when redistributing tools/models. Model/binary downloads and hardware requirements are described in [scripts/README.md](scripts/README.md). This notice is not a blanket license for arbitrary online photos or family media.
