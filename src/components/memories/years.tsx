@@ -172,14 +172,17 @@ function useSlide(
   openEra: string | undefined,
   onEra: ((id: string) => void) | undefined,
 ) {
-  const drag = useRef<{ from: number; at: string; moved: boolean } | null>(null);
+  const drag = useRef<{ from: number; at: string; moved: boolean } | null>(
+    null,
+  );
   const end = () => {
     drag.current = null;
   };
   return {
     onPointerDown(e: PointerEvent) {
       const handle = (e.target as Element).closest("[aria-current=true]");
-      if (!openEra || e.button || (e.pointerType !== "mouse" && !handle)) return;
+      if (!openEra || e.button || (e.pointerType !== "mouse" && !handle))
+        return;
       drag.current = { from: e.clientX, at: openEra, moved: false };
     },
     onPointerMove(e: PointerEvent) {

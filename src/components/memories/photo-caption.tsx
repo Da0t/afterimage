@@ -1,0 +1,79 @@
+"use client";
+import { useState, type ReactNode } from "react";
+import type { PhotoRoom } from "../room/photo-rooms";
+import { useRoomState } from "../room/room-context";
+import KeepPhotoRooms from "../scenes/keep-photo-rooms";
+
+/** The caption while someone is in a room made from a photo. */
+export default function PhotoCaption({
+  made,
+  canKeep,
+  children,
+}: {
+  made: PhotoRoom;
+  canKeep?: boolean;
+  /** What someone who is signed out can do with the room. */
+  children?: ReactNode;
+}) {
+  const { choice, closeFile, openPanel, photoRooms } = useRoomState();
+  const { rooms, keeping, setDate } = photoRooms;
+  const date = made.date.trim();
+  return (
+    <section
+      className="words opening"
+      data-covers
+      aria-label="Your photo as a room"
+    >
+      <h1>{date || "Your photo, as a room."}</h1>
+      <p>
+        {rooms.length > 1
+          ? "Slide along the years to see the room change."
+          : "Drag to look around."}{" "}
+        The dark gaps are places the camera never saw.
+        {canKeep
+          ? " Keep it to leave memories in it and share it with family."
+          : " Sign in to keep it and leave memories in it."}
+      </p>
+      {!date && (
+        <AskYear key={made.id} onYear={(date) => setDate(made.id, date)} />
+      )}
+      <div className="actions">
+        {canKeep ? (
+          <KeepPhotoRooms />
+        ) : (
+          (children ?? (
+            <a className="button primary" href="/sign-in">
+              Sign in to keep it
+            </a>
+          ))
+        )}
+        <button onClick={() => openPanel("scenes")}>Add another year</button>
+        <button disabled={!!keeping} onClick={closeFile}>
+          {choice.versionId ? "Back to the room" : "Back to the lounge"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function AskYear({ onYear }: { onYear: (date: string) => void }) {
+  const [date, setDate] = useState("");
+  return (
+    <form
+      className="ask-year"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onYear(date.trim());
+      }}
+    >
+      <input
+        aria-label="When did the room look like this?"
+        maxLength={100}
+        value={date}
+        placeholder="What year was this?"
+        onChange={(e) => setDate(e.target.value)}
+      />
+      <button disabled={!date.trim()}>Save the year</button>
+    </form>
+  );
+}

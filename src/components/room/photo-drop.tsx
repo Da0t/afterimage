@@ -12,7 +12,8 @@ import {
 import { useRoomState } from "./room-context";
 
 const isPhoto = (file: File) =>
-  /^image\//.test(file.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
+  /^image\//.test(file.type) ||
+  /\.(jpe?g|png|webp|heic|heif)$/i.test(file.name);
 
 /** The year a camera wrote into the file. A scanner writes the year of the scan. */
 async function yearIn(photo: File) {
@@ -82,8 +83,8 @@ export default function PhotoDrop() {
             <>
               <p className="hint">
                 When did the room look like this? A guess is fine. Check the
-                year on scanned prints, because a file often has the date of
-                the scan.
+                year on scanned prints, because a file often has the date of the
+                scan.
               </p>
               <button className="primary" disabled={working}>
                 {working
@@ -123,7 +124,9 @@ export default function PhotoDrop() {
         }}
       >
         <strong>
-          {count ? "Add the same room in another year" : "Choose photos of a room"}
+          {count
+            ? "Add the same room in another year"
+            : "Choose photos of a room"}
         </strong>
         <span>
           {count

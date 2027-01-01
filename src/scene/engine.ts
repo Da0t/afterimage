@@ -236,12 +236,17 @@ export function createSceneEngine(
     const start = file?.arrangement.startView;
     if (start?.orbit) {
       const [from, at] = vectors(start);
-      const offset = from.sub(at), distance = offset.length();
-      const azimuth = Math.atan2(offset.x, offset.z), polar = Math.acos(offset.y / distance);
+      const offset = from.sub(at),
+        distance = offset.length();
+      const azimuth = Math.atan2(offset.x, offset.z),
+        polar = Math.acos(offset.y / distance);
       controls.minAzimuthAngle = azimuth - start.orbit;
       controls.maxAzimuthAngle = azimuth + start.orbit;
       controls.minPolarAngle = Math.max(0.05, polar - start.orbit * 0.6);
-      controls.maxPolarAngle = Math.min(Math.PI - 0.05, polar + start.orbit * 0.6);
+      controls.maxPolarAngle = Math.min(
+        Math.PI - 0.05,
+        polar + start.orbit * 0.6,
+      );
       controls.minDistance = distance * 0.35;
       controls.maxDistance = distance * 1.8;
     }
@@ -255,7 +260,8 @@ export function createSceneEngine(
   let latest = 0;
   let loungeAsked = false;
   /** Since when a scene is awaited, until it is first drawn. */
-  let awaited: { since: number; lounge: boolean; rendered: boolean } | undefined;
+  let awaited:
+    { since: number; lounge: boolean; rendered: boolean } | undefined;
   let loadMs: number | null = null;
 
   /** The last picture of the scene before, over the one that is being drawn. */

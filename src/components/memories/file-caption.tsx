@@ -1,53 +1,33 @@
 "use client";
+import type { ReactNode } from "react";
 import { useRoomState } from "../room/room-context";
 import { EXAMPLE } from "../room/generated-room";
-import { photoEras } from "../timeline/eras";
-import Years from "./years";
+import PhotoCaption from "./photo-caption";
 
 /** The caption while someone looks at a scene file of their own. */
-export default function FileCaption({ canKeep }: { canKeep?: boolean }) {
+export default function FileCaption({
+  canKeep,
+  canKeepPhotos,
+  children,
+}: {
+  canKeep?: boolean;
+  /** Also true for someone without a room, who gets one with their first year. */
+  canKeepPhotos?: boolean;
+  /** Actions for someone who is signed out, in a room made from a photo. */
+  children?: ReactNode;
+}) {
   const { status, choice, closeFile, openPanel, photoRooms } = useRoomState();
   const made = photoRooms.rooms.find(({ id }) => id === photoRooms.openId);
-  const eras = photoEras(photoRooms.rooms);
   if (made)
     return (
-      <>
-      <section className="words opening" data-covers aria-label="Your photo as a room">
-        <h1>{made.date.trim() || "Your photo, as a room."}</h1>
-        <p>
-          {eras.length
-            ? "Slide along the years to see the room change."
-            : "Drag to look around."}{" "}
-          The dark gaps are places the camera never saw.
-          {canKeep
-            ? " Keep it to leave memories in it and share it with family."
-            : " Sign in to keep it and leave memories in it."}
-        </p>
-        <div className="actions">
-          {canKeep ? (
-            <button className="primary" onClick={() => openPanel("scenes")}>
-              Keep it in the room
-            </button>
-          ) : (
-            <a className="button primary" href="/sign-in">Sign in to keep it</a>
-          )}
-          <button onClick={() => openPanel("scenes")}>Add another year</button>
-          <button onClick={closeFile}>
-            {choice.versionId ? "Back to the room" : "Back to the lounge"}
-          </button>
-        </div>
-      </section>
-      <Years
-        entries={[]}
-        selectedId=""
-        onPick={() => {}}
-        eras={eras}
-        openEra={photoRooms.opening || photoRooms.openId}
-        onEra={(id) => void photoRooms.open(id)}
-      />
-      </>
+      <PhotoCaption made={made} canKeep={canKeepPhotos}>
+        {children}
+      </PhotoCaption>
     );
-  if (typeof location !== "undefined" && new URL(location.href).searchParams.get("example") === EXAMPLE)
+  if (
+    typeof location !== "undefined" &&
+    new URL(location.href).searchParams.get("example") === EXAMPLE
+  )
     return (
       <section className="words opening" data-covers aria-label="Example room">
         <h1>A room Afterimage built from one photo.</h1>
@@ -60,7 +40,9 @@ export default function FileCaption({ canKeep }: { canKeep?: boolean }) {
         <div className="actions">
           {/* A full load, so the room opens or leaves the example scene from scratch. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="button" href="/">Back to the lounge</a>
+          <a className="button" href="/">
+            Back to the lounge
+          </a>
         </div>
       </section>
     );

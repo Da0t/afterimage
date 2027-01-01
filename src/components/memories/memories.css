@@ -28,6 +28,13 @@
   margin-top: 12px;
 }
 
+.ask-year {
+  display: flex;
+  gap: 8px;
+  width: min(360px, 100%);
+  pointer-events: auto;
+}
+
 /* A memory is the largest text on the page. */
 .reading {
   display: flex;

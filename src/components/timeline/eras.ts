@@ -1,5 +1,6 @@
 import { yearOf } from "../memories/order";
 import type { Version } from "../room/room-context";
+import { LOUNGE } from "../visitor/store";
 
 /** A room at one time, as the line of years shows it. */
 export type Era = { id: string; title: string; memoryDate: string };
@@ -48,15 +49,20 @@ export const oldestFirst = <T extends Dated>(rooms: readonly T[]) =>
     ({ room }) => room,
   );
 
-/** The same for rooms made from photos. One room has nothing to move between. */
-export const photoEras = (rooms: readonly (Dated & { id: string })[]): Era[] =>
-  rooms.length < 2
-    ? []
-    : oldestFirst(rooms).map(({ id, date }) => ({
-        id,
-        title: date.trim() || "No year",
-        memoryDate: date,
-      }));
+/** The same for rooms made from photos, with the lounge at the end if asked for. */
+export function photoErasOf(
+  rooms: readonly (Dated & { id: string })[],
+  withLounge: boolean,
+): Era[] {
+  const stops = oldestFirst(rooms).map(({ id, date }) => ({
+    id,
+    title: date.trim() || "No year",
+    memoryDate: date,
+  }));
+  if (withLounge && stops.length)
+    stops.push({ id: LOUNGE, title: "Lounge", memoryDate: "" });
+  return stops.length > 1 ? stops : [];
+}
 
 /**
  * The stops worth showing: every stored scene, and the lounge while it is open

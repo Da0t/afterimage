@@ -23,7 +23,12 @@ export type WaitingPhoto = {
   date: string;
   problem?: string;
 };
-type Building = { id: string; stage: PhotoRoomStage; number: number; of: number };
+type Building = {
+  id: string;
+  stage: PhotoRoomStage;
+  number: number;
+  of: number;
+};
 
 /** Each room is a few megabytes and stays in memory until the page closes. */
 export const MOST_PHOTO_ROOMS = 10;
@@ -50,6 +55,8 @@ export function usePhotoRooms(
   const [opening, setOpening] = useState("");
   // False until a stored list was put back, so an empty one never replaces it.
   const [restored, setRestored] = useState(false);
+  /** What is happening while the rooms are being stored. Empty otherwise. */
+  const [keeping, setKeeping] = useState("");
   const openId = rooms.find(({ scene }) => scene === file)?.id ?? "";
 
   const now = useRef({ rooms, waiting });
@@ -159,6 +166,8 @@ export function usePhotoRooms(
       waiting,
       building,
       restored,
+      keeping,
+      setKeeping,
       add,
       build,
       open,
@@ -174,6 +183,7 @@ export function usePhotoRooms(
       waiting,
       building,
       restored,
+      keeping,
       add,
       build,
       open,
