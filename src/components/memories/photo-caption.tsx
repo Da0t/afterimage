@@ -37,7 +37,7 @@ export default function PhotoCaption({
         The dark gaps are places the camera never saw.
         {canKeep
           ? " Keep it to leave memories in it and share it with family."
-          : " Sign in to keep it and leave memories in it."}
+          : " Add a memory on the exact spot where it happened."}
       </p>
       {!date && (
         <AskYear key={made.id} onYear={(date) => setDate(made.id, date)} />

@@ -9,18 +9,22 @@ const model = Buffer.from(
 );
 const shared = { "access-control-allow-origin": "*" };
 
-/** A small picture with a soft light in its own color. */
+/**
+ * A small picture with a soft light in its own color. It is wide and low, and
+ * the window below narrow, because both make a room of far fewer points: a full
+ * one takes seconds to draw again on a machine without a graphics chip.
+ */
 async function picture(page: Page, name: string, color: string) {
   const data = await page.evaluate((color) => {
     const canvas = document.createElement("canvas");
     canvas.width = 120;
-    canvas.height = 80;
+    canvas.height = 30;
     const context = canvas.getContext("2d")!;
-    const light = context.createRadialGradient(60, 40, 5, 60, 40, 80);
+    const light = context.createRadialGradient(60, 15, 5, 60, 15, 60);
     light.addColorStop(0, color);
     light.addColorStop(1, "#222");
     context.fillStyle = light;
-    context.fillRect(0, 0, 120, 80);
+    context.fillRect(0, 0, 120, 30);
     return canvas.toDataURL("image/png").split(",")[1];
   }, color);
   return { name, mimeType: "image/png", buffer: Buffer.from(data, "base64") };
@@ -32,7 +36,10 @@ const title = (page: Page) =>
   page.getByLabel("Your photo as a room").getByRole("heading");
 const chooser = (page: Page) => page.getByLabel("Choose photos of a room");
 
-test.use({ contextOptions: { reducedMotion: "reduce" } });
+test.use({
+  contextOptions: { reducedMotion: "reduce" },
+  viewport: { width: 800, height: 600 },
+});
 test.setTimeout(90_000);
 test.beforeEach(async ({ page }) => {
   await page.route("https://huggingface.co/**", (route) =>

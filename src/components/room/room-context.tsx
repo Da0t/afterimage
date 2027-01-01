@@ -7,6 +7,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import type { OpenOptions } from "@/scene/types";
 import type { SceneControls } from "@/scene/use-scene";
 import type { PhotoRooms } from "./photo-rooms";
+import type { Visitor } from "../visitor/use-visitor";
 
 export type RoomChoice = {
   workspaceId?: Id<"workspaces">;
@@ -36,6 +37,8 @@ type RoomState = SceneControls & {
   closeFile: () => void;
   /** Rooms made from photos in this browser, each at its own time. */
   photoRooms: PhotoRooms;
+  /** What someone wrote before signing in, kept in this browser. */
+  visitor: Visitor;
   shown: Shown;
   setShown: (shown: Shown) => void;
   /** The header corner where the memories panel puts signing in and out. */

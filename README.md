@@ -2,7 +2,7 @@
 
 Revisit a place through memories attached to views of a room.
 
-Afterimage is a Build Break prototype: a real research scan you can explore, private spatial notes backed by Convex, and optional sponsor workflows. The built-in lounge was prepared from existing research data; it was **not reconstructed by the app**. Signed-out visitors see five invented example memories.
+Afterimage is a Build Break prototype: a real research scan you can explore, private spatial notes backed by Convex, and optional sponsor workflows. The built-in lounge was prepared from existing research data; it was **not reconstructed by the app**. Signed-out visitors see five invented example memories, can write their own and can make rooms from photos. All of that stays in their browser until they choose **Sign in to save and share**, which moves it into a private room.
 
 ## Start locally
 
@@ -50,7 +50,7 @@ Next.js App Router, strict TypeScript, Tailwind and bundled Instrument Sans form
 
 ## Build a room from photos
 
-**One photo is enough, on any device, including the live site.** Press **Turn a photo into a room** (or **Photo to room** in the header) and choose a picture. The browser estimates its depth with Depth Anything V2 Small (Apache-2.0, a 27 MB quantized model downloaded once and cached) and opens it as a room in seconds. Building uploads nothing. You can look around from near where it was taken; the view turns only a little, and parts the camera never saw stay dark. Signed in, **Keep it in the room** saves it with the original photo.
+**One photo is enough, on any device, including the live site.** Press **Turn a photo into a room** (or **Photo to room** in the header) and choose a picture. The browser estimates its depth with Depth Anything V2 Small (Apache-2.0, a 27 MB quantized model downloaded once and cached) and opens it as a room in seconds. Building uploads nothing. You can look around from near where it was taken; the view turns only a little, and parts the camera never saw stay dark. Signed out, the room stays in this browser. Signed in, **Keep it in the room** saves it with the original photo.
 
 **Several photos become the same room at different times.** Choose up to 10 together, or press **Add another year** later. Type the year of each, then press **Build rooms**. Each photo becomes its own dated room. Drag along the line of years, or use the arrows, to fade from one year to the next. Signed in, **Keep all years** saves them together as private dated scenes, each with its own memories. The photos are not lined up with each other, so pictures taken from about the same spot compare best.
 
