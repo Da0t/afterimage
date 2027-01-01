@@ -194,9 +194,7 @@ test("walks on while a key is held, and stops at the walls", async ({
   await page.keyboard.up("ArrowUp");
 });
 
-// Temporary: repeated to catch a failure seen only on GitHub.
-for (let run = 0; run < 60; run++)
-test(`brings the scene back when the browser drops the graphics ${run}`, async ({
+test("brings the scene back when the browser drops the graphics", async ({
   page,
 }) => {
   await open(page, splatFile());
@@ -210,21 +208,11 @@ test(`brings the scene back when the browser drops the graphics ${run}`, async (
       .loseContext(),
   );
   // A new canvas takes the place of the lost one.
-  let last = "";
-  try {
-    await expect
-      .poll(async () => (last = await difference(page, before, await frame(page))), { timeout: 30_000 })
-      .toBe("same");
-  } catch (error) {
-    const state = await page.evaluate(() => ({
-      text: document.body.innerText.replace(/\s+/g, " ").slice(0, 300),
-      alerts: [...document.querySelectorAll("[role=alert]")].map((e) => e.textContent),
-      room: document.querySelector(".picture")?.getAttribute("data-room"),
-      canvases: [...document.querySelectorAll("canvas")].map((c) => [c.width, c.height, c.dataset.scene, c.getContext("webgl2")?.isContextLost()]),
-    }));
-    console.log(`CAUGHT ${run}: ${last} | ${JSON.stringify(state)} | ${errors.join(" ; ")}`);
-    throw error;
-  }
+  await expect
+    .poll(async () => difference(page, before, await frame(page)), {
+      timeout: 30_000,
+    })
+    .toBe("same");
   await expect(page.getByLabel("Your scene")).toBeVisible();
   expect(errors).toEqual([]);
 });
