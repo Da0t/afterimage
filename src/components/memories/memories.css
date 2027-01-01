@@ -27,6 +27,9 @@
 .opening .actions {
   margin-top: 12px;
 }
+.opening .actions > .quiet:first-child {
+  margin-left: -12px;
+}
 
 .ask-year {
   display: flex;
