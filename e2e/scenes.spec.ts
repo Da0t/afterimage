@@ -195,15 +195,12 @@ test("walks on while a key is held, and stops at the walls", async ({
 });
 
 // Temporary: repeated to catch a failure seen only on GitHub.
-for (let run = 0; run < 30; run++)
+for (let run = 0; run < 60; run++)
 test(`brings the scene back when the browser drops the graphics ${run}`, async ({
   page,
 }) => {
   await open(page, splatFile());
   const before = await frame(page);
-  await page.waitForTimeout(1500);
-  const state = () => page.evaluate(() => document.body.innerText.replace(/\s+/g, " ").slice(0, 400));
-  console.log(`RUN ${run} still ${await difference(page, before, await frame(page))} | ${await state()}`);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await canvas(page).evaluate((element) =>
@@ -212,14 +209,22 @@ test(`brings the scene back when the browser drops the graphics ${run}`, async (
       .getExtension("WEBGL_lose_context")!
       .loseContext(),
   );
-  await page.waitForTimeout(4000);
-  console.log(`RUN ${run} after ${await difference(page, before, await frame(page))} | ${await state()} | ${errors.join(" ; ")}`);
   // A new canvas takes the place of the lost one.
-  await expect
-    .poll(async () => difference(page, before, await frame(page)), {
-      timeout: 12_000,
-    })
-    .toBe("same");
+  let last = "";
+  try {
+    await expect
+      .poll(async () => (last = await difference(page, before, await frame(page))), { timeout: 30_000 })
+      .toBe("same");
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      text: document.body.innerText.replace(/\s+/g, " ").slice(0, 300),
+      alerts: [...document.querySelectorAll("[role=alert]")].map((e) => e.textContent),
+      room: document.querySelector(".picture")?.getAttribute("data-room"),
+      canvases: [...document.querySelectorAll("canvas")].map((c) => [c.width, c.height, c.dataset.scene, c.getContext("webgl2")?.isContextLost()]),
+    }));
+    console.log(`CAUGHT ${run}: ${last} | ${JSON.stringify(state)} | ${errors.join(" ; ")}`);
+    throw error;
+  }
   await expect(page.getByLabel("Your scene")).toBeVisible();
   expect(errors).toEqual([]);
 });
