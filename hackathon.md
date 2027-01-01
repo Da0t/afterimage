@@ -13,7 +13,7 @@
 - **Auth:** WorkOS
 - **AI models:** assemblyai-stt-3-7, depth-anything-v2-small
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2027-01-01T03:00:27Z
+- **Last updated:** 2027-01-01T08:54:26Z
 
 ## Partner evidence
 
@@ -27,6 +27,10 @@
 - **Sentry:** viewer and capture failure reports; configured on the live app, the report route accepts reports, arrival in Sentry not yet checked (`src/server/integrations/monitoring.ts`)
 
 ## Log
+
+### 2027-01-02 - 5b6a5ce
+
+Every sponsor is now configured on the live app on the same free accounts; a new Photon webhook for the live backend passed a signature-checked ping, and the AssemblyAI and Supermemory keys answered read-only calls. New: read-only room links stored as hashes in Convex (`convex/shares.ts`, `/view`), phone tilt to look around one-photo rooms, automatic border trim and fade repair for scanned prints (tested on a public-domain 1958 print), and in-browser voice recording for AssemblyAI. Verified on the live site: print cleanup, tilt and refusal of a wrong link. Not yet verified live: a real link made by a signed-in owner, a recorded voice memory, a real iMessage.
 
 ### 2026-12-29 - ae4d37b
 
