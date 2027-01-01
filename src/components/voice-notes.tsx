@@ -5,11 +5,21 @@ import { ConvexError } from "convex/values";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../convex/_generated/api";
 import { reportFailure } from "@/lib/report-failure";
+import FileButton from "./file-button";
 import type { Viewpoint } from "@/scene/types";
 import type { Id } from "../../convex/_generated/dataModel";
 const MOST_BYTES = 4 * 1024 * 1024,
   // About 1 MB of speech in the usual recorder formats, well under the limit.
   MOST_SECONDS = 180;
+
+/** What is happening to a recording, where that is worth a line. */
+const progressOf: Record<string, string> = {
+  queued: "Waiting to be written down.",
+  submitting: "Being written down.",
+  processing: "Being written down.",
+  failed: "This could not be written down.",
+  blocked: "Writing this down was stopped.",
+};
 
 /** Records from the microphone in the browser. Nothing is sent until it stops. */
 function Recorder({
@@ -36,8 +46,8 @@ function Recorder({
   if (typeof MediaRecorder === "undefined") return null;
   if (seconds !== null)
     return (
-      <button className="primary recording" onClick={() => recorder.current?.stop()}>
-        Stop and save ({Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")})
+      <button className="primary" onClick={() => recorder.current?.stop()}>
+        Stop and save, {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
       </button>
     );
   return (
@@ -65,7 +75,7 @@ function Recorder({
         setSeconds(0);
       }}
     >
-      Record a memory
+      Record
     </button>
   );
 }
@@ -95,7 +105,7 @@ export default function VoiceNotes({
     }
     const viewpoint = capture();
     if (!viewpoint) {
-      setMessage("Choose a point in the room first.");
+      setMessage("Click a spot in the room first.");
       return;
     }
     setBusy(true);
@@ -107,134 +117,152 @@ export default function VoiceNotes({
         mime,
         name,
       });
-      setMessage("Original recording saved.");
+      setMessage("Recording saved.");
     } catch (error) {
       if (!(error instanceof ConvexError))
         reportFailure("upload.failed", "save");
       setMessage(
-        "Could not save this recording. Check file type and room access.",
+        "Could not save this recording. Choose an MP3, WAV, M4A, OGG or WebM file.",
       );
     } finally {
       setBusy(false);
     }
   }
   return (
-    <details className="history">
-      <summary>Voice recordings</summary>
-      <p>
-        Say what you remember at this spot, or choose an audio file. It is kept privately in your room. Transcription shares a
-        recording with AssemblyAI only when you choose it.
+    <section className="arrivals">
+      <h3>Recordings</h3>
+      <p className="hint">
+        Say what you remember here, or add an audio file under 4 MB. Only people
+        in this room can listen.
       </p>
-      <label>
-        Audio file under 4 MB
-        <input
-          type="file"
+      <div className="actions">
+        <Recorder
           disabled={busy}
-          accept="audio/mpeg,audio/wav,audio/mp4,audio/ogg,audio/webm"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            e.target.value = "";
-            if (file) void save(file, file.type, file.name);
-          }}
+          onDone={(blob) =>
+            save(blob, blob.type, `Recording ${new Date().toLocaleString()}`)
+          }
+          onProblem={setMessage}
         />
-      </label>
-      <Recorder disabled={busy} onDone={(blob) => save(blob, blob.type, `Recording ${new Date().toLocaleString()}`)} onProblem={setMessage} />
-      {!records?.configured && (
-        <p>
-          Transcription needs the free AssemblyAI account setup. Original
-          recordings remain available.
-        </p>
-      )}
-      <ul>
-        {records?.items.map((record) => (
-          <li key={record._id}>
-            <p>{record.name}</p>
-            {record.camera && record.target && record.position && (
-              <button
-                onClick={() =>
-                  focus({
-                    camera: record.camera!,
-                    target: record.target!,
-                    position: record.position!,
-                  })
-                }
-              >
-                Go to recording
-              </button>
-            )}
-            <audio
-              controls
-              preload="none"
-              src={`/api/recordings/${record._id}`}
-              aria-label={record.name}
-            />
-            <p>{record.status}</p>
-            {record.error && <p>{record.error}</p>}
-            {record.author === user?.id &&
-              records.configured &&
-              ["stored", "blocked"].includes(record.status) && (
-                <button
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      await transcribe({ id: record._id, consent: true });
-                      setMessage("Approved for transcription.");
-                    } catch {
-                      setMessage(
-                        "Transcription cannot start. Check the account or previous operation.",
-                      );
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  {record.status === "stored"
-                    ? "Send to AssemblyAI for transcription"
-                    : "Resume transcription"}
-                </button>
-              )}
-            {record.originalTranscript !== undefined && (
-              <>
-                <details>
-                  <summary>Original transcript</summary>
-                  <p>{record.originalTranscript}</p>
-                </details>
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    const text = String(
-                      new FormData(e.currentTarget).get("text") ?? "",
-                    );
-                    try {
-                      await edit({ id: record._id, text });
-                      setMessage(
-                        "Transcript correction saved. Original preserved.",
-                      );
-                    } catch {
-                      setMessage("Could not save transcript correction.");
-                    }
-                  }}
-                >
-                  <label>
-                    Editable transcript
-                    <textarea
-                      key={record.editedTranscript ?? record.originalTranscript}
-                      name="text"
-                      maxLength={20000}
-                      defaultValue={
-                        record.editedTranscript ?? record.originalTranscript
-                      }
-                    />
-                  </label>
-                  <button>Save transcript correction</button>
-                </form>
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
+        <FileButton
+          label="Audio file under 4 MB"
+          accept="audio/mpeg,audio/wav,audio/mp4,audio/ogg,audio/webm"
+          disabled={busy}
+          onChoose={([file]) => void save(file, file.type, file.name)}
+        >
+          Add an audio file
+        </FileButton>
+      </div>
       <p role="status">{message}</p>
-    </details>
+      {!!records?.items.length && (
+        <>
+          {!records.configured && (
+            <p className="hint">
+              Recordings cannot be turned into text in this copy yet.
+            </p>
+          )}
+          <ul>
+            {records.items.map((record) => (
+              <li key={record._id}>
+                <div className="arrival">
+                  <h4>{record.name}</h4>
+                  {record.camera && record.target && record.position && (
+                    <button
+                      className="quiet"
+                      onClick={() =>
+                        focus({
+                          camera: record.camera!,
+                          target: record.target!,
+                          position: record.position!,
+                        })
+                      }
+                    >
+                      Go there
+                    </button>
+                  )}
+                </div>
+                <audio
+                  controls
+                  preload="none"
+                  src={`/api/recordings/${record._id}`}
+                  aria-label={record.name}
+                />
+                {progressOf[record.status] && (
+                  <p className="hint">{progressOf[record.status]}</p>
+                )}
+                {record.error && <p className="problem">{record.error}</p>}
+                {record.originalTranscript !== undefined && (
+                  <Transcript
+                    key={record.editedTranscript ?? record.originalTranscript}
+                    original={record.originalTranscript}
+                    text={record.editedTranscript ?? record.originalTranscript}
+                    onSave={async (text) => {
+                      try {
+                        await edit({ id: record._id, text });
+                        setMessage("Your wording is saved.");
+                      } catch {
+                        setMessage("Could not save your wording.");
+                      }
+                    }}
+                  />
+                )}
+                  {record.author === user?.id &&
+                    records.configured &&
+                    ["stored", "blocked"].includes(record.status) && (
+                      <button
+                        disabled={busy}
+                        onClick={async () => {
+                          setBusy(true);
+                          try {
+                            await transcribe({ id: record._id, consent: true });
+                            setMessage("Sent to be written down.");
+                          } catch {
+                            setMessage(
+                              "This recording could not be sent. Try again later.",
+                            );
+                          } finally {
+                            setBusy(false);
+                          }
+                        }}
+                      >
+                        {record.status === "stored"
+                          ? "Send to AssemblyAI for text"
+                          : "Try again with AssemblyAI"}
+                      </button>
+                    )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
+
+/** What was said, which people can put right. The first version stays readable. */
+function Transcript({
+  original,
+  text,
+  onSave,
+}: {
+  original: string;
+  text: string;
+  onSave: (text: string) => Promise<void>;
+}) {
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void onSave(String(new FormData(e.currentTarget).get("text") ?? ""));
+      }}
+    >
+      <label>
+        What was said
+        <textarea name="text" maxLength={20000} defaultValue={text} />
+      </label>
+      {original !== text && (
+        <p className="hint">First written down as: {original}</p>
+      )}
+      <button>Save wording</button>
+    </form>
   );
 }

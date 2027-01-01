@@ -1,8 +1,9 @@
 "use client";
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { stageText } from "@/lib/photo-room";
 import { takenAt } from "../capture/taken-at";
+import FileButton from "../file-button";
+import Thumbnail from "../thumbnail";
 import { oldestFirst } from "../timeline/eras";
 import {
   MOST_PHOTO_ROOMS,
@@ -26,11 +27,10 @@ async function yearIn(photo: File) {
  * the same room at different times, so each is asked for its year first.
  */
 export default function PhotoDrop() {
-  const { openPanel, photoRooms } = useRoomState();
+  const { panel, openPanel, photoRooms } = useRoomState();
   const { rooms, waiting, building, add, build, show } = photoRooms;
   const [problem, setProblem] = useState("");
   const [over, setOver] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
   const count = rooms.length + waiting.length;
   const working = !!building;
 
@@ -65,27 +65,77 @@ export default function PhotoDrop() {
     );
   }
 
+  const choose = (words: string, className?: string) => (
+    <FileButton
+      className={className}
+      label="Choose photos of a room"
+      accept="image/*"
+      multiple
+      disabled={working}
+      onChoose={(chosen) => void take(chosen)}
+    >
+      {words}
+    </FileButton>
+  );
+  const dropped = useEffectEvent((photos: File[]) => void take(photos));
+  const shown = panel === "scenes";
+  // Photos can be dropped anywhere in the window while the panel is open.
+  useEffect(() => {
+    if (!shown) return;
+    const holdsFiles = (e: DragEvent) =>
+      !!e.dataTransfer?.types.includes("Files");
+    const drag = (e: DragEvent) => {
+      if (!holdsFiles(e)) return;
+      e.preventDefault();
+      setOver(true);
+    };
+    const leave = (e: DragEvent) => {
+      if (!e.relatedTarget) setOver(false);
+    };
+    const drop = (e: DragEvent) => {
+      if (!holdsFiles(e)) return;
+      e.preventDefault();
+      setOver(false);
+      dropped(Array.from(e.dataTransfer!.files));
+    };
+    addEventListener("dragover", drag);
+    addEventListener("dragleave", leave);
+    addEventListener("drop", drop);
+    return () => {
+      setOver(false);
+      removeEventListener("dragover", drag);
+      removeEventListener("dragleave", leave);
+      removeEventListener("drop", drop);
+    };
+  }, [shown]);
+
   return (
-    <div className="photo-drop">
-      {count > 0 && (
+    <section className="photo-drop" data-over={over}>
+      {count > 0 ? (
         <form
           onSubmit={(e) => {
             e.preventDefault();
             void make(waiting);
           }}
         >
+          <h3>
+            {waiting.length
+              ? "When did the room look like this?"
+              : "Rooms from your photos"}
+          </h3>
+          {waiting.length > 0 && (
+            <p className="hint">
+              A guess is fine. On a scanned print, check the year: the file may
+              hold the date of the scan.
+            </p>
+          )}
           <ul className="photo-years">
             {[...oldestFirst(rooms), ...waiting].map((item) => (
               <PhotoYear key={item.id} item={item} required={count > 1} />
             ))}
           </ul>
-          {waiting.length > 0 && (
-            <>
-              <p className="hint">
-                When did the room look like this? A guess is fine. Check the
-                year on scanned prints, because a file often has the date of the
-                scan.
-              </p>
+          <div className="actions">
+            {waiting.length > 0 && (
               <button className="primary" disabled={working}>
                 {working
                   ? `Building ${building.number} of ${building.of}…`
@@ -93,70 +143,40 @@ export default function PhotoDrop() {
                     ? "Build this room"
                     : `Build ${waiting.length} rooms`}
               </button>
-            </>
-          )}
+            )}
+            {choose("Add photos")}
+          </div>
         </form>
+      ) : (
+        <>
+          <p>
+            One photo is enough. If you have the same room in other years, add
+            those too and move between them.
+          </p>
+          <div className="actions">
+            {choose("Choose photos", "primary")}
+            <span className="hint drop-hint">or drop them here</span>
+          </div>
+        </>
       )}
       {building && (
-        <>
+        <div>
+          <progress aria-label="Making your room" />
           <p role="status" className="hint">
             {stageText[building.stage]}
           </p>
-          <progress aria-label="Making your room" />
-        </>
+        </div>
       )}
-      <button
-        type="button"
-        className="drop-zone"
-        data-over={over}
-        data-more={count > 0}
-        disabled={working}
-        onClick={() => input.current?.click()}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          void take(Array.from(e.dataTransfer.files));
-        }}
-      >
-        <strong>
-          {count
-            ? "Add the same room in another year"
-            : "Choose photos of a room"}
-        </strong>
-        <span>
-          {count
-            ? "Then move between the years."
-            : "One old picture is enough. Add the same room in other years to move through time."}
-        </span>
-      </button>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        multiple
-        aria-label="Choose photos of a room"
-        hidden
-        onChange={(e) => {
-          const chosen = Array.from(e.target.files ?? []);
-          e.target.value = "";
-          void take(chosen);
-        }}
-      />
       {problem && (
         <p role="alert" className="problem">
           {problem}
         </p>
       )}
       <p className="hint">
-        Building happens on this device. A photo is only sent when you keep its
-        room. Parts the camera never saw stay dark.
+        Rooms are built on this device. A photo is only sent if you save its
+        room.
       </p>
-    </div>
+    </section>
   );
 }
 
@@ -244,20 +264,5 @@ function PhotoYear({
         )}
       </div>
     </li>
-  );
-}
-
-function Thumbnail({ photo }: { photo: File }) {
-  const [url, setUrl] = useState("");
-  useEffect(() => {
-    const made = URL.createObjectURL(photo);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- An address must be made and freed together.
-    setUrl(made);
-    return () => URL.revokeObjectURL(made);
-  }, [photo]);
-  return url ? (
-    <Image unoptimized src={url} alt={photo.name} width={96} height={72} />
-  ) : (
-    <span className="thumbnail" />
   );
 }

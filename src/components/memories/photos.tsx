@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_PHOTOS_PER_MEMORY } from "../../../convex/lib/files";
+import FileButton from "../file-button";
 import { sendFile, tooLarge, type GetToken } from "../scenes/files";
 
 /** Sends photos one after the other, exactly as they are. */
@@ -32,27 +33,23 @@ export function ChoosePhotos({
   children: ReactNode;
 }) {
   return (
-    <label className="button quiet choose-photos" data-disabled={disabled}>
+    <FileButton
+      className="quiet"
+      label="Add a photo"
+      accept="image/jpeg,image/png"
+      multiple
+      disabled={disabled}
+      onChoose={(chosen) => {
+        const problem =
+          already + chosen.length > MAX_PHOTOS_PER_MEMORY
+            ? `A memory can hold ${MAX_PHOTOS_PER_MEMORY} photos.`
+            : (chosen.map((file) => tooLarge("photo", file)).find(Boolean) ??
+              "");
+        onProblem(problem);
+        if (!problem) onChoose(chosen);
+      }}
+    >
       {children}
-      <input
-        type="file"
-        accept="image/jpeg,image/png"
-        multiple
-        disabled={disabled}
-        onChange={(e) => {
-          const chosen = Array.from(e.target.files ?? []);
-          // Choosing the same file again must count as a change.
-          e.target.value = "";
-          if (!chosen.length) return;
-          const problem =
-            already + chosen.length > MAX_PHOTOS_PER_MEMORY
-              ? `A memory can hold ${MAX_PHOTOS_PER_MEMORY} photos.`
-              : (chosen.map((file) => tooLarge("photo", file)).find(Boolean) ??
-                "");
-          onProblem(problem);
-          if (!problem) onChoose(chosen);
-        }}
-      />
-    </label>
+    </FileButton>
   );
 }

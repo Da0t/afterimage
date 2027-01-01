@@ -5,6 +5,7 @@ import type { Finding, PhotoFacts } from "../../../convex/lib/capture";
 import { MOST_PHOTOS } from "../../../convex/lib/capture";
 import type { Id } from "../../../convex/_generated/dataModel";
 import Disclosure from "../disclosure";
+import { FileRow } from "../file-button";
 import { BackendEnabled } from "../providers";
 import PanelBoundary from "../room/panel-boundary";
 import { useRoom } from "../room/room-context";
@@ -85,23 +86,24 @@ function CheckPhotos({ workspaceId }: { workspaceId?: Id<"workspaces"> }) {
         }}
       >
         <p className="hint">
-          Finds sets that are too small, repeats, blurry photos and photos from
-          different times. The photos stay on this device. Their names, dates
-          and measurements are kept in the room for people who can add to it.
+          Finds blurry photos, repeats and gaps before you build. The photos
+          stay on this device. The room keeps their names, dates and
+          measurements for people who can add to it.
         </p>
-        <label className="upload">
-          Photos of one room
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"
-            multiple
-            required
-            onChange={(e) => {
-              setFiles(Array.from(e.target.files ?? []));
-              setAnswer(null);
-            }}
-          />
-        </label>
+        <FileRow
+          label="Photos of one room"
+          title="Photos of one room"
+          note={files.length > 0 && `${files.length} chosen`}
+          accept="image/jpeg,image/png,image/heic,image/heif,.heic,.heif"
+          multiple
+          required
+          onChoose={(chosen) => {
+            setFiles(chosen);
+            setAnswer(null);
+          }}
+        >
+          {files.length ? "Change" : "Choose"}
+        </FileRow>
         <label>
           When they were taken
           <input

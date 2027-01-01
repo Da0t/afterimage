@@ -38,7 +38,7 @@ Sharing and dated scene switching are now implemented in code. Historical geomet
 
 ## Keep and share a room
 
-Open a scene and choose **Keep it in the room** to save a dated version with up to ten source photos. Kept files use authenticated Convex HTTP actions and per-request membership checks. Current limits are 20 MB per stored scene, 10 MB per photo and 200 MB per room; these app limits do not guarantee staying within provider transfer allowances. Each dated scene has its own memories. The year line selects between them. Opening a file for a local preview is separate from explicitly uploading it.
+Open a scene file under **Photo to room** and choose **Keep it in the room** to save a dated version with up to ten source photos. Kept files use authenticated Convex HTTP actions and per-request membership checks. Current limits are 20 MB per stored scene, 10 MB per photo and 200 MB per room; these app limits do not guarantee staying within provider transfer allowances. Each dated scene has its own memories. The year line selects between them. Opening a file for a local preview is separate from explicitly uploading it.
 
 Under **People in**, the owner can create a single-use invitation link (valid seven days), change editor/viewer roles, cancel unused links and remove members. Names are chosen by members. Share the link yourself; the app sends no invitation email. These merged flows still need live backend and real signed-in browser verification. Do not demonstrate two scene versions as real historical evidence unless their captures support that claim.
 

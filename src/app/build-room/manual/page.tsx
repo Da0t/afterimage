@@ -1,6 +1,7 @@
 "use client";
 import "../build-room.css";
 import Link from "next/link";
+import { FileRow } from "@/components/file-button";
 import { useRef, useState } from "react";
 import { reconstructionCommand, reconstructionReport, type ReconstructionReport } from "@/lib/reconstruction";
 
@@ -22,11 +23,10 @@ export default function BuildRoom() {
     catch { setCopied("Copy was unavailable. Select the command and copy it manually."); }
   }
   return (
-    <main className="build-room">
+    <main className="build-room build-steps">
       <header><strong>Afterimage</strong><Link href="/">Back to the room</Link></header>
       <h1>Build a room from photos</h1>
-      <p className="lead">Use overlapping photos of one place, then bring the measured scene into your room.</p>
-      <p>This runs on your computer, outside the browser. Photos and folder paths stay on this device. No paid service or model key is needed.</p>
+      <p>These steps run on your computer in Terminal. Photos and folder paths stay on it.</p>
 
       <section aria-labelledby="prepare-photos">
         <h2 id="prepare-photos">1. Choose one room</h2>
@@ -54,9 +54,7 @@ export default function BuildRoom() {
       <section aria-labelledby="check-result">
         <h2 id="check-result">3. Check what was built</h2>
         <p>Open the generated report.json here to see the outcome. The file is read locally and is not saved or uploaded.</p>
-        <label className="upload">Choose reconstruction report<input type="file" accept=".json,application/json" onChange={async (event) => {
-          const file = event.target.files?.[0]; event.target.value = "";
-          if (!file) return;
+        <FileRow title="report.json" label="Choose reconstruction report" note="Under 500 KB" accept=".json,application/json" onChoose={async ([file]) => {
           const ticket = ++reportRead.current;
           setProblem(""); setReport(null);
           try {
@@ -67,7 +65,7 @@ export default function BuildRoom() {
             if (ticket === reportRead.current)
               setProblem("Choose the report.json written by the local builder, under 500 KB.");
           }
-        }} /></label>
+        }}>Choose</FileRow>
         {problem && <p role="alert">{problem}</p>}
         {report && <div className="build-report" role="region" aria-label="Reconstruction result">
           <h3>{report.summary.usedPhotos} of {report.summary.totalPhotos} photos placed</h3>
@@ -83,7 +81,7 @@ export default function BuildRoom() {
       </section>
       <section aria-labelledby="open-result">
         <h2 id="open-result">4. Bring it into Afterimage</h2>
-        <p>Return to your room and choose <strong>Open a scene</strong>. Select <strong>room.spz and view.json together</strong>. If splat training failed, open <strong>room.room.json</strong> for the sparse measured points. Open one scene at a time.</p>
+        <p>Return to your room, press <strong>Photo to room</strong> and open <strong>Open a scene file</strong>. Select <strong>room.spz and view.json together</strong>. If splat training failed, open <strong>room.room.json</strong> for the sparse measured points. Open one scene at a time.</p>
         <p>Previewing stays on this device. To keep the scene and add memories, sign in, save it in your room with its approximate date, then attach a memory to a view. Keeping it is a separate private upload.</p>
         <Link href="/">Return to the room</Link>
       </section>

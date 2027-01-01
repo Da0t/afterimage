@@ -26,6 +26,10 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - **The scan is credited on screen.** Its license requires that. See scripts/room-scan/README.md.
 - One accent, peach, for the main action and the memory in view. Everything else is neutral. The only gradients keep words readable over the room.
 - Instrument Sans for everything. It is bundled, so pages request nothing from a font service.
+- **Choosing a file is a button, never a dashed box.** What it is stands on the left and the button on the right, through `FileButton` and `FileRow` in `src/components/file-button.tsx`. The browser's own field, with "No file chosen", is never shown. Photos can be dropped anywhere while the photo panel is open.
+- **One sentence per choice at most.** It says what fits or where the file goes, and is not said twice on one screen.
+- **Words keep their distance from edges**: 32px inside a panel (24px on phones), 16px inside a field.
+- **Recordings and messages from family stand under the written memories**, in Find a memory, because they are memories too.
 - Spacing and control sizes are multiples of 4px. Hover changes take 150ms, moving to a memory 900ms.
 
 ## Before signing in

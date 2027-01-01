@@ -14,6 +14,8 @@ import {
 import SaveAfterSignIn from "../visitor/save-after-sign-in";
 import { reasonFor } from "../scenes/keep-scene";
 import { usePhotoEras } from "../room/photo-eras";
+import Integrations from "../room/integrations";
+import PanelBoundary from "../room/panel-boundary";
 import SidePanel from "../room/side-panel";
 import { erasOf } from "../timeline/eras";
 import AboutMemory from "./about-memory";
@@ -448,6 +450,9 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
             Search by meaning is {find.canAsk ? "on" : "off"}
           </button>
         )}
+        <PanelBoundary title="Recordings">
+          <Integrations />
+        </PanelBoundary>
       </SidePanel>
     </>
   );

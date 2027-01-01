@@ -18,17 +18,13 @@ export default function ContributionInbox({
   const [code, setCode] = useState(""),
     [message, setMessage] = useState("");
   return (
-    <details className="history">
-      <summary>Family contributions</summary>
-      <p>
-        Paired iMessage text contributions arrive here for review. No messages
-        are sent automatically.
+    <section className="arrivals">
+      <h3>Messages from family</h3>
+      <p className="hint">
+        Texts sent to this room by iMessage wait here until someone places them.
       </p>
       {!state?.configured && (
-        <p>
-          Free Photon project and webhook setup are required. Photo and audio
-          intake are not connected yet.
-        </p>
+        <p className="hint">iMessage is not connected in this copy yet.</p>
       )}
       {state?.configured && state.owner && (
         <button
@@ -36,28 +32,31 @@ export default function ContributionInbox({
             try {
               setCode(await pair(room));
             } catch {
-              setMessage("Could not create pairing code.");
+              setMessage("Could not make a code.");
             }
           }}
         >
-          Create pairing code
+          Connect a phone
         </button>
       )}
       {code && (
         <p>
-          Send <code>AFTERIMAGE {code}</code> to your configured Photon iMessage
-          destination within 10 minutes.
+          From that phone, text <code>AFTERIMAGE {code}</code> to this room’s
+          iMessage number within 10 minutes.
         </p>
       )}
-      <ul>
+      <ul className="phones">
         {state?.pairs
           .filter((pair) => pair.active && pair.versionId === room.versionId)
           .map((pair) => (
             <li key={pair._id}>
-              <p>Paired contributor</p>
+              <p>A connected phone</p>
               {state.owner && (
-                <button onClick={() => void unpair({ id: pair._id })}>
-                  Remove pairing
+                <button
+                  className="quiet"
+                  onClick={() => void unpair({ id: pair._id })}
+                >
+                  Disconnect
                 </button>
               )}
             </li>
@@ -66,10 +65,14 @@ export default function ContributionInbox({
       <ul>
         {state?.items.map((item) => (
           <li key={item._id}>
-            <p>{item.originalText}</p>
-            <small>
-              Original contribution sent {item.sentAt}. {item.status}
-            </small>
+            {/* Someone who can add it gets the same words in the field below. */}
+            {!(item.status === "pending" && state.editor) && (
+              <p>{item.originalText}</p>
+            )}
+            <p className="hint">
+              Sent {item.sentAt}
+              {item.status !== "pending" && `, ${item.status}`}
+            </p>
             {item.status === "pending" && state.editor && (
               <form
                 onSubmit={async (e) => {
@@ -77,7 +80,7 @@ export default function ContributionInbox({
                   const form = new FormData(e.currentTarget),
                     view = capture();
                   if (!view) {
-                    setMessage("Choose a point in the room study first.");
+                    setMessage("Click a spot in the room first.");
                     return;
                   }
                   try {
@@ -89,15 +92,15 @@ export default function ContributionInbox({
                       ...view,
                     });
                     setMessage(
-                      "Contribution approved at this viewpoint. Original preserved.",
+                      "Added to the room. The message stays as it was sent.",
                     );
                   } catch {
-                    setMessage("Could not approve contribution.");
+                    setMessage("Could not add this message.");
                   }
                 }}
               >
                 <label>
-                  Memory text
+                  What the memory says
                   <textarea
                     required
                     maxLength={2000}
@@ -109,16 +112,18 @@ export default function ContributionInbox({
                   />
                 </label>
                 <label>
-                  Memory date
+                  When was it?
                   <input
                     name="date"
                     maxLength={100}
-                    placeholder="Approximate or unknown"
+                    placeholder="Summer 1998, or a guess"
                   />
                 </label>
-                <button>Approve here</button>
+                <div className="actions">
+                <button>Add at this view</button>
                 <button
                   type="button"
+                  className="quiet"
                   onClick={async () => {
                     try {
                       await review({
@@ -131,18 +136,19 @@ export default function ContributionInbox({
                         target: [],
                       });
                     } catch {
-                      setMessage("Could not reject contribution.");
+                      setMessage("Could not turn this message down.");
                     }
                   }}
                 >
-                  Reject
+                  Turn down
                 </button>
+                </div>
               </form>
             )}
           </li>
         ))}
       </ul>
       <p role="status">{message}</p>
-    </details>
+    </section>
   );
 }

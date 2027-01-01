@@ -319,9 +319,9 @@
   width: 400px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
   overflow: auto;
-  padding: 0 24px 24px;
+  padding: 0 32px 40px;
   background: var(--raised);
   border-left: 1px solid var(--line);
 }
@@ -339,20 +339,24 @@
   align-items: center;
   justify-content: space-between;
   min-height: 72px;
-  margin-right: -12px;
+  margin: 0 -12px -8px 0;
   background: var(--raised);
 }
 .panel :is(section, details form) {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
+  gap: 16px;
 }
-.panel :is(label, section > div) {
+.panel :is(label:not(.file-button), section > div) {
   width: 100%;
 }
-.panel > section + section {
-  padding-top: 8px;
+.panel > section + section,
+.panel > .rows + section,
+.panel > .scene-form + section,
+.panel > section + .scene-form {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
 }
 .panel details {
   margin-block: -8px;
@@ -391,7 +395,7 @@
   }
   .panel {
     width: 100%;
-    padding-inline: var(--margin);
+    padding-inline: 24px;
     border: 0;
   }
   .room > header {
@@ -424,84 +428,149 @@
     font-size: 0.8125rem;
   }
 }
-.room-integrations {
-  margin-top: 24px;
-}
-.room-integrations audio {
-  display: block;
-  width: 100%;
-  margin: 12px 0;
-}
-.room-integrations code {
-  overflow-wrap: anywhere;
-}
-.room-integrations form {
-  display: grid;
-  gap: 12px;
-  margin: 16px 0;
-}
-.room-integrations textarea,
-.room-integrations input {
-  display: block;
-  width: 100%;
-  font: inherit;
-}
-.room-integrations ul {
-  list-style: none;
-  padding: 0;
-}
-.room-integrations li {
-  padding: 12px 0;
-}
-.room-integrations label {
-  display: block;
-}
-
 /* One photo becomes a room: the first thing in the panel. */
-.photo-drop { display: grid; gap: 12px; }
-.drop-zone {
+.photo-drop form {
   display: grid;
-  gap: 6px;
-  justify-items: center;
+  gap: 16px;
   width: 100%;
-  min-height: 140px;
-  padding: 24px 16px;
-  border: 1px dashed var(--control);
-  border-radius: 12px;
-  background: var(--raised, transparent);
-  color: var(--text);
-  text-align: center;
-  cursor: pointer;
-  transition: border-color 150ms ease-out, background-color 150ms ease-out;
 }
-.drop-zone:is(:hover, [data-over="true"]) { border-color: var(--accent); }
-.drop-zone:disabled { cursor: progress; opacity: 1; }
-.drop-zone strong { font-size: 1.0625rem; font-weight: 600; }
-.drop-zone span { color: var(--soft); font-size: 0.9375rem; }
-.drop-zone[data-more="true"] { min-height: 88px; padding-block: 16px; }
-.photo-drop form { display: grid; gap: 12px; }
+.photo-drop h3 + .hint {
+  margin-top: -12px;
+}
+.panel:has(.photo-drop[data-over="true"]) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.photo-drop[data-over="true"] .drop-hint {
+  color: var(--accent);
+}
+.drop-hint {
+  margin-left: 8px;
+}
+@media (pointer: coarse) {
+  .drop-hint {
+    display: none;
+  }
+}
+.photo-drop > div:has(progress) {
+  display: grid;
+  gap: 8px;
+}
 .photo-years li {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr);
-  gap: 4px 16px;
-  padding: 12px 0;
+  gap: 20px;
+  padding: 16px 0;
+}
+.photo-years li + li {
   border-top: 1px solid var(--line);
 }
-.photo-years :is(img, .thumbnail) {
-  width: 96px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: 4px;
-  background: var(--hover);
+.photo-years .thumbnail {
+  height: 84px;
 }
-.photo-years li > div:last-child { grid-column: 2; }
-.photo-years .actions { gap: 4px; margin-top: 4px; }
-.photo-years .actions > .quiet:first-child { margin-left: -12px; }
-.photo-years .here { margin-right: 8px; color: var(--text); font-size: 0.9375rem; font-weight: 500; }
-.photo-drop progress { width: 100%; height: 6px; accent-color: var(--accent); }
-.more-tools { margin-top: 8px; }
-.more-tools summary { cursor: pointer; color: var(--soft); }
-.more-tools[open] summary { margin-bottom: 12px; }
+.photo-years .actions {
+  gap: 4px;
+}
+.photo-years .actions > .quiet:first-child {
+  margin-left: -12px;
+}
+.photo-years .here {
+  margin-right: 8px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.photo-years p {
+  margin: 8px 0;
+}
+.scene-now:not(:has(> :not(:empty))) {
+  display: none;
+}
+
+.scene-now:not(:has(> :not(:empty))) + .photo-drop {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Less common tools. Each opens in place. */
+.rows > * {
+  border-top: 1px solid var(--line);
+}
+.rows > :last-child {
+  border-bottom: 1px solid var(--line);
+}
+.panel .rows details {
+  margin-block: 0;
+}
+.rows > details > summary {
+  min-height: 56px;
+  line-height: 56px;
+}
+.rows > details > summary:hover {
+  color: var(--accent-bright);
+}
+.rows > details > :not(summary) {
+  margin-bottom: 24px;
+}
+.rows > section {
+  padding-block: 24px;
+}
+
+/* Memories that come in as sound or as a message. */
+.panel > .arrivals {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.arrivals h3 + .hint {
+  margin-top: -8px;
+}
+.arrivals ul {
+  width: 100%;
+}
+.arrivals li {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.arrival {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+.arrival .quiet,
+.phones .quiet {
+  margin-right: -12px;
+}
+.arrivals h4 {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.arrivals audio {
+  display: block;
+  width: 100%;
+  height: 40px;
+}
+.arrivals form {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  width: 100%;
+}
+.arrivals textarea {
+  min-height: 96px;
+}
+.arrivals .actions > .quiet:first-child {
+  margin-left: -12px;
+}
+.arrivals .phones li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+}
 
 /* A room opened from a read-only link. */
 .shared-room .shared-memory {

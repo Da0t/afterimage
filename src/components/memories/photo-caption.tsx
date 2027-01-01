@@ -34,10 +34,9 @@ export default function PhotoCaption({
         {rooms.length > 1
           ? "Slide along the years to see the room change."
           : "Drag to look around."}{" "}
-        The dark gaps are places the camera never saw.
-        {canKeep
-          ? " Keep it to leave memories in it and share it with family."
-          : " Add a memory on the exact spot where it happened."}
+        Dark gaps are places the camera never saw.
+        {canKeep &&
+          " Keep it to leave memories in it and share it with family."}
       </p>
       {!date && (
         <AskYear key={made.id} onYear={(date) => setDate(made.id, date)} />
