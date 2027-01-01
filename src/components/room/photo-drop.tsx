@@ -153,8 +153,8 @@ export default function PhotoDrop() {
         </p>
       )}
       <p className="hint">
-        Building happens on this device, and your photos are not sent anywhere.
-        Parts the camera never saw stay dark.
+        Building happens on this device. A photo is only sent when you keep its
+        room. Parts the camera never saw stay dark.
       </p>
     </div>
   );

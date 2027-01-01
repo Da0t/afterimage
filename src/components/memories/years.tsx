@@ -116,7 +116,7 @@ export default function Years({
         </ol>
       )}
       {entries.length === 0 && eras.length > 1 && (
-        <div className="steps" data-between="eras">
+        <div className="steps">
           <button
             className="quiet step"
             aria-label="Earlier room"

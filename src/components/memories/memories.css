@@ -422,6 +422,9 @@ ul.reference-photos .actions {
   padding: 0;
   color: var(--text);
 }
+.step:disabled {
+  opacity: 0.4;
+}
 
 /* The list, in the panel. Years line up, so it reads as a sequence. */
 .find {
@@ -525,7 +528,7 @@ ul.reference-photos .actions {
 }
 @media (max-width: 480px) {
   /* The scans need the width more than the arrows do. */
-  .years[data-eras="true"] .steps:not([data-between="eras"]) {
+  .years[data-eras="true"] .steps {
     display: none;
   }
   .years > .primary span {
