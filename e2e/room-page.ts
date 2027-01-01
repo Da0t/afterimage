@@ -98,8 +98,9 @@ export async function difference(
 }
 
 /** Opens the folded tools under the photo picker: scene files, reference photos and photo checks. */
-export const moreTools = async (page: Page) => {
-  const more = page.locator("details.more-tools");
-  if (!(await more.evaluate((element) => (element as HTMLDetailsElement).open)))
-    await page.locator("details.more-tools > summary").click();
-};
+export const moreTools = (page: Page) =>
+  page
+    .locator("#scenes .rows details")
+    .evaluateAll((tools) =>
+      tools.forEach((tool) => ((tool as HTMLDetailsElement).open = true)),
+    );

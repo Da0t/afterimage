@@ -3,11 +3,10 @@ import "./room.css";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { OpenOptions } from "@/scene/types";
 import { useScene } from "@/scene/use-scene";
-import Integrations from "./integrations";
 import Memories from "../memories";
 import ExampleMemories from "../memories/example-memories";
 import { BackendEnabled } from "../providers";
-import Scenes from "../scenes";
+import Scenes, { KeepOpenScene } from "../scenes";
 import Sharing from "../sharing";
 import Timeline from "../timeline";
 import { BeginVisit, BeginVisitOrStay } from "../visitor/begin";
@@ -230,11 +229,18 @@ export default function Room() {
         ) : (
           <ExampleMemories />
         )}
-        <SceneTools>
+        <SceneTools
+          keep={
+            backendEnabled && (
+              <PanelBoundary title="Keeping this scene">
+                <KeepOpenScene />
+              </PanelBoundary>
+            )
+          }
+        >
           {backendEnabled && (
             <PanelBoundary title="Saved scenes">
               <Scenes />
-              <Integrations />
             </PanelBoundary>
           )}
         </SceneTools>

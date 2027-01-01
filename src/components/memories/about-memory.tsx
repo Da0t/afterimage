@@ -120,7 +120,7 @@ function Photos({
   const { photos, can } = detail;
   return (
     <section>
-      <h3>Original photos</h3>
+      <h3>Photos</h3>
       {photos.length > 0 ? (
         <ul className="reference-photos">
           {photos.map((photo) => (
@@ -149,7 +149,7 @@ function Photos({
           ))}
         </ul>
       ) : (
-        <p className="hint">No photo stands behind this memory yet.</p>
+        !can.correct && <p className="hint">No photos yet.</p>
       )}
       {can.correct ? (
         <ChoosePhotos

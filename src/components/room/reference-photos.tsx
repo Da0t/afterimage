@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { FileRow } from "../file-button";
 import { useRoomState } from "./room-context";
 
 /** Local previews only. Nothing is uploaded and the room does not change. */
@@ -34,24 +35,16 @@ export default function ReferencePhotos() {
     setError("");
   }
   return (
-    <section>
-      <label className="upload">
-        Reference photos
-        <input
-          type="file"
-          accept="image/jpeg,image/png"
-          multiple
-          onChange={(e) => {
-            const files = Array.from(e.target.files ?? []);
-            e.target.value = "";
-            choose(files);
-          }}
-        />
-      </label>
-      <p className="hint">
-        Up to three, to compare with the room beside them. They stay on this
-        device and do not change the room.
-      </p>
+    <>
+      <FileRow
+        label="Reference photos"
+        note="Up to 3, shown here beside the room. They stay on this device."
+        accept="image/jpeg,image/png"
+        multiple
+        onChoose={choose}
+      >
+        Choose
+      </FileRow>
       {photos.length > 0 && (
         <div className="reference-photos">
           {photos.map((photo) => (
@@ -69,6 +62,6 @@ export default function ReferencePhotos() {
           <button onClick={() => setPhotos([])}>Clear reference photos</button>
         </div>
       )}
-    </section>
+    </>
   );
 }

@@ -3,8 +3,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
+  gap: 20px;
   width: 100%;
+}
+.scene-form h3 + .hint {
+  margin-top: -12px;
 }
 .kept-scenes {
   width: 100%;

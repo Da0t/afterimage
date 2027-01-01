@@ -7,6 +7,7 @@ import { useAccessToken } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
 import { MAX_PHOTOS_PER_SCENE } from "../../../convex/lib/files";
+import { FileRow } from "../file-button";
 import { useRoomState } from "../room/room-context";
 import { FileProblem, sendFile, sizeOf, tooLarge } from "./files";
 
@@ -112,7 +113,8 @@ export default function KeepScene({
     >
       <h3>Keep this scene in the room</h3>
       <p className="hint">
-        Then you can write memories in it. Only people in this room can open it.
+        Memories can be written in it then. Only people in this room can open
+        it.
       </p>
       <label>
         When did the room look like this?
@@ -125,7 +127,7 @@ export default function KeepScene({
         />
       </label>
       <label>
-        A name, if it has one
+        Name (optional)
         <input
           maxLength={100}
           value={name}
@@ -134,7 +136,7 @@ export default function KeepScene({
         />
       </label>
       <label>
-        How it was made, if you know
+        How it was made (optional)
         <input
           maxLength={200}
           value={made}
@@ -142,29 +144,29 @@ export default function KeepScene({
           placeholder="Scanned with a phone"
         />
       </label>
-      <label className="upload">
-        Photos it was made from
-        <input
-          type="file"
-          accept="image/jpeg,image/png"
-          multiple
-          onChange={(e) => {
-            const chosen = Array.from(e.target.files ?? []);
-            const large = chosen.map((photo) => tooLarge("photo", photo));
-            const wrong =
-              chosen.length > MAX_PHOTOS_PER_SCENE
-                ? `Choose up to ${MAX_PHOTOS_PER_SCENE} photos.`
-                : large.find(Boolean);
-            setProblem(wrong ?? "");
-            setPhotos(wrong ? [] : chosen);
-            if (wrong) e.target.value = "";
-          }}
-        />
-      </label>
-      <p className="hint">
-        Optional, up to {MAX_PHOTOS_PER_SCENE}. They are kept exactly as they
-        are, so people can compare them with the scene.
-      </p>
+      <FileRow
+        label="Photos it was made from"
+        title="Photos it was made from"
+        note={
+          photos.length
+            ? `${photos.length} chosen`
+            : `Optional, up to ${MAX_PHOTOS_PER_SCENE}. Kept as they are.`
+        }
+        accept="image/jpeg,image/png"
+        multiple
+        disabled={!!sending}
+        onChoose={(chosen) => {
+          const large = chosen.map((photo) => tooLarge("photo", photo));
+          const wrong =
+            chosen.length > MAX_PHOTOS_PER_SCENE
+              ? `Choose up to ${MAX_PHOTOS_PER_SCENE} photos.`
+              : large.find(Boolean);
+          setProblem(wrong ?? "");
+          setPhotos(wrong ? [] : chosen);
+        }}
+      >
+        {photos.length ? "Change" : "Choose"}
+      </FileRow>
       {problem && (
         <p role="alert" className="problem">
           {problem}

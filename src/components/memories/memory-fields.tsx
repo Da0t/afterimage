@@ -1,5 +1,6 @@
 "use client";
 import type { FormEvent, ReactNode } from "react";
+import Thumbnail from "../thumbnail";
 import { ChoosePhotos } from "./photos";
 
 export type Draft = { text: string; date: string; photos: File[] };
@@ -52,11 +53,34 @@ export default function MemoryFields({
           onChange={(e) => onDraft({ ...draft, text: e.target.value })}
         />
       </label>
+      <div className="details">
+        <label>
+          When was it?
+          <input
+            maxLength={100}
+            value={draft.date}
+            onChange={(e) => onDraft({ ...draft, date: e.target.value })}
+            placeholder="Summer 1998, or a guess"
+          />
+        </label>
+        {photoProblem && (
+          <ChoosePhotos
+            already={draft.photos.length}
+            disabled={busy}
+            onProblem={photoProblem}
+            onChoose={(photos) =>
+              onDraft({ ...draft, photos: [...draft.photos, ...photos] })
+            }
+          >
+            Add a photo
+          </ChoosePhotos>
+        )}
+      </div>
       {draft.photos.length > 0 && (
         <ul className="chosen">
           {draft.photos.map((photo, i) => (
             <li key={i}>
-              <span>{photo.name}</span>
+              <Thumbnail photo={photo} />
               <button
                 type="button"
                 className="quiet"
@@ -69,22 +93,19 @@ export default function MemoryFields({
                   })
                 }
               >
-                Leave out
+                Remove
               </button>
             </li>
           ))}
         </ul>
       )}
-      <div className="details">
-        <label>
-          When was it?
-          <input
-            maxLength={100}
-            value={draft.date}
-            onChange={(e) => onDraft({ ...draft, date: e.target.value })}
-            placeholder="Summer 1998, or a guess"
-          />
-        </label>
+      <div className="actions">
+        <button className="primary" disabled={busy || !draft.text.trim()}>
+          {busy ? "Saving…" : submit}
+        </button>
+        <button type="button" disabled={busy} onClick={onCancel}>
+          Cancel
+        </button>
         {problem ? (
           <p role="alert" className="problem">
             {problem}
@@ -92,26 +113,6 @@ export default function MemoryFields({
         ) : (
           <p className="hint">{hint}</p>
         )}
-        <div className="actions">
-          <button className="primary" disabled={busy || !draft.text.trim()}>
-            {busy ? "Saving…" : submit}
-          </button>
-          <button type="button" disabled={busy} onClick={onCancel}>
-            Cancel
-          </button>
-          {photoProblem && (
-            <ChoosePhotos
-              already={draft.photos.length}
-              disabled={busy}
-              onProblem={photoProblem}
-              onChoose={(photos) =>
-                onDraft({ ...draft, photos: [...draft.photos, ...photos] })
-              }
-            >
-              Add a photo
-            </ChoosePhotos>
-          )}
-        </div>
       </div>
     </form>
   );
