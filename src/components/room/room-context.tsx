@@ -4,6 +4,7 @@ import { useConvexAuth, useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "../../../convex/_generated/api";
 import type { Id } from "../../../convex/_generated/dataModel";
+import type { OpenOptions } from "@/scene/types";
 import type { SceneControls } from "@/scene/use-scene";
 import type { PhotoRooms } from "./photo-rooms";
 
@@ -31,7 +32,7 @@ type RoomState = SceneControls & {
   /** A file someone is only looking at. It covers the room until it is closed. */
   file: File | null;
   /** Opens a scene file, its view.json, or both. Resolves to whether a scene opened. */
-  openFiles: (files: File[]) => Promise<boolean>;
+  openFiles: (files: File[], options?: OpenOptions) => Promise<boolean>;
   closeFile: () => void;
   /** Rooms made from photos in this browser, each at its own time. */
   photoRooms: PhotoRooms;

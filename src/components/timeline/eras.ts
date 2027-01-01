@@ -41,6 +41,23 @@ export function inOrder<T extends Pick<Version, "approximateDate">>(
   });
 }
 
+type Dated = { date: string };
+/** Rooms made from photos, in the order of inOrder. */
+export const oldestFirst = <T extends Dated>(rooms: readonly T[]) =>
+  inOrder(rooms.map((room) => ({ room, approximateDate: room.date }))).map(
+    ({ room }) => room,
+  );
+
+/** The same for rooms made from photos. One room has nothing to move between. */
+export const photoEras = (rooms: readonly (Dated & { id: string })[]): Era[] =>
+  rooms.length < 2
+    ? []
+    : oldestFirst(rooms).map(({ id, date }) => ({
+        id,
+        title: date.trim() || "No year",
+        memoryDate: date,
+      }));
+
 /**
  * The stops worth showing: every stored scene, and the lounge while it is open
  * or holds memories. One stop is no choice, so it is not shown alone.

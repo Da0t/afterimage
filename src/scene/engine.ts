@@ -23,6 +23,7 @@ const DARK = new THREE.Color("#0b0b0c");
 
 const WALK_MS = 900;
 const NUDGE_MS = 200;
+const BLEND_MS = 450;
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 
@@ -257,6 +258,38 @@ export function createSceneEngine(
   let awaited: { since: number; lounge: boolean; rendered: boolean } | undefined;
   let loadMs: number | null = null;
 
+  /** The last picture of the scene before, over the one that is being drawn. */
+  let veil: HTMLCanvasElement | undefined;
+  const coverUp = () => {
+    // The scene before never got drawn, so the older picture still stands.
+    if (veil && awaited) return;
+    veil?.remove();
+    veil = undefined;
+    if (calm.matches) return;
+    // A drawn picture can only be read right after drawing it.
+    renderer.render(scene, camera);
+    const still = document.createElement("canvas");
+    still.width = canvas.width;
+    still.height = canvas.height;
+    still.getContext("2d")?.drawImage(canvas, 0, 0);
+    still.setAttribute("aria-hidden", "true");
+    still.style.cssText =
+      "position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
+    root.appendChild(still);
+    veil = still;
+  };
+  const uncover = () => {
+    const still = veil;
+    if (!still) return;
+    veil = undefined;
+    const fade = still.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: BLEND_MS,
+      easing: "ease-in-out",
+      fill: "forwards",
+    });
+    fade.onfinish = () => still.remove();
+  };
+
   const closeFile = () => {
     if (!file) return;
     scene.remove(file.scene.object);
@@ -435,6 +468,7 @@ export function createSceneEngine(
       if (awaited.lounge) listener.onRoom("ready");
       else if (file) listener.onStatus(file.scene.status);
       canvas.dataset.scene = "ready";
+      uncover();
       awaited = undefined;
     }
     if (!framesLeft) {
@@ -487,6 +521,7 @@ export function createSceneEngine(
     },
     showStudy() {
       latest++;
+      uncover();
       closeFile();
       leveling = false;
       showCursor();
@@ -547,6 +582,8 @@ export function createSceneEngine(
           startView: options.arrangement?.startView ?? next.startView,
           transform: options.arrangement?.transform,
         });
+        if (options.blend) coverUp();
+        else uncover();
         closeFile();
         file = {
           scene: next,
@@ -607,6 +644,7 @@ export function createSceneEngine(
       input.detach();
       labels.dispose();
       controls.dispose();
+      veil?.remove();
       closeFile();
       lounge?.dispose();
       splats.dispose();

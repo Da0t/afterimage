@@ -32,6 +32,8 @@ export type OpenOptions = {
   arrangement?: Partial<Arrangement>;
   /** Address of a source photo, shown if the 3D scene cannot open. */
   photo?: string;
+  /** Fades from the picture on screen into this one, as between two years. */
+  blend?: boolean;
   /** The scene is stored in the room, not just looked at. Sets the mode. */
   saved?: boolean;
 };

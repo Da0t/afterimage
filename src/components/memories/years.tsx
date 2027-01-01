@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import type { Era } from "../timeline/eras";
 import { yearOf } from "./order";
 
@@ -16,7 +22,8 @@ const noEras: Era[] = [];
 /**
  * Every memory as a mark on one line of years, spaced by the time between them.
  * Memories without a year stand together at the end. When the room was scanned
- * more than once, each scan is a taller mark with its date above the line.
+ * more than once, each scan is a taller mark with its date above the line, and
+ * dragging along the line moves between them.
  */
 export default function Years({
   entries,
@@ -37,6 +44,7 @@ export default function Years({
   children?: ReactNode;
 }) {
   const line = useRef<HTMLOListElement>(null);
+  const slide = useSlide(line, openEra, onEra);
   useEffect(() => {
     // Only the line scrolls, never the page.
     const frame = line.current;
@@ -50,6 +58,7 @@ export default function Years({
       behavior: "instant",
     });
   }, [selectedId, openEra]);
+  const eraAt = eras.findIndex(({ id }) => id === openEra);
   const at = entries.findIndex(({ id }) => id === selectedId);
   const step = (by: number) => {
     const next = at < 0 ? (by > 0 ? 0 : entries.length - 1) : at + by;
@@ -63,7 +72,7 @@ export default function Years({
   return (
     <div className="years" data-covers data-eras={eras.length > 0}>
       {marks.length > 0 && (
-        <ol ref={line}>
+        <ol ref={line} data-slides={eras.length > 1} {...slide}>
           {marks.map(({ year, era, entry }, i) => {
             const next = marks[i + 1]?.year;
             const isNew =
@@ -82,6 +91,7 @@ export default function Years({
               >
                 {era ? (
                   <button
+                    data-id={era.id}
                     aria-current={era.id === openEra}
                     aria-label={`The room: ${era.title}`}
                     onClick={() => {
@@ -89,6 +99,7 @@ export default function Years({
                     }}
                   >
                     <span aria-hidden>{era.title}</span>
+                    {era.id === openEra && eras.length > 1 && <i aria-hidden />}
                   </button>
                 ) : (
                   <button
@@ -103,6 +114,26 @@ export default function Years({
             );
           })}
         </ol>
+      )}
+      {entries.length === 0 && eras.length > 1 && (
+        <div className="steps" data-between="eras">
+          <button
+            className="quiet step"
+            aria-label="Earlier room"
+            disabled={eraAt <= 0}
+            onClick={() => onEra?.(eras[eraAt - 1].id)}
+          >
+            <Chevron points="10,3 5,8 10,13" />
+          </button>
+          <button
+            className="quiet step"
+            aria-label="Later room"
+            disabled={eraAt === eras.length - 1}
+            onClick={() => onEra?.(eras[eraAt + 1].id)}
+          >
+            <Chevron points="6,3 11,8 6,13" />
+          </button>
+        </div>
       )}
       {entries.length > 0 && (
         <>
@@ -127,6 +158,52 @@ export default function Years({
       {children}
     </div>
   );
+}
+
+/** Movement below this is a click, not a drag. */
+const STILL = 4;
+
+/**
+ * Opens the room nearest to the pointer while it is dragged along the line. A
+ * finger starts on the open room, because anywhere else it scrolls the line.
+ */
+function useSlide(
+  line: RefObject<HTMLOListElement | null>,
+  openEra: string | undefined,
+  onEra: ((id: string) => void) | undefined,
+) {
+  const drag = useRef<{ from: number; at: string; moved: boolean } | null>(null);
+  const end = () => {
+    drag.current = null;
+  };
+  return {
+    onPointerDown(e: PointerEvent) {
+      const handle = (e.target as Element).closest("[aria-current=true]");
+      if (!openEra || e.button || (e.pointerType !== "mouse" && !handle)) return;
+      drag.current = { from: e.clientX, at: openEra, moved: false };
+    },
+    onPointerMove(e: PointerEvent) {
+      const now = drag.current;
+      if (!now) return;
+      // The button was let go outside the window.
+      if (!e.buttons) return end();
+      if (!now.moved && Math.abs(e.clientX - now.from) < STILL) return;
+      if (!now.moved) line.current!.setPointerCapture(e.pointerId);
+      now.moved = true;
+      const stops = [
+        ...line.current!.querySelectorAll<HTMLElement>("[data-id]"),
+      ];
+      const away = (stop: HTMLElement) =>
+        Math.abs(stop.getBoundingClientRect().left - e.clientX);
+      const nearest = stops.reduce((a, b) => (away(b) < away(a) ? b : a));
+      const id = nearest.dataset.id!;
+      if (id === now.at) return;
+      now.at = id;
+      onEra?.(id);
+    },
+    onPointerUp: end,
+    onPointerCancel: end,
+  };
 }
 
 function Chevron({ points }: { points: string }) {

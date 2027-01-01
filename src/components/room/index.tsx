@@ -1,6 +1,7 @@
 "use client";
 import "./room.css";
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { OpenOptions } from "@/scene/types";
 import { useScene } from "@/scene/use-scene";
 import Integrations from "./integrations";
 import Memories from "../memories";
@@ -43,8 +44,8 @@ export default function Room() {
   const [shown, setShown] = useState<Shown>(null);
   const { mode, room, selectedId, draft, openPicked, showStudy } = controls;
   const openFiles = useCallback(
-    async (files: File[]) => {
-      const opened = await openPicked(files);
+    async (files: File[], options?: OpenOptions) => {
+      const opened = await openPicked(files, options);
       if (opened) setFile(opened);
       return !!opened;
     },

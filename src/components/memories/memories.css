@@ -386,6 +386,27 @@ ul.reference-photos .actions {
   color: var(--text);
   font-weight: 600;
 }
+/* The open room can be taken along the line. */
+.years ol[data-slides="true"] {
+  cursor: ew-resize;
+  user-select: none;
+}
+.years li[data-era="true"] [aria-current="true"] {
+  touch-action: none;
+}
+.years li[data-era="true"] i {
+  position: absolute;
+  top: 37px;
+  left: -5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--text);
+}
+/* The line cuts off what it scrolls, so the first handle needs some room. */
+.years ol[data-slides="true"] {
+  padding-left: 6px;
+}
 .steps {
   display: flex;
 }
@@ -497,7 +518,7 @@ ul.reference-photos .actions {
 }
 @media (max-width: 480px) {
   /* The scans need the width more than the arrows do. */
-  .years[data-eras="true"] .steps {
+  .years[data-eras="true"] .steps:not([data-between="eras"]) {
     display: none;
   }
   .years > .primary span {

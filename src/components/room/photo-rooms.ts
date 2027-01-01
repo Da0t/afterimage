@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { OpenOptions } from "@/scene/types";
 import { photoToRoom, type PhotoRoomStage } from "@/lib/photo-room";
 
 /** One room at one time, made here from a photo and not kept in a room yet. */
@@ -40,7 +41,7 @@ const changed = <T extends { id: string }>(
  */
 export function usePhotoRooms(
   file: File | null,
-  openFiles: (files: File[]) => Promise<boolean>,
+  openFiles: (files: File[], options?: OpenOptions) => Promise<boolean>,
 ) {
   const [rooms, setRooms] = useState<PhotoRoom[]>([]);
   const [waiting, setWaiting] = useState<WaitingPhoto[]>([]);
@@ -60,7 +61,7 @@ export function usePhotoRooms(
   const show = useCallback(
     async (room: PhotoRoom) => {
       setOpening(room.id);
-      await openFiles([room.scene, room.view]);
+      await openFiles([room.scene, room.view], { blend: true });
       // A later request may have taken over while this one was loading.
       setOpening((id) => (id === room.id ? "" : id));
     },
