@@ -5,7 +5,7 @@ import SceneView from "./scene-view";
 import SpotDepth from "./spot-depth";
 
 /** The first few whole words of a memory, enough to recognize it in the room. */
-function opening(text: string, limit = 30) {
+export function opening(text: string, limit = 30) {
   const line = text.trim().replace(/\s+/g, " ");
   if (line.length <= limit) return line;
   const cut = line.lastIndexOf(" ", limit);

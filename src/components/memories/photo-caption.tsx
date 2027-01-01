@@ -1,7 +1,9 @@
 "use client";
 import { useState, type ReactNode } from "react";
+import { printNotes } from "@/lib/photo-room";
 import type { PhotoRoom } from "../room/photo-rooms";
 import { useRoomState } from "../room/room-context";
+import TiltToLook from "../room/tilt-to-look";
 import KeepPhotoRooms from "../scenes/keep-photo-rooms";
 
 /** The caption while someone is in a room made from a photo. */
@@ -15,9 +17,11 @@ export default function PhotoCaption({
   /** What someone who is signed out can do with the room. */
   children?: ReactNode;
 }) {
-  const { choice, closeFile, openPanel, photoRooms } = useRoomState();
+  const { choice, closeFile, openPanel, photoRooms, lean, reset } =
+    useRoomState();
   const { rooms, keeping, setDate } = photoRooms;
   const date = made.date.trim();
+  const cleaned = printNotes.get(made.scene);
   return (
     <section
       className="words opening"
@@ -26,6 +30,7 @@ export default function PhotoCaption({
     >
       <h1>{date || "Your photo, as a room."}</h1>
       <p>
+        {cleaned && `Looks like an old print: we ${cleaned.join(" and ")}. `}
         {rooms.length > 1
           ? "Slide along the years to see the room change."
           : "Drag to look around."}{" "}
@@ -47,6 +52,7 @@ export default function PhotoCaption({
             </a>
           ))
         )}
+        <TiltToLook lean={lean} reset={reset} />
         <button onClick={() => openPanel("scenes")}>Add another year</button>
         <button disabled={!!keeping} onClick={closeFile}>
           {choice.versionId ? "Back to the room" : "Back to the lounge"}
