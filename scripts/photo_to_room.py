@@ -35,7 +35,7 @@ register_heif_opener()
 MODEL_URL = 'https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx'
 MODEL_SHA256 = 'afb6a5c28f3b6bf1618c6e43f02073ef9dfdc70e937502d51603e57b0a1df10c'
 MODEL_INPUT = 518           # the model's native size; both sides must be multiples of 14
-SPLAT_EDGE = 720            # long edge of the splat grid, about 350k splats for a 3:2 photo
+SPLAT_EDGE = 900            # long edge of the splat grid, about 540k splats for a 3:2 photo; matches the browser
 NEAR, FAR = 0.8, 7.0        # metres: a guess for the nearest and farthest part of a room
 DEFAULT_FOV = 60            # horizontal degrees when the photo records no focal length
 EDGE_JUMP = 0.06            # log-depth step between neighbours treated as an object edge
@@ -159,9 +159,9 @@ def main():
     write('room.room.json', {'format': 'afterimage-points-v1', 'title': 'Room from one photo',
                              'method': 'Depth Anything V2 Small depth from one photo, on this computer',
                              'registeredImages': 1, 'inputImages': len(loaded), 'points': points})
-    # Open a step behind the photo's own camera, looking at the middle of the room.
     middle = float(np.median(depth))
-    write('view.json', {'camera': [0, 0, round(.35*middle, 4)], 'target': [0, 0, round(-middle, 4)]}, indent=2)
+    # Start where the photo was taken and turn only a little from there (see orbit in src/scene/types.ts).
+    write('view.json', {'camera': [0, 0, round(.05*middle, 4)], 'target': [0, 0, round(-middle, 4)], 'orbit': 0.25}, indent=2)
 
     size_mb = (output / 'room.spz').stat().st_size / 1e6
     advice = ['This room comes from one photo, so only what the camera saw is there. Look around from near where it was taken; moving far away shows the gaps.',

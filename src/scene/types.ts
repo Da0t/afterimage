@@ -1,5 +1,13 @@
 /** A camera and the point it looks at. Every vector is [x, y, z]. */
-export type Pose = { camera: number[]; target: number[] };
+export type Pose = {
+  camera: number[];
+  target: number[];
+  /**
+   * How far, in radians, the view may turn from this one. Set for a room made
+   * from one photo, which falls apart when seen from the side.
+   */
+  orbit?: number;
+};
 /** A spot in the room and the camera that looks at it. */
 export type Viewpoint = Pose & { position: number[] };
 /** A memory as the room needs it: where it is, and the words on its label. */

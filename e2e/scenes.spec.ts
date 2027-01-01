@@ -22,7 +22,7 @@ async function open(
   files: Parameters<ReturnType<typeof sceneInput>["setInputFiles"]>[0],
 ) {
   if (await panel(page).isHidden())
-    await page.getByRole("button", { name: "Open a scene" }).click();
+    await page.getByRole("button", { name: "Photo to room" }).click();
   await sceneInput(page).setInputFiles(files);
   await expect(page.getByLabel("Your scene")).toBeVisible();
   await expect(status(page)).not.toContainText("Loading");
@@ -149,7 +149,7 @@ test("takes the starting view that comes with a scene", async ({ page }) => {
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(view)),
   };
-  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByRole("button", { name: "Photo to room" }).click();
   await sceneInput(page).setInputFiles(viewFile);
   await expect(panel(page).getByRole("alert")).toHaveText(
     "Open the scene first, then its view file.",

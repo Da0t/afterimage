@@ -20,7 +20,7 @@ const role = v.union(
 );
 /** Scene coordinates, [x, y, z]. */
 const vector = v.array(v.number());
-const cameraPose = v.object({ camera: vector, target: vector });
+const cameraPose = v.object({ camera: vector, target: vector, orbit: v.optional(v.number()) });
 
 export default defineSchema({
   recordings: defineTable({

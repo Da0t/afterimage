@@ -14,7 +14,7 @@ for (const filename of ["room.room.json", "room.spz"]) {
     const failures: string[] = [];
     page.on("pageerror", (error) => failures.push(error.message));
     await openRoom(page);
-    await page.getByRole("button", { name: "Open a scene" }).click();
+    await page.getByRole("button", { name: "Photo to room" }).click();
     const view = join(directory!, "view.json");
     await sceneInput(page).setInputFiles(existsSync(view) ? [file, view] : file);
     await expect(page.getByLabel("Your scene")).toBeVisible();

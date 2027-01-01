@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { moreTools } from "./room-page";
 import { checkCapture, type PhotoFacts } from "../convex/lib/capture";
 
 const notConfigured = "Sign-in is not configured yet.";
@@ -28,7 +29,8 @@ test("an invitation link says why it cannot open", async ({ page }) => {
 
 test("photos are measured on this device and never sent", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByRole("button", { name: "Photo to room" }).click();
+  await moreTools(page);
   await page.getByText("Check your photos").click();
   const form = page.locator(".check-photos form");
   /** Two JPEGs of one drawing at different sizes, and one of another drawing. */

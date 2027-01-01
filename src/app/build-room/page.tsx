@@ -105,9 +105,9 @@ export default function BuildRoom() {
   return (
     <main className="build-room">
       <header><strong>Afterimage</strong><Link href="/">Back to the room</Link></header>
-      <h1>Build your room</h1>
-      <p className="lead">Choose overlapping photos. We’ll find their positions and build a room you can explore.</p>
-      <p>Processing runs on this Mac or local computer, with no paid API. Uploaded copies stay here until you remove the build. Saving the finished scene to your private room is a separate step.</p>
+      <h1>Build a room you can walk through</h1>
+      <p className="lead">Have just one photo? <Link href="/?add=photo">Turn it into a room</Link> in any browser, in seconds.</p>
+      <p>This page is for many photos of the same room, 8 to 100, taken from different spots. Afterimage works out where each was taken and builds a room you can move around in. It runs on this computer with no paid service, and takes 10 to 30 minutes.</p>
       {available === null && <p role="status">Checking the local builder…</p>}
       {available === false && <p role="status">{reason}</p>}
       {available && <section aria-labelledby="choose-photos">

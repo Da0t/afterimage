@@ -36,7 +36,7 @@ export async function handleLocalBuild(request: NextRequest, parts: string[]) {
   try {
     if (!enabled(request)) {
       if (!parts.length && request.method === "GET") return NextResponse.json({ available: false,
-        reason: "Room building runs in the local Afterimage app on your computer. This hosted copy cannot use a local GPU." }, { headers });
+        reason: "Building from many photos needs the Afterimage app running on your own computer, so it is not available here. One photo works right here: use Turn it into a room above." }, { headers });
       throw new BuildError("Local room building is unavailable in this copy.", 404);
     }
     if (!originAllowed(request)) throw new BuildError("Open the builder from the Afterimage app on this computer.", 403);

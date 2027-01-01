@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  moreTools,
   blur,
   canvas,
   difference,
@@ -171,7 +172,7 @@ test("goes to the memory a question asks for, only when it is clear", async ({
 test("opens a local point scene and returns to the lounge", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByRole("button", { name: "Photo to room" }).click();
   await sceneInput(page).setInputFiles(pointSceneFile());
   await expect(status(page)).toHaveText(
     "9 of 11 photos registered. Sparse point reconstruction.",
@@ -185,11 +186,12 @@ test("opens a local point scene and returns to the lounge", async ({
     .getByRole("button", { name: "Back to the lounge" })
     .click();
   await inLounge(page);
-  await expect(status(page)).toHaveText("No scene file selected");
+  // Back in the lounge the panel says nothing about scene files.
+  await expect(status(page)).toHaveText("");
 });
 
 test("opens a local SPZ splat", async ({ page }) => {
-  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByRole("button", { name: "Photo to room" }).click();
   await sceneInput(page).setInputFiles(splatFile());
   await expect(status(page)).toHaveText("Scene opened on this device");
   await inFile(page);
@@ -203,7 +205,7 @@ test("rejects unusable scene files and keeps the current view", async ({
     if (request.url().endsWith("/api/monitoring"))
       reports.push(request.postDataJSON());
   });
-  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByRole("button", { name: "Photo to room" }).click();
   const alert = page.locator("#scenes p[role=alert]");
   await sceneInput(page).setInputFiles(photoFile("room.png"));
   await expect(alert).toHaveText("Choose an SPZ or room JSON scene file.");
@@ -231,7 +233,8 @@ test("rejects unusable scene files and keeps the current view", async ({
 });
 
 test("previews and clears up to three reference photos", async ({ page }) => {
-  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByRole("button", { name: "Photo to room" }).click();
+  await moreTools(page);
   const photos = page.getByLabel("Reference photos");
   await photos.setInputFiles(["a.png", "b.png"].map(photoFile));
   await expect(page.locator(".reference-photos img")).toHaveCount(2);
@@ -254,14 +257,14 @@ test("explains when WebGL is unavailable", async ({ page }) => {
   await expect(page.locator(".room-note[role=alert]")).toContainText(
     "WebGL is unavailable.",
   );
-  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByRole("button", { name: "Photo to room" }).click();
   await expect(page.locator("#scenes p[role=alert]")).toContainText(
     "WebGL is unavailable.",
   );
   await expect(canvas(page)).toHaveCount(0);
   // The memories can still be read over a still picture of the room.
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Go to the first memory" }).click();
+  await page.getByRole("button", { name: "Read the memories" }).click();
   await expect(page.locator("blockquote")).toContainText("Grandma shelled");
 });
 

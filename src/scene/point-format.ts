@@ -9,7 +9,11 @@ const point = z.tuple([
 ]);
 const place = z.array(z.number().finite().min(-100).max(100)).length(3);
 /** A starting camera. The reconstruction script also writes it as view.json. */
-export const poseSchema = z.object({ camera: place, target: place });
+export const poseSchema = z.object({
+  camera: place,
+  target: place,
+  orbit: z.number().finite().min(0.05).max(Math.PI).optional(),
+});
 export const pointSceneSchema = z.object({
   format: z.literal("afterimage-points-v1"),
   title: z.string().max(120),

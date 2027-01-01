@@ -128,7 +128,7 @@ export default function Room() {
               </PanelBoundary>
             )}
             {inRoom && toggle("find", "Find", "a memory")}
-            {toggle("scenes", "Open", "a scene")}
+            {toggle("scenes", "Photo", "to room")}
             <div className="account" ref={setAccount} />
           </nav>
         </header>

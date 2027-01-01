@@ -21,6 +21,12 @@ export default function GeneratedRoom() {
   const asked = useRef("");
   useEffect(() => {
     const url = new URL(location.href), id = url.searchParams.get("build");
+    // A link such as /?add=photo opens the photo picker.
+    if (url.searchParams.get("add") === "photo") {
+      openPanel("scenes");
+      url.searchParams.delete("add");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
     const example = url.searchParams.get("example") === EXAMPLE ? EXAMPLE : "";
     const key = example || id;
     if (!key || (!example && !/^[0-9a-f-]{36}$/i.test(key)) || asked.current === key) return;
