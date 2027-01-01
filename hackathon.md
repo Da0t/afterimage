@@ -2,7 +2,7 @@
 
 - **Project:** Afterimage
 - **Event:** Build Break
-- **What it does:** Leave memories on the exact spot in a 3D room where they happened, in a room built on your own computer from ordinary photos.
+- **What it does:** Turns one old photo, or a set of overlapping ones, into a 3D room on your own computer, then lets a family leave memories on the exact spot where they happened.
 - **Live app:** https://afterimage-memories.vercel.app
 - **Repo:** https://github.com/Da0t/afterimage
 - **Frontend:** Vercel
@@ -11,9 +11,9 @@
 - **Partner stack:** convex, workos, photon, composio, mastra, assemblyai, supermemory, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP actions, scheduling, file storage, auth identity, membership checks
 - **Auth:** WorkOS
-- **AI models:** assemblyai-stt-3-7
+- **AI models:** assemblyai-stt-3-7, depth-anything-v2-small
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2027-01-01T01:03:21Z
+- **Last updated:** 2027-01-01T01:43:06Z
 
 ## Partner evidence
 
@@ -83,5 +83,9 @@ Added 148 credited real-room test photos so teammates can test building from a f
 ### 2027-01-01 - 6c6e43c
 
 Build your room now estimates total build time for the chosen photos and warns before the 45 minute limit. A 63-photo living room built through the app in 21.5 minutes with 20 photos placed.
+
+### 2027-01-01 - b3472c6
+
+One photo is now enough: Build your room turns it into a 3D room in about 6 seconds with a local Depth Anything V2 Small model (Apache-2.0), leaving unseen space dark. The live app opens a credited example room built this way from the home page. 8 or more overlapping photos still reconstruct a room you can move through; 75 living-room photos built in 24.5 minutes with 36 placed (`scripts/photo_to_room.py`, `src/components/room/generated-room.tsx`).
 
 Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).
