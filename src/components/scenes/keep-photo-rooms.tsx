@@ -9,7 +9,7 @@ import { reasonFor } from "./keep-scene";
 
 /** Puts every room made from photos into the open private room, with its photo. */
 export default function KeepPhotoRooms() {
-  const { choose, closeFile, photoRooms } = useRoomState();
+  const { choose, closeFile, photoRooms, visitor } = useRoomState();
   const { rooms, openId, keeping, setKeeping, remove } = photoRooms;
   const room = useRoom();
   const client = useConvex();
@@ -23,7 +23,11 @@ export default function KeepPhotoRooms() {
       const { workspaceId, versions, problems } = await carryOver({
         workspaceId: room?.workspaceId ?? null,
         rooms,
-        memories: [],
+        // Written in these rooms before signing in.
+        memories: visitor.memories.filter(({ roomId }) =>
+          rooms.some(({ id }) => id === roomId),
+        ),
+        onMemory: (id) => void visitor.dropMemory(id),
         client,
         send: (workspaceId, kind, file, onProgress) =>
           sendFile(workspaceId, kind, file, getAccessToken, onProgress),

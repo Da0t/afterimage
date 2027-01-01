@@ -28,6 +28,15 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - Instrument Sans for everything. It is bundled, so pages request nothing from a font service.
 - Spacing and control sizes are multiples of 4px. Hover changes take 150ms, moving to a memory 900ms.
 
+## Before signing in
+- **Visitors can do everything one person can do alone**: make rooms, date them and write memories on spots. An account is for saving and sharing.
+- **It stays in the browser.** Rooms, photos and words are in IndexedDB and are sent nowhere until the person signs in to save them. Where the browser keeps nothing, the app says so.
+- **The app asks for an account only once there is something to save**, and a new room asks for its first memory first.
+- **After signing in, work moves by itself only into a new account** that asked for it. Anyone else is asked first: the work may be another person's on a shared computer, and their room may be open to family already.
+- **Something leaves the browser only after the backend stored it.** A failed move can be repeated and stores nothing twice.
+- **A room with memories cannot be turned**, as in private rooms, because its spots would no longer fit.
+- A photo that a room cannot store, such as WebP or HEIC, is kept as a JPEG copy, and the scene says so.
+
 ## Private files
 - Files go through Convex HTTP actions instead of Convex's own file addresses. Such an address opens for anyone who has it until the file is deleted, so it could not be taken back from a removed member.
 - The browser's copy is confirmed with the backend each time it is used, which rechecks membership without sending the file again.

@@ -11,6 +11,7 @@ import {
   useRoomState,
   useVersions,
 } from "../room/room-context";
+import SaveAfterSignIn from "../visitor/save-after-sign-in";
 import { reasonFor } from "../scenes/keep-scene";
 import { usePhotoEras } from "../room/photo-eras";
 import SidePanel from "../room/side-panel";
@@ -57,10 +58,14 @@ export default function Memories() {
         <Waiting>Connecting…</Waiting>
       ) : !isAuthenticated ? (
         <ExampleMemories canSignIn />
-      ) : room === undefined ? (
-        <Waiting>Opening your room…</Waiting>
       ) : (
-        <RoomMemories key={room?.workspaceId} room={room} />
+        <SaveAfterSignIn isNew={room === undefined ? undefined : !room}>
+          {room === undefined ? (
+            <Waiting>Opening your room…</Waiting>
+          ) : (
+            <RoomMemories key={room?.workspaceId} room={room} />
+          )}
+        </SaveAfterSignIn>
       )}
     </>
   );

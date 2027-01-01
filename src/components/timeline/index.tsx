@@ -55,12 +55,14 @@ export default function Timeline() {
 }
 
 function Lounge() {
-  const { file, showStudy, setShown } = useRoomState();
+  const { file, showStudy, setShown, photoRooms } = useRoomState();
+  // A room someone made here may be about to open instead.
+  const waiting = !photoRooms.restored || !!photoRooms.opening;
   useEffect(() => {
-    if (file) return;
+    if (file || waiting) return;
     showStudy();
     setShown(null);
-  }, [file, showStudy, setShown]);
+  }, [file, waiting, showStudy, setShown]);
   return null;
 }
 

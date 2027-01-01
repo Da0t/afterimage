@@ -10,6 +10,8 @@ import { BackendEnabled } from "../providers";
 import Scenes from "../scenes";
 import Sharing from "../sharing";
 import Timeline from "../timeline";
+import { BeginVisit, BeginVisitOrStay } from "../visitor/begin";
+import { useVisitor } from "../visitor/use-visitor";
 import PanelBoundary from "./panel-boundary";
 import {
   RoomProvider,
@@ -52,6 +54,7 @@ export default function Room() {
     [openPicked],
   );
   const photoRooms = usePhotoRooms(file, openFiles);
+  const visitor = useVisitor(photoRooms);
   const closeFile = useCallback(() => {
     setFile(null);
     if (!backendEnabled) showStudy();
@@ -65,6 +68,7 @@ export default function Room() {
       openFiles,
       closeFile,
       photoRooms,
+      visitor,
       shown,
       setShown,
       account,
@@ -78,6 +82,7 @@ export default function Room() {
       openFiles,
       closeFile,
       photoRooms,
+      visitor,
       shown,
       account,
       panel,
@@ -86,9 +91,11 @@ export default function Room() {
   const inRoom = !file;
   const inLounge = inRoom && mode === "study";
   const opening = inRoom && shown === "opening";
+  // Visitors write in the rooms they made, as members do in theirs.
+  const hasMemories = inRoom || (visitor.visiting && !!photoRooms.openId);
 
   useEffect(() => {
-    if (!inRoom) return;
+    if (!hasMemories) return;
     const key = (e: KeyboardEvent) => {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || typing(e.target)) return;
       e.preventDefault();
@@ -96,7 +103,7 @@ export default function Room() {
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
-  }, [inRoom]);
+  }, [hasMemories]);
 
   /** Phones show only the first word. */
   const toggle = (name: "find" | "scenes", first: string, rest: string) => (
@@ -112,11 +119,18 @@ export default function Room() {
   );
   return (
     <RoomProvider value={state}>
+      {backendEnabled ? (
+        <PanelBoundary title="Your visit" silent>
+          <BeginVisitOrStay />
+        </PanelBoundary>
+      ) : (
+        <BeginVisit signedIn={false} />
+      )}
       <GeneratedRoom />
       <main
         className="room"
         data-panel={!!panel}
-        data-reading={!!selectedId && inRoom}
+        data-reading={!!selectedId && hasMemories}
         data-writing={draft !== null}
       >
         <div
@@ -142,7 +156,7 @@ export default function Room() {
                 <Sharing />
               </PanelBoundary>
             )}
-            {inRoom && toggle("find", "Find", "a memory")}
+            {hasMemories && toggle("find", "Find", "a memory")}
             {toggle("scenes", "Photo", "to room")}
             <div className="account" ref={setAccount} />
           </nav>

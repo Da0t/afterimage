@@ -531,7 +531,7 @@ ul.reference-photos .actions {
   .years[data-eras="true"] .steps {
     display: none;
   }
-  .years > .primary span {
+  .years > button span {
     display: none;
   }
   .fields .details {

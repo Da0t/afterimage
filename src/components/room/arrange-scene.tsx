@@ -13,10 +13,16 @@ export default function ArrangeScene() {
     beginLeveling,
     canUndoTurn,
     undoTurn,
+    photoRooms,
+    visitor,
   } = useRoomState();
   const [done, setDone] = useState("");
   // A stored scene holds memories, which would no longer fit after a turn.
   if (mode !== "points" && mode !== "local") return null;
+  // The same goes for a room in this browser.
+  const holdsMemories = visitor.memories.some(
+    ({ roomId }) => roomId === photoRooms.openId,
+  );
   return (
     <section>
       <h3>Where it opens</h3>
@@ -33,6 +39,8 @@ export default function ArrangeScene() {
       >
         Open on this view
       </button>
+      {!holdsMemories && (
+        <>
       <h3>If the room is crooked</h3>
       <div className="actions">
         <button
@@ -66,6 +74,8 @@ export default function ArrangeScene() {
           </button>
         )}
       </div>
+        </>
+      )}
       <p role="status" className="hint">
         {done}
       </p>
