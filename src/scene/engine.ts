@@ -521,6 +521,20 @@ export function createSceneEngine(
     setArrangement: (next) => {
       if (file) rearrange(next);
     },
+    lean(sideways, upwards) {
+      const start = file?.arrangement.startView;
+      if (!start?.orbit) return false;
+      // From where the room opened on this screen, gently, like a window.
+      const [from, at] = vectors(startView());
+      const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+      const offset = new THREE.Spherical().setFromVector3(from.sub(at));
+      // Looking right swings the camera left around the spot it looks at.
+      offset.theta -= clamp(sideways) * start.orbit * 0.35;
+      offset.phi += clamp(upwards) * start.orbit * 0.2;
+      const place = new THREE.Vector3().setFromSpherical(offset).add(at);
+      goTo({ camera: place.toArray(), target: at.toArray() }, true);
+      return true;
+    },
     turnOver() {
       if (file)
         rearrange(turned(file.scene.cloud, file.arrangement, turnedOver));

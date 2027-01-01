@@ -1,16 +1,19 @@
 "use client";
 import { useRoomState } from "../room/room-context";
 import { EXAMPLE } from "../room/generated-room";
-import { photoRooms } from "@/lib/photo-room";
+import TiltToLook from "../room/tilt-to-look";
+import { photoRooms, printNotes } from "@/lib/photo-room";
 
 /** The caption while someone looks at a scene file of their own. */
 export default function FileCaption({ canKeep }: { canKeep?: boolean }) {
-  const { status, choice, file, closeFile, openPanel } = useRoomState();
+  const { status, choice, file, closeFile, openPanel, lean, reset } = useRoomState();
   if (file && photoRooms.has(file))
     return (
       <section className="words opening" data-covers aria-label="Your photo as a room">
         <h1>Your photo, as a room.</h1>
         <p>
+          {printNotes.has(file) &&
+            `Looks like an old print: we ${printNotes.get(file)!.join(" and ")}. `}
           Drag to look around. The dark gaps are places the camera never saw.
           {canKeep
             ? " Keep it to leave memories in it and share it with family."
@@ -24,6 +27,7 @@ export default function FileCaption({ canKeep }: { canKeep?: boolean }) {
           ) : (
             <a className="button primary" href="/sign-in">Sign in to keep it</a>
           )}
+          <TiltToLook lean={lean} reset={reset} />
           <button onClick={() => openPanel("scenes")}>Try another photo</button>
           <button onClick={closeFile}>
             {choice.versionId ? "Back to the room" : "Back to the lounge"}
@@ -42,6 +46,7 @@ export default function FileCaption({ canKeep }: { canKeep?: boolean }) {
           al., CVPR 2022, CC BY 4.0.
         </p>
         <div className="actions">
+          <TiltToLook lean={lean} reset={reset} />
           {/* A full load, so the room opens or leaves the example scene from scratch. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a className="button" href="/">Back to the lounge</a>

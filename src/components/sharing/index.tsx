@@ -13,6 +13,7 @@ import { keepLastRoom, lastRoom } from "./last-room";
 import Members from "./members";
 import RoomName from "./room-name";
 import Rooms from "./rooms";
+import ShareView from "./share-view";
 
 /** The header button and panel for who is in the room, and which room is open. */
 export default function Sharing() {
@@ -95,7 +96,10 @@ export default function Sharing() {
                   }}
                 />
                 {open.role === "owner" && (
-                  <Invite workspaceId={open.workspaceId} />
+                  <>
+                    <Invite workspaceId={open.workspaceId} />
+                    <ShareView workspaceId={open.workspaceId} />
+                  </>
                 )}
                 <Rooms rooms={rooms} openId={open.workspaceId} onOpen={show} />
                 <button className="sign-out" onClick={() => void signOut()}>

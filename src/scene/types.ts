@@ -95,6 +95,11 @@ export type SceneEngine = {
   setArrangement: (arrangement: Arrangement) => void;
   /** Turns an upside down file over. */
   turnOver: () => void;
+  /**
+   * For a room from one photo: looks from the start view turned by these
+   * fractions of its turning limit, each from -1 to 1. False for other scenes.
+   */
+  lean: (sideways: number, upwards: number) => boolean;
   /** While leveling, one click on the floor makes that surface level. */
   setLeveling: (leveling: boolean) => void;
   /** Walks to a saved view. Jumps there when the person prefers less motion. */

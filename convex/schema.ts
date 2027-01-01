@@ -113,6 +113,18 @@ export default defineSchema({
 
   // Places and their dated scenes
 
+  // A read-only link to one version of a room. Only a hash of the link is
+  // kept, so a copy of the database cannot open anything. See convex/shares.ts.
+  shareLinks: defineTable({
+    workspaceId: v.id("workspaces"),
+    versionId: v.id("worldVersions"),
+    tokenHash: v.string(),
+    createdBy: v.string(),
+    revoked: v.optional(v.boolean()),
+  })
+    .index("by_token", ["tokenHash"])
+    .index("by_version", ["versionId"]),
+
   worlds: defineTable({
     workspaceId: v.id("workspaces"),
     title: v.string(),
