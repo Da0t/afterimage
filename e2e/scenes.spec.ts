@@ -207,9 +207,10 @@ test("brings the scene back when the browser drops the graphics", async ({
       .getExtension("WEBGL_lose_context")!
       .loseContext(),
   );
-  // A new canvas takes the place of the lost one.
+  // A new canvas takes the place of the lost one. Its colors can round
+  // differently by one step out of 255, which nobody can see.
   await expect
-    .poll(async () => difference(page, before, await frame(page)), {
+    .poll(async () => difference(page, before, await frame(page), 1), {
       timeout: 30_000,
     })
     .toBe("same");
