@@ -12,7 +12,7 @@ The ETH3D office kit on the owner's Desktop is outside this repository. [ETH3D](
 
 ## Test photos in this repository
 
-`test-photos/living-room` contains frames of the Mip-NeRF 360 "room" scene (Barron et al., CVPR 2022), CC BY 4.0 as stated by its authors. `test-photos/lounge` contains color frames of the Zhou and Koltun Lounge recording, usable for any purpose with attribution. Full credits are in [test-photos/README.md](test-photos/README.md).
+`test-photos/living-room` contains frames of the Mip-NeRF 360 "room" scene (Barron et al., CVPR 2022), CC BY 4.0 as stated by its authors. `test-photos/lounge` contains color frames of the Zhou and Koltun Lounge recording, usable for any purpose with attribution. `test-photos/old-print` is a public-domain 1958 photograph from the U.S. National Archives, via Wikimedia Commons. Full credits are in [test-photos/README.md](test-photos/README.md).
 
 ## Dependencies and reconstruction
 

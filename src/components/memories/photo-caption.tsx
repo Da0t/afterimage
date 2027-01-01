@@ -1,6 +1,6 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { printNotes } from "@/lib/photo-room";
+import { printNotes, smallPhotos } from "@/lib/photo-room";
 import type { PhotoRoom } from "../room/photo-rooms";
 import { useRoomState } from "../room/room-context";
 import TiltToLook from "../room/tilt-to-look";
@@ -31,6 +31,8 @@ export default function PhotoCaption({
       <h1>{date || "Your photo, as a room."}</h1>
       <p>
         {cleaned && `Looks like an old print: we ${cleaned.join(" and ")}. `}
+        {smallPhotos.has(made.scene) &&
+          "This photo is small, so the room looks soft. A bigger scan will be sharper. "}
         {rooms.length > 1
           ? "Slide along the years to see the room change."
           : "Drag to look around."}{" "}

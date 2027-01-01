@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import SharedRoom from "@/components/view/loader";
+import { isAuthConfigured } from "@/lib/auth-config";
 
 export const metadata: Metadata = {
   title: "A room in Afterimage",
@@ -7,5 +8,10 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 export default function View() {
-  return <SharedRoom />;
+  // The same check that decides whether the app has a backend at all.
+  return (
+    <SharedRoom
+      backend={isAuthConfigured() && !!process.env.NEXT_PUBLIC_CONVEX_URL}
+    />
+  );
 }

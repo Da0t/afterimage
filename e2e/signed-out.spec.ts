@@ -151,3 +151,11 @@ test("the Connections page offers a photo source once Composio is ready", async 
   await connect.click();
   await expect(page).toHaveURL(/\?connected$/);
 });
+
+test("a shared-room link explains itself where there is no backend", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/view#" + "a".repeat(43));
+  await expect(page.getByText("Shared rooms open on the Afterimage site that made the link.")).toBeVisible();
+  expect(errors).toEqual([]);
+});

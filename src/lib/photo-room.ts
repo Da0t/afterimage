@@ -152,6 +152,11 @@ export function photoSplats(rgba: Uint8ClampedArray, gw: number, gh: number, dep
   return { position, rgb, footprint, n, middle: sorted[Math.floor(sorted.length / 2)] };
 }
 
+/** Rooms from photos too small to be sharp, so the room can say why. */
+export const smallPhotos = new WeakSet<File>();
+/** Below this on its longest side, a photo makes a soft room. */
+const SHARP_EDGE = 800;
+
 /** What was done to an old print before it became this room, in words. */
 export const printNotes = new WeakMap<File, string[]>();
 
@@ -208,6 +213,7 @@ export async function photoToRoom(photo: File, onStage: (stage: PhotoRoomStage) 
     const view = new File([JSON.stringify({ camera: [0, 0, +(0.05 * splats.middle).toFixed(4)], target: [0, 0, -(+splats.middle.toFixed(4))], orbit: 0.25 })],
       "view.json", { type: "application/json" });
     if (notes.length) printNotes.set(scene, notes);
+    if (Math.max(image.width, image.height) < SHARP_EDGE) smallPhotos.add(scene);
     return [scene, view];
   } finally { image.close(); }
 }
