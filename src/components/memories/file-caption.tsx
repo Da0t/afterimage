@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 import { useRoomState } from "../room/room-context";
 import { EXAMPLE } from "../room/generated-room";
+import TiltToLook from "../room/tilt-to-look";
 import PhotoCaption from "./photo-caption";
 
 /** The caption while someone looks at a scene file of their own. */
@@ -16,7 +17,8 @@ export default function FileCaption({
   /** Actions for someone who is signed out, in a room made from a photo. */
   children?: ReactNode;
 }) {
-  const { status, choice, closeFile, openPanel, photoRooms } = useRoomState();
+  const { status, choice, closeFile, openPanel, photoRooms, lean, reset } =
+    useRoomState();
   const made = photoRooms.rooms.find(({ id }) => id === photoRooms.openId);
   if (made)
     return (
@@ -38,6 +40,7 @@ export default function FileCaption({
           al., CVPR 2022, CC BY 4.0.
         </p>
         <div className="actions">
+          <TiltToLook lean={lean} reset={reset} />
           {/* A full load, so the room opens or leaves the example scene from scratch. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a className="button" href="/">

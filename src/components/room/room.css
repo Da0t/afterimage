@@ -502,3 +502,34 @@
 .more-tools { margin-top: 8px; }
 .more-tools summary { cursor: pointer; color: var(--soft); }
 .more-tools[open] summary { margin-bottom: 12px; }
+
+/* A room opened from a read-only link. */
+.shared-room .shared-memory {
+  font-size: 1.35rem;
+  line-height: 1.45;
+  color: var(--text);
+  max-width: 34rem;
+}
+.shared-room .eyebrow {
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+.share-view .made-link {
+  display: flex;
+  gap: 8px;
+}
+.share-view .made-link input {
+  flex: 1;
+  min-width: 0;
+}
+.share-view .view-links {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.share-view .view-links li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

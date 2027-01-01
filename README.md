@@ -54,6 +54,10 @@ Next.js App Router, strict TypeScript, Tailwind and bundled Instrument Sans form
 
 **Several photos become the same room at different times.** Choose up to 10 together, or press **Add another year** later. Type the year of each, then press **Build rooms**. Each photo becomes its own dated room. Drag along the line of years, or use the arrows, to fade from one year to the next. Signed in, **Keep all years** saves them together as private dated scenes, each with its own memories. The photos are not lined up with each other, so pictures taken from about the same spot compare best.
 
+On a phone, **Tilt to look around** moves the view as you tilt, like looking through a window. Scanned old prints are cleaned up first: a plain scanner or print border is trimmed and faded or tinted color is restored, and the room says what it changed. Recent photos pass through untouched.
+
+Owners can **Make a read-only link** in the People panel. Anyone with it can look around that version of the room and read its memories without an account; they never see names, photos or members, and the owner can turn the link off. Only a hash of the link is stored. Signed-in members can also **Record a memory** by voice at a spot in the room, and transcribe it with AssemblyAI when they choose.
+
 For a room you can walk through, open [Build a room you can walk through](http://localhost:3000/build-room) on a local checkout, choose 8 to 100 overlapping photos and press **Build room**. On the configured local Mac, uploads, progress, cancellation and opening the generated scene happen inside the app, with no Terminal step. **Improve room quality** refines the estimated room without uploading or matching the photos again. Processing runs on this computer; hosted execution and paid-cloud fallback are disabled.
 
 Real office photographs have been uploaded, reconstructed and opened through this flow. Results remain incomplete where photos could not be placed. See [local builder behavior and limits](docs/LOCAL-BUILDER.md), [validation evidence](docs/RECONSTRUCTION-VALIDATION.md), and the [developer setup](scripts/README.md).

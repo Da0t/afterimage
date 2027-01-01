@@ -107,6 +107,10 @@ test("one photo opens at once and can get its year afterwards", async ({
     timeout: 60_000,
   });
   await expect(canvas(page)).toBeVisible();
+  // The test picture is as dull as a faded print, and the room says so.
+  await expect(page.getByLabel("Your photo as a room")).toContainText(
+    "brought back faded color",
+  );
   await expect(years(page)).toHaveCount(0);
   await page
     .getByLabel("When did the room look like this?")

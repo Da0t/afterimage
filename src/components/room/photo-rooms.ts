@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { OpenOptions } from "@/scene/types";
-import { photoToRoom, type PhotoRoomStage } from "@/lib/photo-room";
+import { photoToRoom, printNotes, type PhotoRoomStage } from "@/lib/photo-room";
 
 /** One room at one time, made here from a photo and not kept in a room yet. */
 export type PhotoRoom = {
@@ -118,7 +118,8 @@ export function usePhotoRooms(
             view,
             photo,
             date: latest?.date ?? date,
-            made: MADE,
+            // Also says what was changed in a scanned print.
+            made: [MADE, ...(printNotes.get(scene) ?? [])].join(", "),
           };
           made.push(room);
           setRooms((list) => [...list, room]);
