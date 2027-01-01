@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { moreTools } from "./room-page";
 import { checkCapture, type PhotoFacts } from "../convex/lib/capture";
 
 const notConfigured = "Sign-in is not configured yet.";
@@ -28,7 +29,8 @@ test("an invitation link says why it cannot open", async ({ page }) => {
 
 test("photos are measured on this device and never sent", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Open a scene" }).click();
+  await page.getByRole("button", { name: "Photo to room" }).click();
+  await moreTools(page);
   await page.getByText("Check your photos").click();
   const form = page.locator(".check-photos form");
   /** Two JPEGs of one drawing at different sizes, and one of another drawing. */
@@ -121,6 +123,10 @@ test("the Connections page offers a photo source once Composio is ready", async 
     },
   ];
   const connect = page.getByRole("button", { name: "Connect Google Drive" });
+  // No Drive connected yet for this person.
+  await page.route("**/api/cloud-connections", (route) =>
+    route.fulfill({ json: { count: 0 } }),
+  );
   await page.route("**/api/connections", (route) =>
     route.fulfill({ json: services(false) }),
   );
@@ -130,9 +136,6 @@ test("the Connections page offers a photo source once Composio is ready", async 
 
   await page.route("**/api/connections", (route) =>
     route.fulfill({ json: services(true) }),
-  );
-  await page.route("**/api/cloud-connections", (route) =>
-    route.fulfill({ json: { count: 0, hasMore: false } }),
   );
   await page.route("**/api/cloud-connections/connect", (route) =>
     route.fulfill({ status: 503, json: { error: "Not set up yet." } }),

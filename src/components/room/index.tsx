@@ -17,6 +17,7 @@ import {
   type Shown,
 } from "./room-context";
 import SceneTools from "./scene-tools";
+import GeneratedRoom from "./generated-room";
 import Spots from "./spots";
 
 const typing = (target: EventTarget | null) =>
@@ -96,6 +97,7 @@ export default function Room() {
   );
   return (
     <RoomProvider value={state}>
+      <GeneratedRoom />
       <main
         className="room"
         data-panel={!!panel}
@@ -126,7 +128,7 @@ export default function Room() {
               </PanelBoundary>
             )}
             {inRoom && toggle("find", "Find", "a memory")}
-            {toggle("scenes", "Open", "a scene")}
+            {toggle("scenes", "Photo", "to room")}
             <div className="account" ref={setAccount} />
           </nav>
         </header>

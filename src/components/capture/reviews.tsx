@@ -7,7 +7,7 @@ import type { Id } from "../../../convex/_generated/dataModel";
 import Findings from "./findings";
 
 const INSTRUCTIONS =
-  "https://github.com/Da0t/afterimage/blob/main/scripts/README.md";
+  "/build-room";
 
 type Review = FunctionReturnType<typeof api.captureReviews.list>[number];
 

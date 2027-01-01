@@ -28,7 +28,7 @@ BUILDS = {
     ('Windows', 'AMD64'): ('brush-app-x86_64-pc-windows-msvc.zip',
                            'b68e3e9cf052d51bf3ee30776fa5a364de7f2ba13b58443128ff797bb7bcfcd6'),
 }
-MAX_SPLATS = 400_000  # about 6 MB as SPZ, to suit phones and free hosting
+MAX_SPLATS = 200_000  # bounded local GPU memory and small mobile-friendly exports
 
 
 class SplatsUnavailable(Exception):
@@ -69,6 +69,7 @@ def train(brush, dataset: Path, output: Path, steps, resolution, minutes, progre
     output.mkdir()
     command = [brush, str(dataset), '--total-steps', str(steps), '--sh-degree', '0',
                '--max-resolution', str(resolution), '--max-splats', str(MAX_SPLATS),
+               '--refine-every', '100', '--growth-select-fraction', '0.2',
                '--growth-stop-iter', str(steps//2), '--eval-every', str(steps+1),
                '--export-every', str(max(1, steps//5)), '--export-path', str(output),
                '--export-name', 'splat_{iter}.ply']
@@ -78,9 +79,11 @@ def train(brush, dataset: Path, output: Path, steps, resolution, minutes, progre
         try:
             while process.poll() is None and time.time()-started < minutes*60:
                 time.sleep(1)
-                if time.time()-reported > 30:
+                if time.time()-reported > 10:
                     reported = time.time()
-                    progress('training splats', exports=len(list(output.glob('splat_*.ply'))))
+                    exports = list(output.glob('splat_*.ply'))
+                    latest = max((int(p.stem.split('_')[1]) for p in exports), default=0)
+                    progress('training splats', exports=len(exports), steps=latest, totalSteps=steps)
             timed_out = process.poll() is None
         finally:
             if process.poll() is None:
@@ -162,4 +165,6 @@ def write_spz(path: Path, splats):
         fixed, byte(255/(1+np.exp(-splats['opacity']))), byte(splats['color']*.15*255 + 127.5),
         byte((splats['scale']+10)*16), byte(q[:, 1:]*127.5 + 127.5)))
     header = struct.pack('<IIIBBBB', 0x5053474E, 2, n, 0, fraction, 0, 0)
-    path.write_bytes(gzip.compress(header+body, 9, mtime=0))
+    temporary = path.with_name(path.name + '.tmp')
+    temporary.write_bytes(gzip.compress(header+body, 9, mtime=0))
+    temporary.replace(path)

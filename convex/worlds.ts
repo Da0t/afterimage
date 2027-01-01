@@ -26,6 +26,8 @@ const arrangement = {
   startView: v.object({
     camera: v.array(v.number()),
     target: v.array(v.number()),
+    /** How far the view may turn, for a room made from one photo. */
+    orbit: v.optional(v.number()),
   }),
   /** Sixteen numbers, column by column. */
   transform: v.array(v.number()),
@@ -42,6 +44,8 @@ function checkView(view: Doc<"worldVersions">["startView"]) {
   if (!view) return;
   requireNumbers(view.camera, 3);
   requireNumbers(view.target, 3);
+  if (view.orbit !== undefined && !(view.orbit >= 0.05 && view.orbit <= Math.PI))
+    throw new ConvexError("Invalid viewpoint");
 }
 
 /** A scene is named by its date unless someone gave it a name. */

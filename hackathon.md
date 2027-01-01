@@ -2,171 +2,94 @@
 
 - **Project:** Afterimage
 - **Event:** Build Break
-- **What it does:** Room-view prototype with an attributed research scan, private spatial memories and optional voice, search and contribution workflows.
-- **Live app:** not deployed
+- **What it does:** Turns one old photo, or a set of overlapping ones, into a 3D room on your own computer, then lets a family leave memories on the exact spot where they happened.
+- **Live app:** https://afterimage-memories.vercel.app
 - **Repo:** https://github.com/Da0t/afterimage
-- **Frontend:** not deployed
-- **Convex deployment:** https://harmless-peacock-116.convex.cloud
+- **Frontend:** Vercel
+- **Convex deployment:** https://graceful-leopard-581.convex.cloud
 - **Components:** none
 - **Partner stack:** convex, workos, photon, composio, mastra, assemblyai, supermemory, sentry
-- **Convex features:** schema, indexes, queries, mutations, actions, scheduling, storage, identity and membership checks
+- **Convex features:** schema, indexes, queries, mutations, actions, HTTP actions, scheduling, file storage, auth identity, membership checks
 - **Auth:** WorkOS
-- **AI models:** assemblyai-stt-3-7 (wired, not provider-verified); local ALIKED/LightGlue reconstruction (optional)
+- **AI models:** assemblyai-stt-3-7, depth-anything-v2-small
 - **Started:** 2026-12-29T23:05:33Z
-- **Last updated:** 2026-12-31T00:51:16Z
+- **Last updated:** 2027-01-01T03:00:27Z
 
 ## Partner evidence
 
-Stack includes application wiring, not a claim that all accounts are configured or providers tested.
+- **Convex:** memories, rooms, invitations, private scene files and background jobs, the live app's backend (`convex/schema.ts`, `convex/memories.ts`, `convex/lib/access.ts`, `convex/http.ts`)
+- **WorkOS:** sign-in for private rooms, live on the deployed app (`src/proxy.ts`, `src/app/auth/callback/route.ts`, `convex/auth.config.ts`, `convex.json`)
+- **Photon:** iMessage texts become suggested memories after one-use pairing and review; receiver wired, off on the live app (`convex/photon.ts`, `convex/lib/photonWebhook.ts`, `convex/http.ts`)
+- **Composio:** user-scoped OAuth link and read-only discovery of connected photo sources; off on the live app (`convex/cloudProvider.ts`, `src/server/integrations/cloud-connections.ts`); `scripts/composio-connect.mjs` is build tooling
+- **Mastra:** workflow that reviews a photo set before building (`src/mastra/workflows/capture-review.ts`)
+- **AssemblyAI:** transcribes recorded voice memories after approval; off on the live app (`convex/voiceProvider.ts`, `convex/voice.ts`)
+- **Supermemory:** opt-in search across a room's memories and scenes; off on the live app (`convex/searchProvider.ts`, `convex/search.ts`)
+- **Sentry:** code-only viewer and capture failure reports; off on the live app (`src/server/integrations/monitoring.ts`)
 
-- **Convex:** `convex/schema.ts`, `lib/access.ts`, memory functions, voice actions/storage/scheduler; development deployment configured. Historical simulated-backend checks do not verify the owner's current browser.
-- **WorkOS:** `src/proxy.ts`, `src/app/auth/callback/route.ts`, providers and `convex/auth.config.ts`; development provisioned, hosted login reached; authenticated owner-session save/reload pending.
-- **Photon:** `convex/photon.ts`, `http.ts`, contribution inbox; signed text intake, one-use pairing and review wired; Free project and disabled v2 webhook configured; additive Standard Webhooks/project/date validation deployed; live intake unverified.
-- **Composio:** `src/server/integrations/cloud-connections.ts`, cloud connection routes; user-scoped OAuth/discovery wired; consumer MCP initialized and tools listed as build tooling (`scripts/composio-connect.mjs`); product project key/auth config missing, import absent.
-- **Mastra:** `src/mastra/`, authenticated capture-review routes and `convex/captureReviews.ts`; checks measured photo sets, pauses for the owner and continues from Convex after a restart. No hosted model call; live backend unverified.
-- **AssemblyAI:** `convex/voice.ts`, `voiceProvider.ts`, voice UI and private recordings route; approval/durable jobs/playback wired; key configured locally and on Convex dev; transcription gate false, provider behavior unverified.
-- **Supermemory:** `convex/search.ts` and memory index lifecycle; free key configured locally/development backend, owner opt-in defaults off; live indexing/search unverified.
-- **Sentry:** `src/server/integrations/monitoring.ts`, monitoring route and `convex/lib/failures.ts`; viewer, file, transcription and photo-check failures reported in a fixed list of words; tested against a local stand-in; Next.js project created via authorized CLI handoff, DSN configured locally, reporting false; no event verification.
+## Log
 
-## Current state — 2026-12-30 documentation audit
+### 2026-12-29 - ae4d37b
 
-Reconciled README, setup, sponsor status, roadmap, handoff and hackathon requirements against source and organizer references. Public repository verified through GitHub; homepage empty and no live app URL recorded. Kept the original brief as reference. Documented lounge attribution, distinct sample-photo restrictions, environment runtime placement and unresolved acceptance checks. Removed unused Daytona SDK from the active dependencies; no Daytona product use is claimed. Updated stale Connections labels to describe current wiring.
+Started the Next.js app with a local 3D room viewer, after the project brief and roadmap (`9de1dc2`).
 
-Zero spending. No provider calls, account changes, photo/reconstruction jobs or browser tests during this audit. Static verification: `pnpm typecheck` and `pnpm lint` passed after the dependency removal and status-copy changes. Offline frozen-lockfile validation and local documentation links also passed. This audit commit skips CI to preserve the deferred testing phase; the workflow remains unchanged. Existing secret file remains ignored and its values were not printed. Latest owner order remains integrations first, then tests, then improvements. Browser transport and missing free accounts remain blockers. See `docs/HACKATHON.md` for submission gaps; this prototype is not yet submission-ready.
+### 2026-12-29 - 6c80137
 
-## 2026-12-30 — Consolidate open pull requests
+Connected Convex and WorkOS for development, and added the Mastra photo-set review workflow (`convex/auth.config.ts`, `src/mastra/workflows/capture-review.ts`).
 
-Merged PRs #6, #5, #4 and #7 in dependency order into local main before publishing the combined result. Resolved overlapping room context, memory permissions, generated API declarations, HTTP routes, viewer monitoring and documentation. Kept private asset delivery alongside Photon intake, preserved dated scene selection and membership-loss fallback, and scoped recording/contribution tools to the scene on screen.
+### 2026-12-30 - 3b3436a
 
-Private stored scenes, dated selection, framing/leveling/picking, single-use invitations and membership controls now have merged source implementations. Prior PR CI was successful for #4/#5/#6; that historical evidence does not verify this combined tree. Current combined static typecheck and lint passed. Provider/photo/reconstruction/browser tests remain deferred; no backend deployment or paid calls occurred. Cleanup preserves original snapshot work in a local archive tag and removes only merged feature branches. CI is skipped for the merge batch to preserve the test pause.
+Signed-in people can save private memories that remember where the camera was looking (schema, queries, mutations, identity; `convex/memories.ts`).
 
-## 2026-12-30 — Development integration synchronization
+### 2026-12-30 - 07e65bb
 
-Synchronized the consolidated schema/functions to the existing Convex development project with type checking and code generation enabled. Private scene, invitation and sponsor wiring are now deployed to that development backend. AuthKit homepage was configured as localhost. Generated API declarations changed only in ordering. Deployment success is not live workflow verification.
+Wired AssemblyAI, Sentry and the local reconstruction format behind off-by-default switches; Supermemory search followed in `a257513` (actions, scheduling; `convex/voice.ts`, `convex/search.ts`).
 
-Browser execution, supported reset and bootstrap still fail with a closed transport. Both workspace folders are now accessible to the bundled runtime, so the earlier permission failure is not a current diagnosis. Gmail remains connected; Sentry verification mail found is expired. No new sponsor accounts/keys or paid resources were created. No provider/photo/reconstruction/browser tests ran. Remaining account provisioning is blocked on usable same-browser control. Static typecheck and lint were rerun after regeneration; see handoff for recovery context.
+### 2026-12-30 - 0b375ab
 
-## 2026-12-30 — Review requirements and bounded browser escalation
+Rebuilt the interface around a real, credited lounge scan with invented example memories on a line of years.
 
-Added `docs/SUBMISSION-CHECKLIST.md` mapping organizer requirements to evidence and unresolved acceptance checks, with source links. Confirmed the organizer describes repo/live-app review by judges and agents; no detailed public scoring weights were found. Normalized build-log header values to the organizer format and named the transcription model identifier from source, without claiming a model call was verified.
+### 2026-12-30 - 696d5cc
 
-Added `docs/BROWSER-RECOVERY.md` with one documented UI availability check, an explicit stop condition and the official support route/report. Plugin/helper presence is confirmed; the closed transport has no verified repair in the sources checked. No provider signups, keys, paid resources, photo jobs or functional tests occurred. Documentation links and diff formatting are checked separately.
+Rooms keep their scenes and photos privately as dated versions, and people can join through single-use invitation links in `d4bd5ab` (file storage, HTTP actions, membership checks; `convex/assets.ts`, `convex/invitations.ts`).
 
-## 2026-12-30 — Manual free account guide and compatibility correction
+### 2026-12-30 - 5e727da
 
-Replaced the account setup guide with current source-linked steps for AssemblyAI, Sentry, Composio and Photon, plus runtime placement and later private environment assembly. No new credential file/export was created. Primary Photon docs/pricing reveal a v2 free-platform versus legacy Spectrum handler mismatch; Photon stays disabled pending adapter alignment. Composio's default full-Drive scope is not approved; the guide narrows discovery permissions and keeps selected-file import explicitly pending.
+Memories can carry original photos, suggested corrections and second accounts of the same moment; search covers every scene (`17897d4`) (`convex/evidence.ts`, `convex/corrections.ts`).
 
-No new accounts, keys, billing changes, provider calls or photo tests occurred. This is setup documentation and a compatibility finding, not integration completion or live verification.
+### 2026-12-31 - 94b40e7
 
-## 2026-12-30 — Sponsor credentials, v2 webhook setup and teammate handoff
+Texts sent through Photon 2.0 webhooks arrive as suggestions for review, from people only (HTTP actions; `convex/photon.ts`, `convex/http.ts`).
 
-Stored the owner-provided AssemblyAI key locally/on Convex development. Authorized Sentry handoff installed/authenticated its CLI, created the Next.js project and saved its DSN. Photon sign-in was approved by the owner; created a Free project, checked its free messaging subscription, and created the specifically proposed disabled message.received webhook after the owner instructed continuation. Its one-time secret went directly through the official storage script into ignored env and then Convex dev; no secret values were printed or committed.
+### 2026-12-31 - d83af4a
 
-Added and deployed a v2 Standard Webhooks receiver for API date 2026-07-01, with expected project/header-ID checks, human iMessage text filtering and existing transaction-based deduplication/review. Preserved legacy Spectrum under an explicit protocol setting. Composio consumer MCP initialization/tool listing succeeded; its consumer credential does not authorize the app's project SDK, so it remains isolated as developer tooling and app project credentials are still pending.
+Configured free development accounts for the partner services and user-scoped Composio connections, with all provider calls held off (`convex/cloudProvider.ts`).
 
-Added a private environment export script and teammate setup instructions separating repository, backend and room access. Static typecheck, lint, script syntax, documentation links, ignored-file permissions, exact current-credential checks on changed files, and Convex dev synchronization passed. The private environment snapshot reports only the two Composio product fields unset. No transcription, indexing, telemetry events, message sends, media/reconstruction tests, line assignments, purchases or billing changes occurred. Usage gates and the Photon destination remain disabled; no end-to-end provider behavior is claimed.
+### 2026-12-31 - b264f56
 
-## Historical archive
+Real photos were reconstructed into a room on this computer and opened in the viewer; the viewer now waits until a new scene has actually drawn.
 
-The following entries describe their own dates and commits. Old Implemented/Remaining/Next sections are historical, not current instructions or current verification. Earlier references to a synthetic scene, private repo, adapter-only sponsors or a lifted photo-test pause have been superseded above. No new photo tests are authorized by an old entry.
+### 2026-12-31 - 2f2a628
 
-## Log — 2026-12-29
+Added an in-app guide and report reader for local room builds, showing which photos were placed and what to retake.
 
-Commits `9de1dc2` through `6c80137` created the project, viewer and sponsor foundation. Four tests, lint, typecheck and build pass. Browser sign-in and real SPZ rendering remain unverified. No spending or private media uploads occurred.
+### 2027-01-01 - 053ebd1
 
-## Earlier implementation notes
+Deployed the live app to Vercel with a Convex production backend and WorkOS sign-in. Choosing photos on Build your room now uploads, builds, tracks and opens the room inside the app on a local checkout; hosted building stays off (`src/app/build-room/page.tsx`, `src/server/local-build/jobs.ts`).
 
+### 2027-01-01 - a84b236
 
-## Implemented
-- Next.js App Router, strict TypeScript, Tailwind and pnpm lockfile.
-- Client-only Three.js viewer with a built-in Gaussian splat room, orbit, bounded keyboard movement, reset and focus on any surface.
-- Spark local SPZ loader with loading/error status, validation and scene replacement cleanup.
-- Initial Convex schema; no deployment or private data operations.
+Added 148 credited real-room test photos so teammates can test building from a fresh clone (`test-photos/README.md`).
 
-## Verification
-- `pnpm test`: 2 passing tests for file validation and coordinate bounds.
-- `pnpm typecheck`: passed.
-- `pnpm lint`: passed after correcting the WebGL failure-state callback.
-- `pnpm build`: passed.
-- Browser rendering, local SPZ decoding and touch controls remain unverified.
+### 2027-01-01 - 6c6e43c
 
-## Remaining
-Convex deployment, memberships, WorkOS identity, protected R2 storage, Atlas adapter and feasibility, anchors, collaboration, two eras and optional partners. No provider calls have run. No media or secrets have been committed. Hackathon rules remain unverified.
+Build your room now estimates total build time for the chosen photos and warns before the 45 minute limit. A 63-photo living room built through the app in 21.5 minutes with 20 photos placed.
 
-Next step: browser verification, then authorized local SPZ feasibility before generation integration.
+### 2027-01-01 - b3472c6
 
-## Sponsor foundation update
-- Provisioned Convex cloud dev project and Convex-managed WorkOS dev environment.
-- Added AuthKit proxy, callback, sign-in route and Convex client token bridge.
-- Added authenticated workspace creation and membership-protected reads.
-- Mastra capture-review workflow executes locally without any provider calls.
-- 4 tests pass, including workspace identity, outsider and revoked-member checks.
-- Live unauthenticated `workspaces:create` call rejected as expected.
-- Production build passes; lint and typecheck pass.
-- Interactive sign-in and multi-browser collaboration remain unverified.
-- Zero spending required by owner. No purchases, payment methods, credits or paid API calls authorized.
-- Credentials are stored only in ignored `.env.local`.
+One photo is now enough: Build your room turns it into a 3D room in about 6 seconds with a local Depth Anything V2 Small model (Apache-2.0), leaving unseen space dark. The live app opens a credited example room built this way from the home page. 8 or more overlapping photos still reconstruct a room you can move through; 75 living-room photos built in 24.5 minutes with 36 placed (`scripts/photo_to_room.py`, `src/components/room/generated-room.tsx`).
 
-## 2026-12-29 — Memory persistence and sign-in check
+### 2027-01-01 - 7f5b529
 
-Added private text memories scoped to a room version, with attributed recollections, approximate dates and saved camera viewpoints. The list subscribes to Convex changes and selecting a note restores its view. A room is created idempotently; local SPZ saving stays disabled until assets have stable identities.
+Anyone on the live app can now choose one photo and see it as a room seconds later: depth runs in the browser (quantized Depth Anything V2 Small via onnxruntime-web), the photo is never uploaded, and the room opens from the photo's own viewpoint with only a small turn so it never shows a broken side view. The home page leads with Turn a photo into a room; scene files and advanced tools fold away. The start view's new optional turn limit is stored by Convex (schema, mutation validators; `src/lib/photo-room.ts`, `convex/worlds.ts`).
 
-Fixed AuthKit's redirect environment name. Browser verification reaches hosted WorkOS sign-in, renders the room canvas and unsigned memory panel, and exercises reset without JavaScript errors. A resize check initially reported overflow; a fresh mobile viewport check found no elements outside the viewport. Full email sign-in, authenticated UI saving and a second live browser remain unverified.
-
-Five tests pass, including persisted viewpoint retrieval, outsider/anonymous denial, cross-room version denial, viewer write denial and revoked access. Lint, typecheck and production build pass. Development backend schema/functions synchronized. Zero payments, paid API calls or media uploads.
-
-## 2026-12-29 — Interface typography cleanup
-
-Unified interface typography, button sizes, form fields and spacing. Replaced decorative separators and promotional copy with short labels. Collapsed scene import and navigation help to leave more of the room visible. The room renderer was preserved.
-
-Browser checks confirm the file chooser opens and the mobile layout has no horizontal overflow. Desktop screenshot reviewed. Lint, typecheck and production build pass. No paid services used.
-
-## 2026-12-29 — Memory editing and practical scope
-
-Added visible clickable markers, matching list selection, text/date filtering, correction history with concurrent-edit protection, permanent deletion with confirmation, access-error recovery, and return from a local scene to the synthetic study. Added a room capture guide. Six tests pass; lint, typecheck and production build pass. Browser baseline renders without errors and mobile has no horizontal overflow.
-
-The owner has no room photos yet. Revised ROADMAP.md to prioritize authenticated browser verification and one real authorized scene before more sponsor integrations. The owner's signed-in browser session remains unavailable to automation; save/reload is backend-tested but not confirmed in that session. Markers and authenticated correction UI need browser verification. No paid calls, purchases, private-media uploads or public release occurred.
-
-## 2026-12-29 — Local reference photographs
-
-Added up to three local JPG/PNG reference previews with file limits and clear action. References are explicitly separate from room geometry. Downloaded 26 ETH3D office photos to the owner's Desktop with source, attribution and NC-SA license notice, outside the repository. Under the owner's three-photo debugging authorization, browser checks confirmed three images decode and clear. No uploads or reconstruction calls occurred. Six tests, lint, typecheck and production build pass.
-
-## 2026-12-29 — Integration phase before testing
-
-Following the owner's requested order (integrate, then test, then improve), added an untested CPU-only COLMAP photo reconstruction script and validated-format point-scene import code. Local Python dependencies are installed outside Git. No photo reconstruction has been run and no output quality is claimed.
-
-Added server-only adapters for AssemblyAI transcription submission/polling, workspace-namespaced Supermemory operations, Composio connection discovery, Photon Spectrum signature verification, and sanitized opt-in Sentry events. Missing provider accounts/credentials and application lifecycle wiring are documented in docs/SPONSORS.md. Daytona is package-only; Hedra, Revyl and Entire remain blocked/not configured. These do not expand the verified partner stack. No functional tests or provider calls ran in this phase. No spending, purchases, paid plans or private uploads occurred.
-
-Static TypeScript integration check passes after aligning the adapters with installed SDK types. No reconstruction, provider calls or functional tests were run in this phase.
-
-## 2026-12-30 — Integration setup and account provisioning
-
-Added an authenticated Connections setup screen, authenticated Mastra capture-review form/route, sanitized opt-in Sentry reporting hook and room-authorized Composio discovery route. Credentials never leave server configuration. Supermemory's Afterimage Free workspace and local API key are configured; no memory indexing/search calls ran. Sentry remains pending verification/project creation and AssemblyAI signup returned an authorization error. No other new sponsor is claimed as verified.
-
-The owner now requires the same signed-in browser and integration work before further tests. The browser-control runtime crashes at startup, so account automation in that browser is blocked. This is recorded as a tool blocker, not a permission request. Static TypeScript checks pass; integration-phase functional tests remain deferred.
-
-For an accurate record: before the owner restated the integration-first order, the CPU photo run registered 26 images and exported 1,476 sparse points; browser import succeeded. That test was out of the requested order. Further reconstruction testing has stopped. No paid APIs, billing setup, purchases or media uploads occurred.
-
-## 2026-12-30 — Supermemory application wiring and browser recovery
-
-Wired opt-in room search to Supermemory through authenticated Convex actions, including a durable index queue, updates/deletions and revision-checked source mapping. Free credentials are configured; opt-in remains off. Static TypeScript compilation passes. No provider calls, functional tests or photo tests ran in this phase.
-
-The same-browser runtime fails before executing code. Bundled Node itself works; the failed helper was stopped and its transport did not reconnect. Saved integration work before an app restart recovery attempt. No new paid services or billing were activated. Sentry verification and the remaining free account setups are still incomplete.
-
-## 2026-12-30 — Interface rebuilt around a real room scan
-
-Replaced the dotted study with a splat scene of a lounge, made with the scripts in scripts/room-scan from a public recording by Zhou and Koltun (SIGGRAPH 2013), which may be used for any purpose with attribution. The app credits them on screen. The scan was not made by this app's photo reconstruction. Signed-out visitors get five invented, labeled example memories. Picking one moves the view there and dims the rest. Search by meaning moved into the find panel; its opt-in and disclosure are unchanged. Backend code did not change.
-
-Browser tests cover the example memories, finding, local files, reference photos, a room that fails to load and missing WebGL. Writing, correcting, deleting and searching were checked against stand-in data only. The signed-in flow with the real backend, a real Supermemory search, and speed on real graphics hardware and phones remain unverified.
-
-## 2026-12-30 — Synced main before continuing integrations
-
-Pulled the 14-commit update through d181ff2, preserving the unfinished local batch separately. Adapted voice, Photon text intake, Composio OAuth and Sentry hooks to the current room interface and data model. Kept the real-room scene and its new navigation intact. Extended planned contribution fields compatibly and reused shared membership/version checks.
-
-TypeScript and lint pass. No photo tests or live provider tests ran. No spending. Missing free account setup still blocks AssemblyAI, Photon, Composio and Sentry; Gmail search found Sentry verification messages but no API keys. Existing-browser control is still unavailable. These integrations are wired, not verified.
-
-## 2026-12-30 — Authorized local photo reconstruction and viewer fixes
-
-The owner authorized photo-to-room tests after sponsor setup, retaining zero spending. Tested the existing 26-photo ETH3D Office kit locally, outside Git and without media uploads. The SIFT fallback registered 20 photos/847 measured points; fixed certificate roots then enabled ALIKED/LightGlue + SIFT. A memory-bounded corrected run retained 18 consistent photos/2,459 measured points and trained 3,087 splats at 1000 steps in 383.8 seconds total. A subsequent six-minute higher-resolution training pass reused those estimated cameras and retained 6,038 splats at its last complete 2800-step export; it did not finish the 7000-step target. Results remain partial and blurry, not a complete historical room.
-
-Visual inspection caught a viewer bug: SPZ decoding could report success while the previous lounge frame was still visible. Success now waits for the new scene to render and splat sorting to settle. Actual point/SPZ imports and the broader desktop viewer checks passed (13 browser tests); app unit tests passed (163, one live-provider check skipped), Python reconstruction checks passed (28), and static checks passed. Added opt-in real-file checks and coordinate/coverage regressions. Full inputs and derived scenes remain private on the Desktop; dataset prize-event publication permission has not been established. No paid API calls, billing changes or cloud media uploads occurred. See docs/RECONSTRUCTION-VALIDATION.md.
+Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).

@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The viewer works without credentials. Drag to orbit, scroll/pinch to zoom, focus the canvas and use arrow keys to move, or reset the view with Home. Choose a memory through its label, the year line or the list. Local SPZ and `.room.json` scenes up to 150 MB open in the browser; that action does not upload them. Reference photographs are previews, not a reconstruction control.
+Live: [afterimage-memories.vercel.app](https://afterimage-memories.vercel.app). Locally, open [localhost:3000](http://localhost:3000). The viewer works without credentials. Drag to orbit, scroll/pinch to zoom, focus the canvas and use arrow keys to move, or reset the view with Home. Choose a memory through its label, the year line or the list. Local SPZ and `.room.json` scenes up to 150 MB open in the browser; that action does not upload them. Reference photographs are previews, not a reconstruction control.
 
 For sign-in and persistence, configure ignored `.env.local` using [.env.example](.env.example), then run `pnpm convex:dev` alongside the frontend. A new checkout needs its own development deployment and matching WorkOS callback settings. See [environment setup](docs/ENVIRONMENT.md).
 
@@ -48,9 +48,13 @@ Next.js App Router, strict TypeScript, Tailwind and bundled Instrument Sans form
 
 **Zero spending:** no payment methods, paid plans, credits, top-ups or paid API calls. A `*_FREE_ACCESS_CONFIRMED=true` flag is a manual gate, not proof of pricing or an enforceable billing cap. Reconfirm the provider's actual allowance before enabling it. R2, Atlas, Daytona and Hedra are not part of the active room pipeline. No hosted generative model is required.
 
-## Local photo-to-room results
+## Build a room from photos
 
-The local pipeline has reconstructed an existing 26-photo office set into sparse points and a real Gaussian-splat scene, then opened both in the viewer. The result is partial and the short training pass is blurry. Reconstruction currently runs as a local command, followed by opening the scene file; the browser's photo-check form does not start it. See [validation evidence and limits](docs/RECONSTRUCTION-VALIDATION.md) and [run instructions](scripts/README.md).
+**One photo is enough, on any device, including the live site.** Press **Turn a photo into a room** (or **Photo to room** in the header) and choose a picture. The browser estimates its depth with Depth Anything V2 Small (Apache-2.0, a 27 MB quantized model downloaded once and cached) and opens it as a room in seconds. The photo is never uploaded. You can look around from near where it was taken; the view turns only a little, and parts the camera never saw stay dark. Signed in, **Keep it in the room** saves it like any other scene.
+
+For a room you can walk through, open [Build a room you can walk through](http://localhost:3000/build-room) on a local checkout, choose 8 to 100 overlapping photos and press **Build room**. On the configured local Mac, uploads, progress, cancellation and opening the generated scene happen inside the app, with no Terminal step. **Improve room quality** refines the estimated room without uploading or matching the photos again. Processing runs on this computer; hosted execution and paid-cloud fallback are disabled.
+
+Real office photographs have been uploaded, reconstructed and opened through this flow. Results remain incomplete where photos could not be placed. See [local builder behavior and limits](docs/LOCAL-BUILDER.md), [validation evidence](docs/RECONSTRUCTION-VALIDATION.md), and the [developer setup](scripts/README.md).
 
 ## Verification
 

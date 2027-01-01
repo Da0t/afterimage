@@ -50,3 +50,17 @@ The standalone Python pipeline does not load `.env.local`. Set `AFTERIMAGE_CACHE
 ## Latest integration checkpoint
 
 Composio developer sign-in succeeded. Its supported user-key SDK authentication, fixed organization/project scope and read-only Google Drive auth config are now configured on Convex. Next.js calls authenticated Convex cloud actions; no project API key is required in this mode. Earlier missing-project-key notes are superseded. AssemblyAI, Photon and Sentry app gates are enabled; the Photon destination remains disabled pending sender setup and live verification. Google Drive consent is still needed. The full private export is `.env.team.full`, generated with `node scripts/export-team-env.mjs --full --replace`; it includes provider/developer/consumer API keys as explicitly requested, but excludes browser sessions and consumed handoff codes. Desktop bundle: Afterimage-Team-Setup.zip. Other unconfigured sponsors are not claimed working.
+
+## Local compute
+
+`AFTERIMAGE_LOCAL_RECONSTRUCTION=true` enables the installed local builder in development only. It cannot enable production/hosted execution. The development server binds to loopback. `AFTERIMAGE_BUILD_ROOT` is an optional development/test override for private job storage outside the repository; normally the default user cache is used. Provider credentials are not passed to workers.
+
+## Live deployment
+
+The live app is https://afterimage-memories.vercel.app (Vercel project `afterimage`, free Hobby plan) backed by the Convex production deployment `graceful-leopard-581`. WorkOS reuses the existing free development environment; `authKit.prod` in `convex.json` registers the live callback, homepage and CORS origin on each production push.
+
+- Convex production variables: `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `AFTERIMAGE_APP_ORIGIN`. No other provider keys.
+- Vercel production variables: `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL`, `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `WORKOS_COOKIE_PASSWORD` (its own value, not the local one), `WORKOS_REDIRECT_URI`, `NEXT_PUBLIC_WORKOS_REDIRECT_URI`. Never set `AFTERIMAGE_LOCAL_RECONSTRUCTION` there.
+- Deploy backend then frontend: `npx convex deploy -y`, then `vercel deploy --prod --yes`.
+- `.vercelignore` must keep excluding `.env*`, `.venv-reconstruction` and `test-photos`: the Vercel CLI uploads the folder and does not read `.gitignore`.
+

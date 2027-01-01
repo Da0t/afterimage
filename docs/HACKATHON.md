@@ -19,7 +19,7 @@ Week 3 closes January 3, 2027 at 11:59 PM Pacific; Week 4 closes January 10 at 1
 | Public repository | Confirmed public: [Da0t/afterimage](https://github.com/Da0t/afterimage) |
 | Convex plus another partner in code | Convex, WorkOS and Mastra are used; optional wiring has separate verification gaps |
 | Build log | Present at [hackathon.md](../hackathon.md); current source evidence separated from historical tests |
-| Live app | No live frontend URL recorded; GitHub homepage is empty |
+| Live app | [https://afterimage-memories.vercel.app](https://afterimage-memories.vercel.app) on Vercel Hobby with Convex production; signed-in live save/reload not yet verified |
 | Registration and personal eligibility | Owner must confirm before submission |
 | Authenticated save/reload and collaboration | Invitations/roles and dated scene persistence merged; owner browser, real HTTP delivery and second-session verification pending |
 | Additional sponsor accounts | Several pending; see [status](SPONSORS.md) |

@@ -220,3 +220,30 @@ details[open] > summary::before {
     transition: none !important;
   }
 }
+
+/* File pickers, shared by the room tools and the build pages. */
+.upload {
+  display: block;
+}
+.upload input {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--soft);
+}
+.upload input::file-selector-button {
+  min-height: 40px;
+  margin-right: 12px;
+  padding: 0 16px;
+  background: var(--hover);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  font-weight: 500;
+  cursor: pointer;
+}
+.upload input:hover::file-selector-button {
+  background: var(--line);
+}

@@ -20,8 +20,7 @@ export default function CaptureGuide() {
           open the resulting room.spz or room.room.json here. Photo checks
           alone do not build a scene.
         </p>
-        <a href="https://github.com/Da0t/afterimage/blob/main/scripts/README.md"
-          target="_blank" rel="noreferrer">
+        <a href="/build-room">
           Build a room from your photos
         </a>
       </div>

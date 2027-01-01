@@ -17,6 +17,17 @@
         "WORKOS_REDIRECT_URI": "http://localhost:3000/auth/callback",
         "NEXT_PUBLIC_WORKOS_REDIRECT_URI": "http://localhost:3000/auth/callback"
       }
+    },
+    "prod": {
+      "configure": {
+        "redirectUris": [
+          "https://afterimage-memories.vercel.app/auth/callback"
+        ],
+        "appHomepageUrl": "https://afterimage-memories.vercel.app",
+        "corsOrigins": [
+          "https://afterimage-memories.vercel.app"
+        ]
+      }
     }
   }
 }

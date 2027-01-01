@@ -8,7 +8,7 @@ for (const path of ["/", "/connections", "/join"])
       await expect(page.getByLabel(/^Room viewer\./)).toBeVisible();
       const help = page.getByText("How to move");
       if (await help.isVisible()) await help.click();
-      await page.getByRole("button", { name: "Open a scene" }).click();
+      await page.getByRole("button", { name: "Photo to room" }).click();
     }
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,

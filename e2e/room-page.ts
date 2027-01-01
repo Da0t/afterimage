@@ -84,3 +84,10 @@ export async function difference(page: Page, first: Buffer, second: Buffer) {
     [first, second].map((frame) => frame.toString("base64")),
   );
 }
+
+/** Opens the folded tools under the photo picker: scene files, reference photos and photo checks. */
+export const moreTools = async (page: Page) => {
+  const more = page.locator("details.more-tools");
+  if (!(await more.evaluate((element) => (element as HTMLDetailsElement).open)))
+    await page.locator("details.more-tools > summary").click();
+};

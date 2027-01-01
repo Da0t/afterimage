@@ -231,6 +231,19 @@ export function createSceneEngine(
     controls.maxPolarAngle = file ? Math.PI - 0.1 : 1.62;
     controls.minAzimuthAngle = file ? -Infinity : -1.25;
     controls.maxAzimuthAngle = file ? Infinity : 1.25;
+    // A room from one photo: stay near where the photo was taken.
+    const start = file?.arrangement.startView;
+    if (start?.orbit) {
+      const [from, at] = vectors(start);
+      const offset = from.sub(at), distance = offset.length();
+      const azimuth = Math.atan2(offset.x, offset.z), polar = Math.acos(offset.y / distance);
+      controls.minAzimuthAngle = azimuth - start.orbit;
+      controls.maxAzimuthAngle = azimuth + start.orbit;
+      controls.minPolarAngle = Math.max(0.05, polar - start.orbit * 0.6);
+      controls.maxPolarAngle = Math.min(Math.PI - 0.05, polar + start.orbit * 0.6);
+      controls.minDistance = distance * 0.35;
+      controls.maxDistance = distance * 1.8;
+    }
   };
 
   // Scenes
@@ -497,7 +510,10 @@ export function createSceneEngine(
     arrangement: () => file?.arrangement ?? null,
     setStartView(view) {
       if (!file) return;
-      const startView = view ?? scaledView(settledView(), 1 / stepBack());
+      const orbit = file.arrangement.startView.orbit;
+      const chosen = view ?? scaledView(settledView(), 1 / stepBack());
+      // A new starting view keeps the turning limit of a room from one photo.
+      const startView = orbit && !chosen.orbit ? { ...chosen, orbit } : chosen;
       stand({ ...file.arrangement, startView });
       if (view) reset(true);
       listener.onArrange(file.arrangement);

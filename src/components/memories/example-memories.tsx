@@ -52,21 +52,25 @@ export default function ExampleMemories({
         {!reading ? (
           <div className="opening">
             <h1>
-              Leave a memory on the exact spot in the room where it happened.
+              Step back into a room from one old photo.
             </h1>
             <p>
-              Pick a sentence in this room to go to it. The memories here are
-              made up, to show how it works.
+              Turn a picture into a room you can look around, then leave
+              memories on the exact spot where they happened. The memories in
+              this room are made up, to show how it works.
             </p>
             <div className="actions">
-              <button className="primary" onClick={() => visit(examples[0].id)}>
-                Go to the first memory
+              <button className="primary" onClick={() => openPanel("scenes")}>
+                Turn a photo into a room
               </button>
-              {canSignIn && (
-                <a className="button" href="/sign-in">
-                  Start your own room
-                </a>
-              )}
+              {/* A full load, so the room opens the example scene from scratch. */}
+              {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+              <a className="button" href="/?example=living-room">
+                See an example
+              </a>
+              <button onClick={() => visit(examples[0].id)}>
+                Read the memories
+              </button>
             </div>
           </div>
         ) : (

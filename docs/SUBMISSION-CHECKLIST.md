@@ -14,8 +14,8 @@ Judges and agents inspect the repository and live app for use of Convex and the 
 | Convex use | `convex/schema.ts`, `memories.ts`, shared access checks, actions and private storage | Source present; consolidated functions/schema synchronized to dev |
 | Another listed partner | WorkOS proxy/callback/token bridge; Mastra capture workflow | Source present; real owner-session acceptance pending |
 | Public repository | [Da0t/afterimage](https://github.com/Da0t/afterimage) | Confirmed public during audit |
-| Live frontend | Root build-log Live app field and deployment settings | Missing; deploy within confirmed free allowances after owner approval |
-| Build log | [hackathon.md](../hackathon.md) | Present; maintain exact header names/order and source evidence; update real live URL before entry |
+| Live frontend | Root build-log Live app field and deployment settings | Deployed to https://afterimage-memories.vercel.app; verify a signed-in save/reload there before entry |
+| Build log | [hackathon.md](../hackathon.md) | Present; maintain exact header names/order and source evidence; live URL recorded |
 | Registration / eligibility | Organizer registration and eligibility terms | Owner confirmation pending; solo/team size, age and location rules apply |
 | Weekly submission | [Submission page](https://buildbreak.sh/submit) | Not submitted; confirm active week and final form fields |
 
