@@ -52,8 +52,8 @@ Composio developer sign-in succeeded. Its supported user-key SDK authentication,
 
 The live app is https://afterimage-memories.vercel.app (Vercel project `afterimage`, free Hobby plan) backed by the Convex production deployment `graceful-leopard-581`. WorkOS reuses the existing free development environment; `authKit.prod` in `convex.json` registers the live callback, homepage and CORS origin on each production push.
 
-- Convex production variables: `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `AFTERIMAGE_APP_ORIGIN`. No other provider keys.
-- Vercel production variables: `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL`, `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `WORKOS_COOKIE_PASSWORD` (its own value, not the local one), `WORKOS_REDIRECT_URI`, `NEXT_PUBLIC_WORKOS_REDIRECT_URI`. Never set `AFTERIMAGE_LOCAL_RECONSTRUCTION` there.
+- Convex production variables: `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `AFTERIMAGE_APP_ORIGIN`, plus the AssemblyAI, Supermemory, Composio (user-key mode) and Sentry values copied from development, and Photon values for the live-app webhook `afterimage-live` (its own signing secret, kept in ignored `.env.photon-live`).
+- Vercel production variables: `NEXT_PUBLIC_CONVEX_URL`, `NEXT_PUBLIC_CONVEX_SITE_URL`, `WORKOS_CLIENT_ID`, `WORKOS_API_KEY`, `WORKOS_COOKIE_PASSWORD` (its own value, not the local one), `WORKOS_REDIRECT_URI`, `NEXT_PUBLIC_WORKOS_REDIRECT_URI`, `SENTRY_DSN`, `ASSEMBLYAI_API_KEY`, and the status values the connections page reads (`SUPERMEMORY_API_KEY`, `COMPOSIO_AUTH_CONFIG_ID`, `PHOTON_SIGNING_SECRET`, `PHOTON_PROJECT_ID`, each `*_FREE_ACCESS_CONFIRMED`). Never set `AFTERIMAGE_LOCAL_RECONSTRUCTION` there.
 - Deploy backend then frontend: `npx convex deploy -y`, then `vercel deploy --prod --yes`.
 - `.vercelignore` must keep excluding `.env*`, `.venv-reconstruction` and `test-photos`: the Vercel CLI uploads the folder and does not read `.gitignore`.
 
