@@ -11,21 +11,22 @@ const texts = ({ notes }: { notes: { text: string }[] }) =>
   notes.map(({ text }) => text);
 
 test("moves only when one memory is well ahead", () => {
-  const presents = [hit("a", "1998", 0.42), hit("b", "2015", 0.5)];
+  const presents = [hit("a", "1998", 0.68), hit("b", "2015", 0.7)];
   const close = byMeaning(presents, "Where did we open presents?");
   expect(texts(close)).toEqual(["b", "a"]);
   expect(close.clear).toBe(false);
   expect(
-    byMeaning([hit("a", "", 0.54), hit("b", "", 0.37)], "grandma").clear,
+    byMeaning([hit("a", "", 0.72), hit("b", "", 0.62)], "grandma").clear,
   ).toBe(true);
   // One weak result is not an answer.
-  expect(byMeaning([hit("a", "", 0.35)], "wall").clear).toBe(false);
-  expect(byMeaning([hit("a", "", 0.45)], "leak").clear).toBe(true);
+  expect(byMeaning([hit("a", "", 0.62)], "wall").clear).toBe(false);
+  // What the hosted service gave the right memory, alone above the limit.
+  expect(byMeaning([hit("dog", "", 0.6704)], "puppy nap").clear).toBe(true);
   expect(byMeaning([], "treasure")).toEqual({ notes: [], clear: false });
 });
 
 test("lets a year in the question decide between two close memories", () => {
-  const presents = [hit("b", "Christmas 2015", 0.56), hit("a", "1998", 0.52)];
+  const presents = [hit("b", "Christmas 2015", 0.72), hit("a", "1998", 0.68)];
   const answer = byMeaning(presents, "Where did we open presents in 1998?");
   expect(texts(answer)).toEqual(["a", "b"]);
   expect(answer.clear).toBe(true);

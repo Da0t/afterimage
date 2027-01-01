@@ -60,13 +60,13 @@ Chosen by the owner on December 30, 2026, after rejecting a light version with a
 - **Names are chosen by each person** and are the same in all their rooms.
 
 ## Search
-- **The view moves by itself only for a clear answer.** The best memory must lead the next one by 0.1 in similarity, and be from the year in the question if there is one. Otherwise the app lists choices, or says that nothing answers it.
+- **The view moves by itself only for a clear answer.** The best memory must lead the next one by 0.05 in similarity, and be from the year in the question if there is one. Otherwise the app lists choices, or says that nothing answers it.
 - **Search covers every scene of the room.** Going to a memory opens its own scene first. The scene comes from the saved memory, never from the search provider.
 - **Finding words always works**, without the provider, and stands in when the provider fails.
 - **Supermemory only looks memories up.** They are sent as `superrag` documents, so it writes no facts of its own about the family. This also costs less.
 - **A copy counts as removed only when Supermemory says so.** It answers 200 but refuses to delete a note it is still reading, and it joins new text to an ID that is in use. The queue therefore waits and tries again.
 - **Time phrases are taken out of a question before it is sent.** Supermemory reads "in 2015" as the date a note was saved, which would hide every memory. The app compares the year itself.
-- The similarity limits were set with a small open embedding model. Check them against the hosted account.
+- **A memory needs a similarity of 0.6 to count as an answer.** On the hosted service unrelated text scored 0.54 to 0.57 and a right answer 0.67, measured with three questions on two memories. The limits are in `convex/lib/question.ts`. `pnpm check:search` prints the scores of a larger set, to check them with.
 
 ## Photo checks
 - **Photos are measured in the browser and stay there.** A good set is 20 to 40 originals, which would use up a room's storage and the month's free transfer. Only names, sizes, dates, hashes and a sharpness number are sent. The recorded place is never read.

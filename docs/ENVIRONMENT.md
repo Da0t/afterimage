@@ -29,9 +29,9 @@ The Photon webhook URL is the deployment's HTTP actions URL ending in `/photon`,
 
 ## Checking search against Supermemory
 
-`pnpm check:search` sends a few invented memories to Supermemory, asks questions, corrects and deletes some, and then removes everything it sent. It reads `SUPERMEMORY_API_KEY` and `SUPERMEMORY_FREE_ACCESS_CONFIRMED` from `.env.local`, and does not use Convex or any real memories. The normal tests never call Supermemory.
+`pnpm check:search` sends a few invented memories to Supermemory, asks questions, corrects and deletes some, and then removes everything it sent. It reads `SUPERMEMORY_API_KEY` and `SUPERMEMORY_FREE_ACCESS_CONFIRMED` from `.env.local`, and does not use Convex or any real memories. The normal tests never call Supermemory. It also prints how close every invented memory is to six questions, three of which none of them answers. Use that table to set the limits in `convex/lib/question.ts`.
 
-To run it without an account, start [Supermemory's free local server](https://supermemory.ai/docs/self-hosting/quickstart) and set `SUPERMEMORY_URL=http://localhost:6767` and that server's own key in the shell.
+To run it without an account, start [Supermemory's free local server](https://supermemory.ai/docs/self-hosting/quickstart) and set `SUPERMEMORY_URL=http://localhost:6767` and that server's own key in the shell. The check then uses lower limits, made for a small open embedding model such as all-MiniLM-L6-v2.
 
 ## Private teammate export and setup-only credentials
 
