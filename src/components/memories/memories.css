@@ -517,6 +517,10 @@ ul.reference-photos .actions {
   .years {
     gap: 8px;
   }
+  /* The line scrolls sideways, so its far end fades instead of cutting off. */
+  .years ol {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
   .steps .step {
     width: 44px;
   }

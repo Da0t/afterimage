@@ -17,7 +17,7 @@ export default function PhotoCaption({
   /** What someone who is signed out can do with the room. */
   children?: ReactNode;
 }) {
-  const { choice, closeFile, openPanel, photoRooms, lean, reset } =
+  const { choice, closeFile, openPanel, photoRooms, lean, reset, arriving } =
     useRoomState();
   const { rooms, keeping, setDate } = photoRooms;
   const date = made.date.trim();
@@ -28,8 +28,8 @@ export default function PhotoCaption({
       data-covers
       aria-label="Your photo as a room"
     >
-      <h1>{date || "Your photo, as a room."}</h1>
-      <p>
+      <h1>{arriving ? "Opening your room…" : date || "Your photo, as a room."}</h1>
+      <p hidden={arriving}>
         {cleaned && `Looks like an old print: we ${cleaned.join(" and ")}. `}
         {smallPhotos.has(made.scene) &&
           "This photo is small, so the room looks soft. A bigger scan will be sharper. "}
@@ -54,8 +54,10 @@ export default function PhotoCaption({
           ))
         )}
         <TiltToLook lean={lean} reset={reset} />
-        <button onClick={() => openPanel("scenes")}>Add another year</button>
-        <button disabled={!!keeping} onClick={closeFile}>
+        <button className="quiet" onClick={() => openPanel("scenes")}>
+          Add another year
+        </button>
+        <button className="quiet" disabled={!!keeping} onClick={closeFile}>
           {choice.versionId ? "Back to the room" : "Back to the lounge"}
         </button>
       </div>

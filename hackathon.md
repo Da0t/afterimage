@@ -104,4 +104,8 @@ Several photos now become the same room in different years. Each photo gets a ye
 
 A room's owner can now delete the room, or one scene in it, with everything people put there, after a question that counts what goes. The room closes at once; scheduled Convex mutations then erase it in parts, including stored files and the copies at Supermemory and AssemblyAI (`convex/erase.ts`, `tests/erase.test.ts`). Checked against a simulated backend and in a browser with stand-in sign-in, not on the live app.
 
+### 2027-01-02 - arrivals
+
+Walked the visitor's path on a desktop and a phone and fixed what got in the way. Between choosing a photo and seeing its room, the lounge used to stay on screen under the words "Your photo, as a room"; now it blurs, the steps show, and the caption waits until the new room is drawn (`src/components/room/making-room.tsx`). Going back to the lounge no longer shows the photo room's points from the lounge's camera for a few seconds: a still of the room stands until the lounge is drawn, then fades (`src/scene/engine.ts`). On phones the Closer and Farther buttons moved into the form instead of over its words, the hint says Tap, the line of years fades at its end instead of cutting off, and the room's secondary buttons are quieter. Checked with real photos in a browser with software graphics, not on a phone's GPU.
+
 Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).

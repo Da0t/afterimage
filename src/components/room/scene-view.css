@@ -49,7 +49,23 @@
 .spot-depth button {
   background: var(--dark);
 }
+/* The copy in the form is for phones, where the words cover the spot. */
+.fields .spot-depth {
+  display: none;
+}
 @media (max-width: 800px) {
+  .spot .spot-depth {
+    display: none;
+  }
+  .fields .spot-depth {
+    position: static;
+    display: flex;
+    translate: none;
+    gap: 8px;
+  }
+  .fields .spot-depth button {
+    background: var(--raised);
+  }
   .leveling {
     top: 100px;
   }

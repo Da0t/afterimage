@@ -11,7 +11,11 @@ import { amount } from "../visitor/words";
 import { typed } from "./answer";
 import { examples } from "./examples";
 import FileCaption from "./file-caption";
-import MemoryFields, { emptyDraft, type Draft } from "./memory-fields";
+import MemoryFields, {
+  emptyDraft,
+  pointWord,
+  type Draft,
+} from "./memory-fields";
 import MemoryIndex from "./memory-index";
 import { byYear } from "./order";
 import Reading from "./reading";
@@ -170,9 +174,10 @@ export default function ExampleMemories({
             hint={
               changing
                 ? "It stays on its spot."
-                : `Click anywhere in the room to move it. It is kept ${where}.`
+                : `${pointWord()} anywhere in the room to move it. It is kept ${where}.`
             }
             problem={problem}
+            spot={!changing}
             onCancel={stopWriting}
             onSubmit={() => void save()}
           />

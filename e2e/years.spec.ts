@@ -98,7 +98,8 @@ test("photos of several years become rooms to slide between", async ({
   await page.getByRole("button", { name: "Back to the lounge" }).click();
   await expect(here(page)).toHaveText("Lounge");
   await years(page).filter({ hasText: "2001" }).click();
-  await expect(title(page)).toHaveText("2001");
+  // Coming from the lounge, the title waits until the room is drawn.
+  await expect(title(page)).toHaveText("2001", { timeout: 60_000 });
   await page.getByRole("button", { name: "Add another year" }).click();
   await page.getByRole("button", { name: "Remove new.png" }).click();
   await page.getByRole("button", { name: "Remove", exact: true }).click();

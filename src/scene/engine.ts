@@ -16,6 +16,7 @@ import type {
   SceneListener,
   SceneMarker,
 } from "./types";
+import { LOADING_SCENE } from "./types";
 import { levelingTurn, turnedOver } from "./upright";
 
 /** Also the page color, so the room has no visible frame. */
@@ -527,8 +528,16 @@ export function createSceneEngine(
     },
     showStudy() {
       latest++;
-      uncover();
+      // The splats of the room stay drawn until the lounge's are sorted, so a
+      // picture of the room stands until the lounge is drawn, then fades.
+      const leaving = !!file && !!lounge;
+      if (leaving) coverUp();
+      else uncover();
       closeFile();
+      if (leaving) {
+        awaited = { since: performance.now(), lounge: true, rendered: false };
+        canvas.dataset.scene = "loading";
+      }
       leveling = false;
       showCursor();
       if (lounge) lounge.object.visible = true;
@@ -588,7 +597,7 @@ export function createSceneEngine(
       const ticket = ++latest;
       const since = performance.now();
       listener.onError("");
-      listener.onStatus("Loading the scene…");
+      listener.onStatus(LOADING_SCENE);
       try {
         const next = isPointScene(chosen)
           ? await openPoints(chosen)

@@ -21,7 +21,7 @@ import { erasOf } from "../timeline/eras";
 import AboutMemory from "./about-memory";
 import ExampleMemories from "./example-memories";
 import FileCaption from "./file-caption";
-import MemoryFields, { emptyDraft } from "./memory-fields";
+import MemoryFields, { emptyDraft, pointWord } from "./memory-fields";
 import MemoryIndex from "./memory-index";
 import { nextMoment, onePerMoment, otherAccounts } from "./moments";
 import { count } from "./people";
@@ -271,8 +271,9 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
             onDraft={changeDraft}
             busy={busy}
             submit="Save here"
-            hint="Click anywhere in the room to move it."
+            hint={`${pointWord()} anywhere in the room to move it.`}
             problem={problem}
+            spot
             photoProblem={setProblem}
             onCancel={stopWriting}
             onSubmit={async () => {

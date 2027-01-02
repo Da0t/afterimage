@@ -20,6 +20,8 @@ import {
 } from "./room-context";
 import SceneTools from "./scene-tools";
 import GeneratedRoom from "./generated-room";
+import MakingRoom from "./making-room";
+import { LOADING_SCENE } from "@/scene/types";
 import { usePhotoRooms } from "./photo-rooms";
 import Spots from "./spots";
 
@@ -53,6 +55,14 @@ export default function Room() {
     [openPicked],
   );
   const photoRooms = usePhotoRooms(file, openFiles);
+  const loading =
+    !!photoRooms.building ||
+    !!photoRooms.opening ||
+    (!!file && controls.status === LOADING_SCENE);
+  // Switching between years of a room blends, and is no arrival.
+  const [arriving, setArriving] = useState(false);
+  if (!arriving && loading && !file) setArriving(true);
+  if (arriving && !loading) setArriving(false);
   const visitor = useVisitor(photoRooms);
   const closeFile = useCallback(() => {
     setFile(null);
@@ -70,6 +80,7 @@ export default function Room() {
       visitor,
       shown,
       setShown,
+      arriving,
       account,
       panel,
       openPanel,
@@ -83,6 +94,7 @@ export default function Room() {
       photoRooms,
       visitor,
       shown,
+      arriving,
       account,
       panel,
     ],
@@ -134,6 +146,7 @@ export default function Room() {
       >
         <div
           className="picture"
+          data-arriving={arriving}
           data-room={
             opening
               ? "loading"
@@ -147,6 +160,7 @@ export default function Room() {
           <div className="viewport" ref={host} />
           <Spots overlay={overlay} />
         </div>
+        <MakingRoom />
         <header>
           <strong data-covers>Afterimage</strong>
           <nav aria-label="Room" data-covers>

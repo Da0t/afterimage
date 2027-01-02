@@ -1,10 +1,15 @@
 "use client";
 import type { FormEvent, ReactNode } from "react";
+import SpotDepth from "../room/spot-depth";
 import Thumbnail from "../thumbnail";
 import { ChoosePhotos } from "./photos";
 
 export type Draft = { text: string; date: string; photos: File[] };
 export const emptyDraft: Draft = { text: "", date: "", photos: [] };
+
+/** What moving a spot takes on this device. */
+export const pointWord = () =>
+  matchMedia("(pointer: coarse)").matches ? "Tap" : "Click";
 
 /** The words, the date, photos and the buttons, shared by everything one can write. */
 export default function MemoryFields({
@@ -19,6 +24,7 @@ export default function MemoryFields({
   onCancel,
   hint,
   problem,
+  spot,
 }: {
   title: string;
   /** What someone else wrote, when this answers it. */
@@ -33,6 +39,8 @@ export default function MemoryFields({
   onCancel: () => void;
   hint: ReactNode;
   problem: string;
+  /** Writing puts a new spot in the room, which can be moved nearer or farther. */
+  spot?: boolean;
 }) {
   return (
     <form
@@ -53,6 +61,8 @@ export default function MemoryFields({
           onChange={(e) => onDraft({ ...draft, text: e.target.value })}
         />
       </label>
+      {/* On phones the spot's own buttons would sit under these words. */}
+      {spot && <SpotDepth />}
       <div className="details">
         <label>
           When was it?

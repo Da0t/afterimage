@@ -41,6 +41,11 @@ type RoomState = SceneControls & {
   visitor: Visitor;
   shown: Shown;
   setShown: (shown: Shown) => void;
+  /**
+   * A room from a photo is on its way from the lounge: being built, opened or
+   * drawn. The lounge stays on screen meanwhile, so it must not pass for it.
+   */
+  arriving: boolean;
   /** The header corner where the memories panel puts signing in and out. */
   account: HTMLElement | null;
 };

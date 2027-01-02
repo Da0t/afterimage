@@ -1,3 +1,5 @@
+/** What the engine says while a scene is opening, until it is first drawn. */
+export const LOADING_SCENE = "Loading the scene…";
 /** A camera and the point it looks at. Every vector is [x, y, z]. */
 export type Pose = {
   camera: number[];
