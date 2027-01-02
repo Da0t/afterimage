@@ -24,7 +24,7 @@ Week 3 closes January 3, 2027 at 11:59 PM Pacific; Week 4 closes January 10 at 1
 | Authenticated save/reload and collaboration | Invitations/roles and dated scene persistence merged; owner browser, real HTTP delivery and second-session verification pending |
 | Additional sponsor accounts | Several pending; see [status](SPONSORS.md) |
 | Photo-to-room demonstration | One photo becomes a room in the browser; 5 real-photo tests pass against the live site (2027-01-02) |
-| Submission text | Drafted in [SUBMISSION.md](SUBMISSION.md); the owner submits |
+| Week 3 entry | Submitted by the owner on 2027-01-02, with Convex, WorkOS, AssemblyAI, Supermemory and Sentry |
 | Demo video | [59 s walkthrough](https://youtu.be/Bwlk-WPBVqE) of the live site, signed out, with voiceover (2027-01-02) |
 | Asset provenance | Lounge attribution retained; ETH3D sample kit has NC-SA restrictions |
 
