@@ -25,3 +25,9 @@ export const authorize = internalQuery({
     return access.user.subject;
   },
 });
+
+/** The signed-in person, for removing their own connections. */
+export const self = internalQuery({
+  args: {},
+  handler: async (ctx) => (await requireUser(ctx)).subject,
+});

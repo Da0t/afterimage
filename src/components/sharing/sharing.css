@@ -139,3 +139,9 @@
 .delete-room > .quiet {
   margin-left: -12px;
 }
+/* Right after the room's own delete button, only one rule apart. */
+.delete-room + .sign-out + .delete-account,
+.delete-room + .delete-account {
+  padding-top: 8px;
+  border-top: 0;
+}

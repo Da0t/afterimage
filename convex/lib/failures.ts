@@ -14,6 +14,7 @@ export const FAILURES = {
   "download.failed": ["connection", "server", "damaged"],
   "transcription.failed": ["submit", "result", "delete"],
   "capture-review.failed": ["check", "decision"],
+  "account.failed": ["cloud", "rooms", "sign-in"],
 } as const;
 export type FailureCode = keyof typeof FAILURES;
 export type FailureReason<Code extends FailureCode = FailureCode> =

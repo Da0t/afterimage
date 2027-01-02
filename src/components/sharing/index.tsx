@@ -10,6 +10,7 @@ import { useRooms, useRoomState } from "../room/room-context";
 import SidePanel from "../room/side-panel";
 import Invite from "./invite";
 import { dropOldCopies } from "../scenes/files";
+import DeleteAccount from "./delete-account";
 import DeleteRoom from "./delete-room";
 import { keepLastRoom, lastRoom } from "./last-room";
 import Members from "./members";
@@ -128,6 +129,7 @@ export default function Sharing() {
                 <button className="sign-out" onClick={() => void signOut()}>
                   Sign out
                 </button>
+                <DeleteAccount onDeleted={() => void signOut({ returnTo: "/" })} />
               </div>
             </SidePanel>,
             page,

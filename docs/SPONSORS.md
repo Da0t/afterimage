@@ -55,6 +55,7 @@ A kept one-photo room, its exact file coming back through a share link, and that
 
 - WorkOS AuthKit handles the sign-in page and session (`src/proxy.ts`, the auth callback route, `src/components/providers.tsx`).
 - Convex trusts WorkOS tokens through `convex/auth.config.ts`, so every Convex function knows who is calling.
+- **Delete my account**, in the People panel, says first what goes with it (`convex/account.ts` `contents`). Then `src/app/api/account/route.ts` removes the person's Google Drive link, deletes every room they own with everything in it and takes them out of other people's rooms (`account.forget`, ten rooms a call), and finally deletes their WorkOS user with `userManagement.deleteUser`. Every step can be repeated if a try stops halfway. Tested in `tests/account.test.ts`, `tests/account-route.test.ts` and `src/components/sharing/delete-account.test.tsx`; not yet run by a real account on the live site.
 - After signing in, `src/components/visitor/save-after-sign-in.tsx` and `carry-over.ts` move what the visitor made in the browser into their new room. Each item is moved only once, even if the page reloads.
 
 **Verified:** two new accounts signed up through WorkOS on the live site on 2027-01-01, with verified emails, and then used their rooms as described under Convex. They were test accounts and were deleted on request on 2027-01-02.

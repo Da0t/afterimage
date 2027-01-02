@@ -122,4 +122,10 @@ In a kept room, **Record a memory** now stands beside **Add a memory**, instead 
 - The 27 MB model starts downloading when someone points at or focuses **Choose photos**, or drags a file in, and not on Data Saver.
 - `/api/monitoring` drops reports from automated browsers (HeadlessChrome, bots, crawlers). Every `built-in-room` report in Sentry came from AWS addresses within a minute of a production deploy, and none could be made from a person's browser. Covered in `tests/monitoring.test.ts`.
 
+### 2027-01-02 - delete my account
+
+- **Delete my account** in the People panel. It says what goes first: owned rooms (and whether others lose them), rooms the person will leave, the Drive link and the sign-in.
+- Order: Composio connections (`cloudProvider.forget`), then rooms (`account.forget`, ten a call, repeatable), then the WorkOS user (`src/app/api/account/route.ts`). Same-origin only. Failures report `account.failed` with the step name only.
+- Verified by 10 tests (backend, route order and refusals, UI). Not yet run by a real signed-in account on the live site.
+
 Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).

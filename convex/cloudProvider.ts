@@ -61,3 +61,23 @@ export const link = action({
     }
   },
 });
+
+/**
+ * Removes the person's cloud connections, before their account is deleted.
+ * Without free setup there are none to remove.
+ */
+export const forget = action({
+  args: {},
+  handler: async (ctx): Promise<number> => {
+    const subject: string = await ctx.runQuery(internal.cloud.self, {});
+    if (env.COMPOSIO_FREE_ACCESS_CONFIRMED !== "true" || !env.COMPOSIO_AUTH_CONFIG_ID) return 0;
+    try {
+      const composio = client();
+      const result = await composio.connectedAccounts.list({ userIds: [subject] });
+      for (const account of result.items) await composio.connectedAccounts.delete(account.id);
+      return result.items.length;
+    } catch {
+      throw new ConvexError("Could not remove your Google Drive connection. Try again.");
+    }
+  },
+});
