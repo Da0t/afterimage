@@ -22,6 +22,7 @@ import AboutMemory from "./about-memory";
 import ExampleMemories from "./example-memories";
 import FileCaption from "./file-caption";
 import MemoryFields, { emptyDraft, pointWord } from "./memory-fields";
+import RecordMemory from "./record-memory";
 import MemoryIndex from "./memory-index";
 import { nextMoment, onePerMoment, otherAccounts } from "./moments";
 import { count } from "./people";
@@ -382,7 +383,12 @@ function RoomMemories({ room }: { room: RoomIds | null }) {
           });
         }}
       >
-        {notes && canWrite && !writing && addButton}
+        {notes && canWrite && !writing && (
+          <>
+            <RecordMemory room={room} disabled={!inScene} />
+            {addButton}
+          </>
+        )}
       </Years>
       <SidePanel name="memory" title="About this memory">
         {/* Photos are fetched when they are drawn, so not before it opens. */}

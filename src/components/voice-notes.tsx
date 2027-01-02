@@ -1,17 +1,12 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { useAction, useMutation, useQuery } from "convex/react";
-import { ConvexError } from "convex/values";
+import { useState } from "react";
+import { useMutation, useQuery } from "convex/react";
 import { useAuth } from "@workos-inc/authkit-nextjs/components";
 import { api } from "../../convex/_generated/api";
-import { reportFailure } from "@/lib/report-failure";
 import FileButton from "./file-button";
+import { Recorder, useSaveRecording } from "./recorder";
 import type { Viewpoint } from "@/scene/types";
 import type { Id } from "../../convex/_generated/dataModel";
-const MOST_BYTES = 4 * 1024 * 1024,
-  // About 1 MB of speech in the usual recorder formats, well under the limit.
-  MOST_SECONDS = 180;
-
 /** What is happening to a recording, where that is worth a line. */
 const progressOf: Record<string, string> = {
   queued: "Waiting to be written down.",
@@ -20,65 +15,6 @@ const progressOf: Record<string, string> = {
   failed: "This could not be written down.",
   blocked: "Writing this down was stopped.",
 };
-
-/** Records from the microphone in the browser. Nothing is sent until it stops. */
-function Recorder({
-  disabled,
-  onDone,
-  onProblem,
-}: {
-  disabled: boolean;
-  onDone: (audio: Blob) => void;
-  onProblem: (message: string) => void;
-}) {
-  const recorder = useRef<MediaRecorder | null>(null);
-  const [seconds, setSeconds] = useState<number | null>(null);
-  useEffect(() => () => recorder.current?.stream.getTracks().forEach((t) => t.stop()), []);
-  useEffect(() => {
-    if (seconds === null) return;
-    if (seconds >= MOST_SECONDS) {
-      recorder.current?.stop();
-      return;
-    }
-    const tick = setTimeout(() => setSeconds(seconds + 1), 1000);
-    return () => clearTimeout(tick);
-  }, [seconds]);
-  if (typeof MediaRecorder === "undefined") return null;
-  if (seconds !== null)
-    return (
-      <button className="primary" onClick={() => recorder.current?.stop()}>
-        Stop and save, {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
-      </button>
-    );
-  return (
-    <button
-      disabled={disabled}
-      onClick={async () => {
-        let stream: MediaStream;
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        } catch {
-          onProblem("Allow the microphone to record here, or choose an audio file.");
-          return;
-        }
-        const chunks: Blob[] = [];
-        const next = new MediaRecorder(stream);
-        next.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-        next.onstop = () => {
-          stream.getTracks().forEach((t) => t.stop());
-          recorder.current = null;
-          setSeconds(null);
-          if (chunks.length) onDone(new Blob(chunks, { type: next.mimeType || chunks[0].type }));
-        };
-        recorder.current = next;
-        next.start();
-        setSeconds(0);
-      }}
-    >
-      Record
-    </button>
-  );
-}
 
 export default function VoiceNotes({
   room,
@@ -91,45 +27,14 @@ export default function VoiceNotes({
 }) {
   const { user } = useAuth();
   const records = useQuery(api.voice.list, room);
-  const upload = useAction(api.voiceProvider.upload),
-    transcribe = useMutation(api.voice.transcribe),
+  const transcribe = useMutation(api.voice.transcribe),
     edit = useMutation(api.voice.editTranscript);
-  const [busy, setBusy] = useState(false),
-    [message, setMessage] = useState("");
-  async function save(audio: Blob, type: string, name: string) {
-    // A recorder names its codec too, as in audio/webm;codecs=opus.
-    const mime = type.split(";")[0].trim();
-    if (audio.size > MOST_BYTES) {
-      setMessage("Choose a file under 4 MB.");
-      return;
-    }
-    const viewpoint = capture();
-    if (!viewpoint) {
-      setMessage("Click a spot in the room first.");
-      return;
-    }
-    setBusy(true);
-    try {
-      await upload({
-        ...room,
-        ...viewpoint,
-        bytes: await audio.arrayBuffer(),
-        mime,
-        name,
-      });
-      setMessage("Recording saved.");
-    } catch (error) {
-      if (!(error instanceof ConvexError))
-        reportFailure("upload.failed", "save");
-      setMessage(
-        "Could not save this recording. Choose an MP3, WAV, M4A, OGG or WebM file.",
-      );
-    } finally {
-      setBusy(false);
-    }
-  }
+  const saving = useSaveRecording(room, capture);
+  const { save, message, setMessage } = saving;
+  const [sending, setSending] = useState(false);
+  const busy = saving.busy || sending;
   return (
-    <section className="arrivals">
+    <section className="arrivals" id="recordings">
       <h3>Recordings</h3>
       <p className="hint">
         Say what you remember here, or add an audio file under 4 MB. Only people
@@ -211,7 +116,7 @@ export default function VoiceNotes({
                       <button
                         disabled={busy}
                         onClick={async () => {
-                          setBusy(true);
+                          setSending(true);
                           try {
                             await transcribe({ id: record._id, consent: true });
                             setMessage("Sent to be written down.");
@@ -220,7 +125,7 @@ export default function VoiceNotes({
                               "This recording could not be sent. Try again later.",
                             );
                           } finally {
-                            setBusy(false);
+                            setSending(false);
                           }
                         }}
                       >

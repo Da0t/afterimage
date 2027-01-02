@@ -45,7 +45,7 @@ A full rehearsal of this list on the live site is also the signed-in check that 
 
 **Show:**
 1. Press **Add a memory**, click the armchair and type a real memory with its year. Press **Save here**; the spot appears on the chair.
-2. Open **Find a memory**, turn the view toward another spot (the dinner table) and press **Record** under **Recordings**. Speak for a few seconds and stop.
+2. Turn the view toward another spot (the dinner table) and press **Record a memory**. Speak for a few seconds, then press **Stop and save**. The panel opens on the new recording.
 3. Press **Send to AssemblyAI for text**. The transcript appears under the recording. Correct one word to show it can be fixed.
 
 **Say:** "Then you leave memories on the exact spot where they happened. Typed, or spoken: this is my mother's voice, kept as it is. When she agrees, AssemblyAI writes it down so everyone can read it, and we can fix a word if it mishears."

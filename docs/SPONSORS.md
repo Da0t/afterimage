@@ -78,11 +78,11 @@ A kept one-photo room, its exact file coming back through a share link, and that
 
 ## AssemblyAI
 
-**For the person:** in a kept room, a family member turns toward a spot, presses **Record** under **Recordings** and talks, or chooses an audio file. The recording is kept as it is. Only when they press **Send to AssemblyAI for text** is it transcribed. The text shows under the recording, and they can fix its wording. The original transcript is kept alongside the edit.
+**For the person:** in a kept room, a family member turns toward a spot, presses **Record a memory** beside **Add a memory** and talks, then presses it again to stop. The recording is kept at that spot, and the panel opens on it under **Recordings**, where an audio file can also be added. The recording is kept as it is. Only when they press **Send to AssemblyAI for text** is it transcribed. The text shows under the recording, and they can fix its wording. The original transcript is kept alongside the edit.
 
 **How it is built:**
 
-- The browser records with MediaRecorder, for up to 3 minutes and 4 MB (`src/components/voice-notes.tsx`).
+- The browser records with MediaRecorder, for up to 3 minutes and 4 MB (`src/components/recorder.tsx`, `src/components/memories/record-memory.tsx`). A real recording made by Chrome's recorder was checked byte for byte through the upload and playback functions.
 - The audio goes into Convex storage. Playback uses a members-only route (`/api/recordings/[id]`).
 - Transcription starts only after that explicit approval. A Convex action sends it to AssemblyAI (`convex/voiceProvider.ts`), and scheduled functions poll for the result (`convex/voice.ts`).
 - The job's ID, attempts and state are saved. If a submission's outcome is unknown, the app does not submit it again automatically, so a recording is never sent twice without someone deciding to.

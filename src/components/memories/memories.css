@@ -545,3 +545,17 @@ ul.reference-photos .actions {
     display: none;
   }
 }
+
+/* Why a spoken memory was not kept, just above the buttons that made it. */
+.years .record-problem {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  max-width: min(40ch, 100%);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--text);
+  text-align: right;
+}
