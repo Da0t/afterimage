@@ -25,7 +25,7 @@ Week 3 closes January 3, 2027 at 11:59 PM Pacific; Week 4 closes January 10 at 1
 | Additional sponsor accounts | Several pending; see [status](SPONSORS.md) |
 | Photo-to-room demonstration | One photo becomes a room in the browser; 5 real-photo tests pass against the live site (2027-01-02) |
 | Submission text | Drafted in [SUBMISSION.md](SUBMISSION.md); the owner submits |
-| Demo video | Not recorded yet; script in [DEMO-SCRIPT.md](DEMO-SCRIPT.md) |
+| Demo video | 59 s signed-out walkthrough of the live site with voiceover, recorded 2027-01-02; not uploaded yet. Signed-in video per [DEMO-SCRIPT.md](DEMO-SCRIPT.md) still possible |
 | Asset provenance | Lounge attribution retained; ETH3D sample kit has NC-SA restrictions |
 
 This is an implementation/documentation audit, not a guarantee of eligibility, deployment, billing allowances or end-to-end behavior. Do not claim submission readiness until the open checks are resolved.
