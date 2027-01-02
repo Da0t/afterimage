@@ -155,3 +155,31 @@ Deployed the frontend to Vercel Hobby at https://afterimage-memories.vercel.app 
 
 Checked in a headless browser: the room renders on desktop and phone widths without console or network errors, `/build-room` explains that building runs locally, and Sign in reaches the AuthKit page with the live callback. A real signed-in save/reload on the live site has not been verified yet. Also fixed unstyled file pickers on pages opened directly (the picker styles only loaded with the room view) and stated the 8 to 100 photo limit on the build page. Typecheck, lint and 175 unit tests pass. Zero spending.
 
+## Sponsor notes moved from SPONSORS.md (2027-01-02)
+
+These were the running setup notes before the sponsor document was rewritten. They describe the development deployment at the time and are kept as history, not current status.
+
+### Current Photon setup
+
+The v2 receiver now uses `standardwebhooks`, date `2026-07-01`, matching event/header IDs, project checks, human sender/text-only iMessage validation and the existing transactional deduplication/review flow. Legacy Spectrum is available only with explicit `PHOTON_WEBHOOK_PROTOCOL=spectrum-v0`; v2 is the default. A Free project and one `message.received` destination were created. The owner explicitly approved activation and its enabled status was read back from Photon. Its secret is stored in ignored local configuration and Convex development. No line was assigned, no message was sent, and live receipt is not verified. Incoming payloads never choose a workspace; approved pairing remains required.
+
+### Consumer MCP versus product SDK
+
+The supplied Composio consumer credential works with `https://connect.composio.dev/mcp` through the `x-consumer-api-key` header. Read-only MCP initialization/tool listing succeeded. `scripts/composio-connect.mjs` reproduces that connection inspection without executing app tools. This is developer tooling, not Afterimage's multi-user cloud-photo integration. Its key is kept in `.env.composio-connect` and included only in the explicitly requested full private teammate export. The app uses supported developer user-key authentication with fixed organization/project headers and a read-only auth config. No project API key is required in this mode; do not place the consumer key into `COMPOSIO_API_KEY`.
+
+### Current blocker
+
+The existing browser's `node_repl` transport is closed; account automation is unavailable in this chat. Existing authorization to use Gmail remains valid, but connected mail does not by itself restore browser control or guarantee access to authentication codes. Preserve the same browser session. Sentry CLI and Photon approval/API setup worked independently of browser control. Finish remaining app credentials first, then obtain clearance for the deferred verification phase.
+
+### Latest integration checkpoint
+
+Composio developer sign-in succeeded. Its supported user-key SDK authentication, fixed organization/project scope and read-only Google Drive auth config are now configured on Convex. Next.js calls authenticated Convex cloud actions; no project API key is required in this mode. Earlier missing-project-key notes are superseded. AssemblyAI, Photon and Sentry app gates are enabled; the Photon destination is now enabled following explicit owner approval; sender setup and live verification are deferred. Google Drive consent is still needed. The full private export is `.env.team.full`, generated with `node scripts/export-team-env.mjs --full --replace`; it includes provider/developer/consumer API keys as explicitly requested, but excludes browser sessions and consumed handoff codes. Desktop bundle: Afterimage-Team-Setup.zip. Other unconfigured sponsors are not claimed working.
+
+### Merge verification
+
+PRs #11–#13 are consolidated on the sponsor branch. Photon keeps one Standard Webhooks library verifier, explicit legacy selection, matching signed event IDs, project validation and direct-human-text filtering. Memory provenance and correction fields from #11 are preserved. Typecheck, lint and 162 unit tests pass; one live-provider test is skipped. No photo, browser, message, transcription or live search tests ran. Mastra executes the local capture-review workflow without a model key; a hosted Mastra URL is needed only if the owner wants to replace local execution with their hosted service.
+
+### Owner decision after approval review
+
+Owner explicitly approved enabling the existing Photon webhook; PATCH status=enabled succeeded and GET confirmed its project, URL, API date and message.received-only selection. No assignment or message was created. Owner does not need messaging yet, so sender setup is deferred. Owner also declined Google Drive access for now; no Google consent was performed and Composio is configured but unlinked. Both are optional to direct upload and saving room memories. No further account approvals are required for the current direct-upload flow.
+
