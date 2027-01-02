@@ -17,16 +17,27 @@ Week 3 closes January 3, 2027 at 11:59 PM Pacific; Week 4 closes January 10 at 1
 | Requirement or check | Status |
 | --- | --- |
 | Public repository | Confirmed public: [Da0t/afterimage](https://github.com/Da0t/afterimage) |
-| Convex plus another partner in code | Convex, WorkOS and Mastra are used; optional wiring has separate verification gaps |
+| Convex plus another partner in code | Convex with WorkOS, AssemblyAI, Photon, Supermemory, Mastra, Composio and Sentry; what each has been verified doing is in [SPONSORS.md](SPONSORS.md) |
 | Build log | Present at [hackathon.md](../hackathon.md); current source evidence separated from historical tests |
-| Live app | [https://afterimage-memories.vercel.app](https://afterimage-memories.vercel.app) on Vercel Hobby with Convex production; signed-in live save/reload not yet verified |
+| Live app | [https://afterimage-memories.vercel.app](https://afterimage-memories.vercel.app) on Vercel Hobby with Convex production; two test accounts signed up and used rooms there on 2027-01-01 |
 | Registration and personal eligibility | Owner must confirm before submission |
 | Authenticated save/reload and collaboration | Invitations/roles and dated scene persistence merged; owner browser, real HTTP delivery and second-session verification pending |
 | Additional sponsor accounts | Several pending; see [status](SPONSORS.md) |
-| Photo-to-room demonstration | Local ETH3D Office points/splats generated and opened; partial geometry, private test assets; owner's own room remains unverified |
+| Photo-to-room demonstration | One photo becomes a room in the browser; 5 real-photo tests pass against the live site (2027-01-02) |
+| Submission text | Drafted in [SUBMISSION.md](SUBMISSION.md); the owner submits |
+| Demo video | Not recorded yet; script in [DEMO-SCRIPT.md](DEMO-SCRIPT.md) |
 | Asset provenance | Lounge attribution retained; ETH3D sample kit has NC-SA restrictions |
 
 This is an implementation/documentation audit, not a guarantee of eligibility, deployment, billing allowances or end-to-end behavior. Do not claim submission readiness until the open checks are resolved.
+
+## Prizes
+
+Read from the event site on 2027-01-01 (its published FAQ and its public `prizes:publishedWeeks` data):
+
+- Each week has **one winning project**. Its prize box holds partner hardware and partner offers, each labelled with the partner that gives it. There is no separate winner for each partner. Week 1 went to "Aloud" and week 2 to "HouseOS", a 3D home planner using nine partners.
+- Week 3 box: a Sentry jacket, a Convex Marshall speaker, a WorkOS M5Stack stopwatch and an AssemblyAI voice board (these two per person, teams up to 2), plus offers such as 6 months of Mastra Teams, 3 months of Supermemory Scale, 6 months of Composio Pro, $100 of AssemblyAI credits and $300 from Photon for the winning team.
+- Given to every builder, win or not: $100 of credits from each of Photon, Daytona, Revyl and Anchor Browser. Afterimage uses only Photon of these.
+- One submission per team per week. The same app can enter later weeks, but a weekly winner cannot win another weekly prize with it; it stays in for the Grand Prize. Winners are announced January 22, 2027. Each partner contacts its winners.
 
 ## Project constraints
 
