@@ -14,7 +14,7 @@ Add the same room from other years and slide between them to watch it change. Sh
 
 **Try it:** open [afterimage-memories.vercel.app](https://afterimage-memories.vercel.app), press **Turn a photo into a room** and choose a picture of a room. No account is needed, and the photo never leaves your device until you choose to save it. Click **Add a memory**, then click a spot in the room and write what happened there. Sign in to keep it and invite family.
 
-A 3-minute walkthrough is in the [demo script](docs/DEMO-SCRIPT.md). How each partner fits, and what has been verified, is in [how Afterimage uses each partner](docs/SPONSORS.md).
+**Watch:** [a one-minute demo](https://youtu.be/Bwlk-WPBVqE). How each partner fits, and what has been verified, is in [how Afterimage uses each partner](docs/SPONSORS.md).
 
 ### What it is built on
 

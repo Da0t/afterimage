@@ -34,7 +34,7 @@ In depth, with file paths and what has been verified: [docs/SPONSORS.md](SPONSOR
 - Live app: https://afterimage-memories.vercel.app
 - Repository: https://github.com/Da0t/afterimage
 - Build log: https://github.com/Da0t/afterimage/blob/main/hackathon.md
-- Demo video: a 59 second walkthrough of the live site, signed out, with an ElevenLabs voiceover, is ready outside the repo. Upload it (YouTube unlisted or Loom) and paste its link here. It shows the public-domain 1958 print with one example memory and says so. A longer signed-in video can follow [DEMO-SCRIPT.md](DEMO-SCRIPT.md).
+- Demo video: https://youtu.be/Bwlk-WPBVqE (59 seconds: the live site signed out, with an ElevenLabs voiceover; the public-domain 1958 print with one example memory, said so in the video)
 
 ## Stack to tick
 
