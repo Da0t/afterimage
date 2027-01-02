@@ -21,11 +21,10 @@ No account is needed to try it. Sign in to keep the room and invite family.
 - **Convex:** rooms, memories, files, invitations, share links and background jobs, private per family and live for everyone in the room.
 - **WorkOS:** sign-in. What someone made before signing in moves into their private room in one step, and they can delete their whole account later.
 - **AssemblyAI:** voice memories left at a spot become text the family can correct.
-- **Photon:** relatives text memories from their phone, and the owner reviews each one before it joins the room.
 - **Supermemory:** ask "where did grandma sit?" and the camera flies to that memory. Each room chooses whether to turn it on.
-- **Mastra:** checks a set of room photos and waits for the owner's decision.
-- **Composio:** connects a person's own Google Drive.
 - **Sentry:** reports failures with fixed names only, never a memory, a name or a file.
+
+Also built, not yet run on the live site: texting memories from a phone (Photon), checking a set of room photos (Mastra) and linking Google Drive (Composio).
 
 In depth, with file paths and what has been verified: [docs/SPONSORS.md](SPONSORS.md).
 
@@ -38,4 +37,4 @@ In depth, with file paths and what has been verified: [docs/SPONSORS.md](SPONSOR
 
 ## Stack to tick
 
-Convex, WorkOS, AssemblyAI, Photon, Supermemory, Mastra, Composio, Sentry. Tick only what the form lists, and leave out any the live run has not shown working by then.
+Convex, WorkOS, AssemblyAI, Supermemory, Sentry. Only these five have run on the live site or with a real recording.
