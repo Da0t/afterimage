@@ -116,4 +116,10 @@ The README now opens with what Afterimage is for and how to try it in a minute, 
 
 In a kept room, **Record a memory** now stands beside **Add a memory**, instead of only inside the Find a memory panel. It records at the spot in view and, once kept, opens the panel on the recording with its AssemblyAI button (`src/components/memories/record-memory.tsx`, recorder moved to `src/components/recorder.tsx`). Checked with component tests (jsdom and Testing Library, a stand-in microphone and backend: records, stops, uploads with the codec stripped from the type, opens the panel; refused microphone, failed save and missing spot explained) and with a real recording: the public-domain Apollo 11 clip played into headless Chrome's microphone, recorded by its MediaRecorder as WebM/Opus and passed byte for byte through the upload and playback functions in the simulated backend. Not yet tried signed in on the live site.
 
+### 2027-01-02 - faster photo rooms, quieter monitoring
+
+- The depth model now runs in a worker (`ort.env.wasm.proxy`), so the page keeps saying how far a photo has got. Measured on the same photo, local build, headless Chrome: 55 s before, 46 s after.
+- The 27 MB model starts downloading when someone points at or focuses **Choose photos**, or drags a file in, and not on Data Saver.
+- `/api/monitoring` drops reports from automated browsers (HeadlessChrome, bots, crawlers). Every `built-in-room` report in Sentry came from AWS addresses within a minute of a production deploy, and none could be made from a person's browser. Covered in `tests/monitoring.test.ts`.
+
 Earlier long-form notes: [docs/BUILD-LOG-ARCHIVE.md](docs/BUILD-LOG-ARCHIVE.md).

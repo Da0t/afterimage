@@ -6,6 +6,11 @@ import {
 } from "../../../../convex/lib/failures";
 
 const LONGEST = 200;
+/**
+ * Automated browsers, such as the one that takes a picture of each new
+ * deployment, often have no graphics. Their failures say nothing about visitors.
+ */
+const AUTOMATED = /HeadlessChrome|bot\b|crawler|spider|vercel|lighthouse/i;
 
 /**
  * Takes reports from the browser, also from visitors who are not signed in,
@@ -19,6 +24,8 @@ export async function POST(request: Request) {
   const report = await request.json().catch(() => null);
   if (!isFailure(report?.code, report?.reason))
     return new Response(null, { status: 400 });
+  if (AUTOMATED.test(request.headers.get("user-agent") ?? ""))
+    return new Response(null, { status: 204 });
   await reportFailure(
     report.code as FailureCode,
     report.reason as FailureReason,

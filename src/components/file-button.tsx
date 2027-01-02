@@ -9,12 +9,15 @@ type Picker = {
   required?: boolean;
   disabled?: boolean;
   onChoose: (files: File[]) => void;
+  /** Someone is about to choose: a pointer over it, or focus on it. */
+  onReach?: () => void;
 };
 
 /** A button that opens the file picker. The browser's own field lies over it, unseen. */
 export default function FileButton({
   label,
   onChoose,
+  onReach,
   className = "",
   children,
   ...field
@@ -23,6 +26,8 @@ export default function FileButton({
     <label
       className={`button file-button ${className}`}
       data-disabled={field.disabled}
+      onPointerEnter={onReach}
+      onFocus={onReach}
     >
       {children}
       <input

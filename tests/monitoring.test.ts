@@ -234,3 +234,31 @@ it("reports a failed transcription and keeps the recording", async () => {
   }));
   expect(audio).toBe(SECRETS.memory);
 });
+
+it("leaves out automated browsers, like the one that pictures each deployment", async () => {
+  for (const agent of [
+    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/131.0.0.0 Safari/537.36",
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "vercel-screenshot/1.0",
+  ])
+    expect(
+      await send(
+        { code: "viewer.failed", reason: "built-in-room" },
+        { "user-agent": agent },
+      ),
+    ).toBe(204);
+  // A person's browser still counts.
+  expect(
+    await send(
+      { code: "viewer.failed", reason: "built-in-room" },
+      {
+        "user-agent":
+          "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+      },
+    ),
+  ).toBe(202);
+  await vi.waitFor(() => expect(received).toHaveLength(1));
+  expect(eventIn(received[0]).event).toMatchObject({
+    tags: { reason: "built-in-room" },
+  });
+});

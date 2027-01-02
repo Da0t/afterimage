@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useEffectEvent, useState } from "react";
-import { stageText } from "@/lib/photo-room";
+import { getReady, stageText } from "@/lib/photo-room";
 import { takenAt } from "../capture/taken-at";
 import FileButton from "../file-button";
 import Thumbnail from "../thumbnail";
@@ -73,6 +73,7 @@ export default function PhotoDrop() {
       multiple
       disabled={working}
       onChoose={(chosen) => void take(chosen)}
+      onReach={getReady}
     >
       {words}
     </FileButton>
@@ -110,7 +111,12 @@ export default function PhotoDrop() {
   }, [shown]);
 
   return (
-    <section className="photo-drop" data-over={over}>
+    <section
+      className="photo-drop"
+      data-over={over}
+      // A photo on its way will need the depth model: it can come now.
+      onDragEnter={getReady}
+    >
       {count > 0 ? (
         <form
           onSubmit={(e) => {

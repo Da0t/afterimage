@@ -32,6 +32,8 @@ async function depthModel() {
   session ??= (async () => {
     const ort = await import("onnxruntime-web/wasm");
     ort.env.wasm.wasmPaths = `https://cdn.jsdelivr.net/npm/onnxruntime-web@${RUNTIME_VERSION}/dist/`;
+    // Working out depth takes seconds; in a worker, the page can still say how far it is.
+    ort.env.wasm.proxy = true;
     const cache = "caches" in globalThis ? await caches.open("afterimage-models").catch(() => null) : null;
     let response = await cache?.match(MODEL_URL);
     if (!response) {
@@ -42,6 +44,15 @@ async function depthModel() {
     return ort.InferenceSession.create(new Uint8Array(await response.arrayBuffer()), { executionProviders: ["wasm"] });
   })();
   try { return await session; } catch (error) { session = null; throw error; }
+}
+
+/**
+ * Starts getting the depth model while someone is still choosing a photo, so
+ * the room is ready sooner. A failure here is left for the real build to report.
+ */
+export function getReady() {
+  const saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+  if (!saving) depthModel().catch(() => undefined);
 }
 
 function pixelsOf(image: ImageBitmap, width: number, height: number) {
